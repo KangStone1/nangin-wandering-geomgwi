@@ -23,7 +23,9 @@ export const exp = (kind, d = 1) => Math.round(({ foe: 6, run: 5, big: 22, boss:
 export const coins = (kind, d = 1) => Math.max(1, Math.round(({ box: 5, gold: 7, boss: 15 })[kind] * deep(d, .05)));
 export const PRICE = [4, 10, 30, 90, 300, 900, 2500];
 // 능력치 한 점의 몫 [이름, 칸에 적는 말, 오르는 것]. 맨몸에도 1초에 체력 1 이 찬다
-export const STAT = [['힘', '공격력', { atk: .3 }], ['체력', '체력', { hp: 2 }], ['기력', '회복', { ki: 2 }], ['민첩', '공속', { as: 1 }]];
+export const STAT = [['힘', '공격력', { atk: 1.5 }], ['체력', '체력', { hp: 6 }], ['기력', '회복', { ki: 3 }], ['민첩', '공속', { as: 3 }]];
 export const boost = (p, s) => STAT.reduce((o, [, , v], i) => add(o, Object.fromEntries(Object.entries(v).map(([k, n]) => [k, n * s[i]]))), add(p, { regen: 1 }));
-// 능력치를 받아 온 기록에서 바로잡는다: 네 칸, 합은 레벨-1 까지
-export function fixStat(a, lv) { const s = [0, 1, 2, 3].map(i => Math.max(0, Math.floor(+a?.[i]) || 0)); return s.reduce((x, y) => x + y, 0) <= lv - 1 ? s : [0, 0, 0, 0]; }
+// 레벨마다 한 점. 한 칸은 15 까지라 60레벨이면 네 칸이 모두 찬다
+export const FULL = 15;
+// 능력치를 받아 온 기록에서 바로잡는다: 넘친 점수는 다시 찍을 수 있게 돌려주고, 합은 레벨까지
+export function fixStat(a, lv) { const s = [0, 1, 2, 3].map(i => Math.min(FULL, Math.max(0, Math.floor(+a?.[i]) || 0))); return s.reduce((x, y) => x + y, 0) <= lv ? s : [0, 0, 0, 0]; }
