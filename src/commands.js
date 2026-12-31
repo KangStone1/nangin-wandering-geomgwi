@@ -18,7 +18,13 @@ export const CMDS = [
   { id: 'saw', job: 2, path: 'A', need: 0, seq: 'AAB', ko: '톱날 긁기', cost: 28 },
   { id: 'gore', job: 2, path: 'B', need: 0, seq: 'BB', ko: '피의 칼', cost: 18, hp: 8 },
   { id: 'flurry', job: 3, path: 'A', need: 0, seq: 'AAB', ko: '연속 찌르기', cost: 28 },
-  { id: 'cross', job: 3, path: 'B', need: 0, seq: 'BA', ko: '교차 베기', cost: 18 } ];
+  { id: 'cross', job: 3, path: 'B', need: 0, seq: 'BA', ko: '교차 베기', cost: 18 },
+  { id: 'sever', job: 4, path: 'B', need: 0, seq: 'BB', ko: '일도양단', cost: 32 },
+  { id: 'stance', job: 4, path: 'G', need: 0, seq: 'GGB', ko: '거합 자세', cost: 14 },
+  { id: 'gale', job: 5, path: 'A', need: 0, seq: 'AB', ko: '혈풍', cost: 18, hp: 10 },
+  { id: 'wraith', job: 5, path: 'G', need: 0, seq: 'GB', ko: '원혼', cost: 26 },
+  { id: 'flash', job: 6, path: 'B', need: 0, seq: '>B', ko: '섬광', cost: 24 },
+  { id: 'mirror', job: 6, path: 'R', need: 0, seq: 'RA', ko: '잔상', cost: 36 } ];
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 누른 순서의 끝과 맞는 것 가운데 가장 긴 커맨드
 export function match(hist, moving, build) { const h = hist.join(''); let best = null; for (const id of build) { const c = CMD[id], s = c.seq; if (s[0] === '>' ? moving && h.endsWith(s.slice(1)) : h.endsWith(s)) { const n = s[0] === '>' ? 1 : s.length; if (!best || n > best.n) best = { c, n }; } } return best && best.c; }

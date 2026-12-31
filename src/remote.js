@@ -1,7 +1,7 @@
 // 온라인 상대: 저쪽이 보낸 동작을 그대로 따라 하는 몸.
 // 맞았는지는 언제나 맞는 사람의 화면에서 정한다. 내가 보고 막았으면 막은 것이다.
 import { Vector3 } from 'three';
-import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { MOVES } from './moves.js'; import { B } from './rig.js'; import { play } from './sfx.js';
+import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { MADE } from './jobs.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r2 = v => Math.round(v * 100) / 100, num = v => typeof v === 'number' && isFinite(v);
 export class Remote extends Rival {
   spawn(x, z, yaw) { super.spawn(x, z, yaw); this.goal = V(x, 0, z); this.fix = V(0, 0, 0); this.goalYaw = yaw; this.mute = false; this.shots = []; this.bst = this.sst = -1; this.swung = -1; this.N.swing0 = this.N.swing; this.twice = false; }
@@ -11,7 +11,7 @@ export class Remote extends Rival {
   // 저쪽 소식
   hear(m, G) { const N = this.N;
     if (m[0] === 's') { if (num(m[1]) && num(m[2]) && num(m[3])) { this.goal.set(m[1], 0, m[2]); this.goalYaw = m[3]; } }
-    else if (m[0] === 'a') { if (!Object.hasOwn(MOVES, m[1]) || ![m[2], m[3], m[4]].every(num)) return; if (this.dead && m[1] !== 'death') return; this.mute = false; if (m[1] === 'gore') this.hp = Math.max(1, this.hp - 8); this.goal.set(m[2], 0, m[3]); this.goalYaw = N.yaw = m[4]; this.twice = !!m[5]; const k = m[1], mv = MOVES[k]; if (mv.atk && !(N.state.draw >= .9)) play('draw'); if (k === 'roll') play('roll'); this.fix.set(0, 0, 0); N.play(k, { blend: mv.loop ? .18 : k === 'roll' ? .07 : .08 }); N.swing0 = N.swing; }
+    else if (m[0] === 'a') { if (!Object.hasOwn(MOVES, m[1]) || ![m[2], m[3], m[4]].every(num)) return; if (this.dead && m[1] !== 'death') return; this.mute = false; { const c = CMD[m[1]]; if (c?.hp) this.hp = Math.max(1, this.hp - c.hp); } this.goal.set(m[2], 0, m[3]); this.goalYaw = N.yaw = m[4]; this.twice = !!m[5]; const k = m[1], mv = MOVES[k]; if (mv.atk && !(N.state.draw >= .9)) play('draw'); if (k === 'roll') play('roll'); this.fix.set(0, 0, 0); N.play(k, { blend: mv.loop ? .18 : k === 'roll' ? .07 : .08 }); N.swing0 = N.swing; }
   }
   step(dt, G) { const N = this.N, live = G.st === 'boss' && G.hp > 0;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
@@ -23,7 +23,7 @@ export class Remote extends Rival {
     if (!this.dead) this.cut(G, live, d, D);
     G.arts(dt, N, this, live && !this.mute ? [G.me()] : [], (key, dir, at) => G.hitBy(this, key, dir, at)); }
   cut(G, live, d, D) { const N = this.N, m = N.mv; if (!N.live || m.loop || m.hidden || m.nocut || (m.art && N.t < .06) || N.t > (m.free ?? 9) + .12) return; if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.mute || !live || this.hitP === N.swing) return;
-    const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG || !(G.near(o, q) <= .42 || (D < 1.9 + LONG && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
+    const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG + (m.far || 0) || !(G.near(o, q) <= .42 || (D < 1.9 + LONG + (m.far || 0) && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
     G.hitBy(this, N.name === 'combo' && N.t > 1.1 ? 'combo3' : N.name === 'dance' && N.t > 1.6 ? 'danceF' : N.name, D > .02 ? d.clone().normalize() : V(0, 0, 1), G.pose.p[B.spine_02].clone()); }
 }
 export { SCALE, r2 };
@@ -37,7 +37,7 @@ export class Match {
   bout(round, score, fresh) { this.again = [false, false]; this.send(['b', round, score[1], score[0], fresh ? 1 : 0]); this.G.netBout(round, score, fresh); }
   hear(m) { const G = this.G; this.quiet = 0; if (!Array.isArray(m) || this.over) return; const k = m[0];
     if (k === 's' || k === 'a') { if (G.net === this && G.far.on) G.far.hear(m, G); }
-    else if (k === 'i') { this.met = true; G.far.N.look([1, 2, 3].includes(m[1]) ? m[1] : 0); this.open(); }
+    else if (k === 'i') { this.met = true; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); this.open(); }
     else if (k === 'h') G.answer(m);
     else if (k === 'b' && !this.host) { this.again = [false, false]; G.netBout(m[1], [m[2], m[3]], !!m[4]); }
     else if (k === 'k' && !this.host) G.netKo(+m[1] || 0, [m[2], m[3]]);

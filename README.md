@@ -25,7 +25,7 @@
 
 등급은 일반·고급·희귀·영웅·전설·신화·불경. 등급별 능력과 확률은 `src/items.js`, 스테이지 모양은 `src/maze.js`, 던전 흐름은 `src/delve.js`, 상자는 `src/chest.js`에 있습니다.
 
-**무기 숙련**은 든 무기로 적을 쓰러뜨리면 저절로 쌓입니다. 열 단계까지 단계마다 무기 공격력이 3% 늘고, 4·7·10단계에서 칼자국에 등급 색이 번집니다. 필요한 양과 폭은 `src/items.js`의 `MASTER`, `STEP`, `gain`입니다.
+**무기 숙련**은 든 무기로 적을 쓰러뜨리면 저절로 쌓입니다. 서른 단계까지 단계마다 무기 공격력이 1% 늘고, 12·21·30단계에서 칼자국에 등급 색이 번집니다. 필요한 양과 폭은 `src/items.js`의 `MASTER`, `STEP`, `gain`입니다.
 
 ## 공개 방과 장비 내기
 **공개 방**에서는 친구가 아니어도 겨룹니다. 방을 여는 사람이 장비를 건 방으로 만들 수 있고, 두 사람 모두 자기 장비 중 능력 상위 셋 안의 전설 이상을 하나씩 겁니다. 이긴 쪽이 가져갑니다. 처리는 `src/bet.js`, 서버 규칙은 `firebase/make.mjs`(→ `rules.json`)에 있습니다. 온라인 대결에는 장비 능력이 적용되지 않습니다.
@@ -46,3 +46,17 @@
 - 모션과 기본 몸: [Universal Animation Library](https://opengameart.org/content/universal-animation-library), [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2), Quaternius (CC0)
 - 도트 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1). 제목 글씨: [East Sea Dokdo](https://fonts.google.com/specimen/East+Sea+Dokdo) (SIL OFL 1.1)를 도트로 바꿔 사용
 - [three.js](https://threejs.org) (MIT)
+
+### 2차 전직 (레벨 30)
+
+| 전직 | 자동 효과 | 커맨드 |
+|---|---|---|
+| 무사 | 체력이 절반 이상이면 베는 동안 밀리지 않음 | 일도양단 `B B`, 거합 자세 `패 패 B` |
+| 혈검사 | 피 흘리는 적을 벨 때마다 체력 2 회복 | 혈풍 `A B`(체력 10), 원혼 `패 B` |
+| 쾌검사 | 연타가 이어질수록 공격이 빨라짐 | 섬광 `이동 B`, 잔상 `구 A` |
+
+1차의 효과와 기술은 그대로 이어집니다. 수치는 `src/jobs.js`, `src/commands.js`, `src/game.js` 의 `POW`, 차림은 `src/garb.js` 에 있습니다.
+
+### 수치
+
+공격력은 A 한 번의 평균 피해, 방어력은 맞을 때마다 덜어 내는 피해입니다. 엽전은 상자에서만, 장비는 한 스테이지에 하나나 둘 나옵니다(`src/items.js`의 `loot`, `GIFT`). 입은 장비의 등급은 몸 둘레의 얇은 빛으로 보입니다.

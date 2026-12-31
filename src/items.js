@@ -17,26 +17,28 @@ export function roll(kind, depth = 1) { const g = draw(kind, depth); return g >=
 function draw(kind, depth) { const w = ODDS[kind].map((v, i) => v * (1 + .03 * Math.min(49, depth - 1)) ** i); let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 7; i++) if ((x -= w[i]) < 0) return i; return kind === 'boss' ? 1 : 0; }
 // 무기는 열에 여섯이 지금 쓰는 종류로 나온다
 const arm = (it, own) => it.s ? it : make(it.g, 0, Math.random() < .6 ? own : (own + 1 + Math.floor(Math.random() * 2)) % 3);
-export function loot(kind, depth, own = 0) { const c = kind === 'boss' ? 3 + (Math.random() < .4 ? 1 : 0) : kind === 'gold' ? 2 : 1 + (Math.random() < .35 ? 1 : 0); return Array.from({ length: c }, () => arm(make(roll(kind, depth)), own)); }
-// 무기 숙련: 그 무기를 들고 벨수록 쌓이고, 열 단계까지 무기의 공격력이 는다. 끝까지 올려도 바로 위 등급의 새 무기보다는 약하게(등급 사이가 가장 좁은 곳이 1.37배) 맞춘다
+// 한 스테이지에 장비는 하나에서 둘. 보석상자에 늘 하나, 나머지 상자 가운데 많아야 하나에 하나 더. spent 는 이 스테이지의 상자에서 이미 나왔는가
+const GIFT = { box: .1, gold: .5, boss: 1 };
+export const loot = (kind, depth, own = 0, spent = false) => kind !== 'boss' && spent || Math.random() >= GIFT[kind] ? [] : [arm(make(roll(kind, depth)), own)];
+// 무기 숙련: 그 무기를 들고 벨수록 쌓이고, 서른 단계까지 한 단계에 1%씩 무기의 공격력이 는다. 끝까지 올려도 바로 위 등급의 새 무기보다는 약하게(등급 사이가 가장 좁은 곳이 1.37배) 맞춘다
 // 망자 하나가 5. 깊은 스테이지의 적일수록 더 준다. MASTER 는 각 단계에 닿는 데 필요한 누적치
-export const MASTER = [120, 400, 900, 1700, 2900, 4600, 7000, 10300, 14800, 21000], STEP = .03;
+export const MASTER = Array.from({ length: 30 }, (_, i) => 24 * (i + 1) ** 2), STEP = .01;
 export const hone = lv => 1 + STEP * lv, wkey = it => 'ksd'[kindOf(it)] + it.g, levelOf = x => MASTER.filter(v => x >= v).length;
 export const gain = (kind, depth = 1) => ({ foe: 5, run: 5, big: 20, boss: 100, duel: 30 })[kind] * (1 + .1 * (Math.min(60, depth) - 1));
-// 숙련이 오르면 칼자국에 등급 색이 번진다: 4단계 끝자락, 7단계 절반, 10단계 전부
-export const aura = lv => lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
+// 숙련이 오르면 칼자국에 등급 색이 번진다: 12단계 끝자락, 21단계 절반, 30단계 전부
+export const aura = lv => lv >= 30 ? 3 : lv >= 21 ? 2 : lv >= 12 ? 1 : 0;
 // 능력치 이름과 단위. 기력 회복만 %, 나머지는 수치
 export const TERM = { atk: '공격력', def: '방어력', hp: '체력', regen: '체력 재생', ki: '기력 회복', mv: '이동속도', as: '공격속도', steal: '흡혈', kill: '처치 시 체력' };
-// 맨몸: 공격력 100 이 기본 피해, 속도 200 이 기본 빠르기
-export const BARE = { atk: 100, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, kill: 0 };
+// 공격력은 A 한 번의 평균 피해, 방어력은 맞을 때마다 덜어 내는 피해다. 맨몸의 공격력이 17, 속도 200 이 기본 빠르기
+export const ATK = 17, BARE = { atk: 17, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, kill: 0 };
 // 장비 하나가 주는 것. 무기 공격력, 머리 방어력, 몸 체력과 재생, 신발 기력 회복과 이동속도. 톱칼은 흡혈, 그 밖의 영웅 이상은 열에 셋이 처치 시 체력
 // 번호에서 뽑는 0~99. 같은 장비는 늘 같은 값이라 저장할 것이 늘지 않는다
 const luck = s => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return ((h ^ h >>> 15) >>> 0) % 100; };
-export function gives(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), o = [{ atk: r(p * hone(lv) / 1.5) }, { def: r(p / 2.2) }, { hp: r(p / 2.6), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: r(p / 2), mv: r(p / 5) }][it.s]; if (kindOf(it) === 1) o.steal = [1, 1, 2, 2, 3, 4, 5][it.g]; else if (it.g > 2 && luck(it.i) < 30) o.kill = [1, 2, 3, 5][it.g - 3]; return o; }
+export function gives(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), o = [{ atk: Math.round(r(p * .117) * hone(lv) * 10) / 10 }, { def: Math.ceil(p / 20 + p * p / 640) }, { hp: r(p / 2.6), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: r(p / 2), mv: r(p / 5) }][it.s]; if (kindOf(it) === 1) o.steal = [1, 1, 2, 2, 3, 4, 5][it.g]; else if (it.g > 2 && luck(it.i) < 30) o.kill = [1, 2, 3, 5][it.g - 3]; return o; }
 export const add = (o, v) => { const s = { ...o }; for (const k in v) s[k] = Math.round((s[k] + v[k]) * 10) / 10; return s; };
 export const power = (worn, lv = 0) => worn.filter(Boolean).reduce((o, it) => add(o, gives(it, it.s ? 0 : lv)), BARE);
 export const show = (k, v) => `${TERM[k]} +${v}${k === 'ki' ? '%' : ''}`, effect = (it, lv = 0) => Object.entries(gives(it, lv)).map(([k, v]) => show(k, v)).join(' · ');
-// 받는 피해: 방어력 100 이면 절반
-export const soak = def => 100 / (100 + def);
+// 받는 피해: 방어력만큼 덜어 내고, 적어도 1
+export const soak = (n, def) => Math.max(1, Math.round(n - def));
 // 걸 수 있는 것: 능력치가 높은 순서로 셋 안에 들고, 전설 이상인 것
 export const stakes = bag => [...bag].sort((a, b) => b.p - a.p || (a.i < b.i ? -1 : 1)).slice(0, 3).filter(it => it.g >= LEGEND);
