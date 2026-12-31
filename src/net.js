@@ -1,7 +1,7 @@
 // 온라인: 계정, 이름, 친구, 겨루기 신청
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, connectAuthEmulator } from 'firebase/auth';
-import { getDatabase, ref, get, set, update, remove, onValue, onDisconnect, serverTimestamp, push, connectDatabaseEmulator } from 'firebase/database';
+import { getDatabase, ref, get, set, update, remove, onValue, onDisconnect, serverTimestamp, push, query, orderByChild, limitToLast, connectDatabaseEmulator } from 'firebase/database';
 import { SERVER as REAL, ROOT } from './server.js'; import { Link } from './link.js'; import { Vault } from './bet.js';
 const EMU = __EMU__, SERVER = EMU ? { apiKey: 'emu', databaseURL: 'https://nangin-test-default-rtdb.firebaseio.com', projectId: 'nangin-test' } : REAL; export const READY = !!SERVER.apiKey; // 시험용 모의 서버. 배포본에서는 꺼진다
 // 받침에 맞춰 조사를 붙인다
@@ -12,7 +12,7 @@ export class Net {
   start() { const app = initializeApp(SERVER); this.auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] }); this.db = getDatabase(app); if (EMU) { connectAuthEmulator(this.auth, 'http://127.0.0.1:9099', { disableWarnings: true }); connectDatabaseEmulator(this.db, '127.0.0.1', 9000); }
     this.at = p => ref(this.db, `${ROOT}/${p}`); onAuthStateChanged(this.auth, u => this.login(u)); }
   get uid() { return this.user?.uid; }
-  drop() { for (const f of this.offs) f(); this.offs = []; for (const f of this.friends.values()) f.off?.(); this.friends.clear(); this.reqs.clear(); this.name = ''; this.named = false; this.vault.drop(); }
+  drop() { for (const f of this.offs) f(); this.offs = []; for (const f of this.friends.values()) f.off?.(); this.friends.clear(); this.reqs.clear(); this.name = ''; this.named = false; this.deep = 0; this.vault.drop(); }
   async login(u) { this.drop(); this.user = u; this.ready = false; this.fault = ''; if (!u) { this.ready = true; this.on.account(null); this.on.change(); return; }
     this.on.change(); try { const s = await wrap(get(this.at(`user/${u.uid}/name`))); if (this.user !== u) return; this.ready = true; if (s.exists()) await this.enter(s.val()); else this.on.change(); } catch (e) { if (this.user === u) { this.ready = true; this.fault = why(e); this.on.change(); } } }
   async enter(name) { const u = this.user; this.name = name; this.named = true; const save = await get(this.at(`save/${u.uid}`)).catch(() => null); if (this.user !== u) return; this.on.account(u.uid, save?.val() || null); this.vault.enter();
@@ -29,6 +29,9 @@ export class Net {
   async out_() { this.hang(); this.vault.close(); if (this.named) await remove(this.at(`on/${this.uid}`)).catch(() => {}); await signOut(this.auth); }
   async claim(name) { name = name.trim().normalize('NFC'); if (!NAME.test(name)) throw say('이름은 한글, 영어, 숫자 2~8자로 적어 주세요.'); const key = name.toLowerCase(); if ((await wrap(get(this.at(`names/${key}`)))).exists()) throw say('이미 있는 이름입니다.'); await wrap(update(this.at(''), { [`names/${key}`]: this.uid, [`user/${this.uid}/name`]: name })); await this.enter(name); }
   save(t) { if (this.named) set(this.at(`save/${this.uid}`), t).catch(() => {}); }
+  // 랭킹: 가장 깊이 내려간 스테이지. 같으면 먼저 닿은 쪽이 위
+  async best(d, j) { if (!this.named || !(d > 0) || d <= (this.deep || 0)) return; const u = this.uid, at = this.at(`rank/${u}`); try { const was = (await get(at)).val()?.d || 0; if (this.uid !== u) return; if (d > was) await set(at, { n: this.name, d: Math.min(999, d), j, at: serverTimestamp() }); this.deep = Math.max(d, was); } catch {} }
+  async ranks(n = 50) { const L = []; (await wrap(get(query(this.at('rank'), orderByChild('d'), limitToLast(n))))).forEach(s => { L.push({ id: s.key, ...s.val() }); }); return L.sort((a, b) => b.d - a.d || a.at - b.at); }
   // 친구
   async ask(name) { name = name.trim().normalize('NFC'); if (!NAME.test(name)) throw say('친구의 이름을 정확히 적어 주세요.'); const s = await wrap(get(this.at(`names/${name.toLowerCase()}`))), id = s.val(); if (!id) throw say('그런 이름의 낭인이 없습니다.'); if (id === this.uid) throw say('자기 자신에게는 신청할 수 없습니다.'); if (this.friends.has(id)) throw say('이미 친구입니다.'); if (this.reqs.has(id)) { await this.accept(id); return `${josa(name, '과', '와')} 친구가 되었다`; } await wrap(set(this.at(`req/${id}/${this.uid}`), serverTimestamp())); return `${name}에게 친구 신청을 보냈다`; }
   accept(id) { const u = this.uid; return wrap(update(this.at(''), { [`fr/${u}/${id}`]: true, [`fr/${id}/${u}`]: true, [`req/${u}/${id}`]: null })); }
