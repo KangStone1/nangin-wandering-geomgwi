@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { Boss, S } from './boss.js'; import { Pose, B } from './rig.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tmp = new Pose(), OWN = ['spin', 'cross', 'rain', 'blink', 'quake', 'cage'];
 export class Rakshasa extends Boss {
-  constructor(R) { super(R, { look: 1 }); this.ko = '나찰'; this.bulk = 1.35; this.bombs = []; this.lines = []; }
+  constructor(R, o = { look: 1 }) { super(R, o); this.ko = '나찰'; this.bulk = 1.35; this.bombs = []; this.lines = []; }
   set(s) { super.set(s); this.op.value = 1; this.whirl = 0; this.cutting = false; this.gone = false; this.n = 0; this.lines = []; if (s !== 'leap' && s !== 'advent') this.h = 0; if (s === 'die') this.bombs = []; }
   spawn(x, z) { this.bombs = []; this.bag = []; super.spawn(x, z); }
   get down() { return super.down || this.gone; }

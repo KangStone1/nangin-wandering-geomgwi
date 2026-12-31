@@ -98,7 +98,7 @@ void main(){
   if(uId==20&&uWear.x>.5&&tone>.9&&tone<8.5){ float bd=uLook; if(bd>.5) tone=100.+6.*uWear.y+(bd>1.5?3.:0.)+clamp(tone-2.,0.,2.); else if(uWear.x>11.5) tone=vR.y>1.53?tone:max(0.,tone-2.5); }
   if(uId==21){ float t=ns(vec2(vUv.x*17.,2.))*.5+ns(vec2(vUv.x*41.,7.))*.2; if(vUv.y>.55+t*.65) discard; if(ns(vec2(vUv.x*19.,vUv.y*9.))>.83) discard; tone=back?0.:1.+s1+step(.8,ns(vec2(vUv.x*30.,vUv.y*3.))); }
   else if(uId==22){ float t=h1(floor(vUv.x*13.)); if(vUv.y>.6+t*.4||(vUv.y>.35&&fract(vUv.x*13.)<.22)) discard; tone=back?0.:s1*1.; }
-  else if(uId==25){ float k=vR.x, i=(s2+s1), o=100.+6.*uWear.y; tone=k<.5?s1*.9:k<1.5?1.+s1+s2:k<2.5?3.+s1+s2:k<3.5?9.:k<4.5?74.+s1+s2:k<20.5?o+i:k<21.5?o+3.+i:o+1.+s1; }
+  else if(uId==25){ float k=vR.x, i=(s2+s1), o=100.+6.*uWear.y; tone=k<.5?s1*.9:k<1.5?1.+s1+s2:k<2.5?3.+s1+s2:k<3.5?9.:k<4.5?74.+s1+s2:k>29.5?(k<30.5?130.+i:k<31.5?133.+i:k<32.5?134.5+.5*sign(l+.1):k<33.5?136.+i:139.+3.*floor(k-33.5)+i):k<20.5?o+i:k<21.5?o+3.+i:o+1.+s1; }
   else if(uId==23){ tone=vUv.y>.78?5.:2.; }
   else if(uId==40){                          // 철귀: 미늘 갑옷과 탈
     float ax=abs(vR.x); tone=s1+s2; float row=fract(vR.y*21.);
@@ -119,6 +119,7 @@ void main(){
     if(vR.y<.5){ if(r>1.) discard; if(r<.94&&!(r<vR.x&&hatch<1.5)&&!(abs(r-vR.x)<.03)) discard; tone=29.; }
     else if(vR.y<1.5){ bool ed=abs(q.x)>.9||abs(q.y)>.985; if(!ed&&!(vUv.y<vR.x&&hatch<1.5)) discard; tone=29.; }
     else if(vR.y<2.5){ if(abs(r-vR.x*.94)>.05*(1.2-vR.x)+.012) discard; tone=vR.z>.5?29.:25.; }
+    else if(vR.y>3.5){ float e=r+.35*ns(q*3.+floor(vR.z)); if(e>1.02||vR.x>.88&&mod(g.x+g.y,2.)<.5) discard; tone=e>.9?234.:ns(q*4.+vec2(uTime*.5,-uTime*.3))>.6?235.:ns(q*7.-uTime*.4)>.5?234.:233.; if(tone<233.5&&hatch<.5) discard; }
     else { float a=atan(q.y,q.x)+.5*ns(q*5.)-.25; float k=abs(fract(a*1.432+.3)-.5); if(r>.95*(.6+.4*h1(floor(a*1.432+.3)))||k>(1.-r)*.085+.012/max(r,.12)*.35) discard; tone=20.; } }
   else if(uId==30){                          // 사당: vR.x 재질, vUv 는 미터 단위
     float k=vR.x; float d=dot(n,uL); tone=d>.45?2.:d>.05?1.:0.;
@@ -138,8 +139,16 @@ void main(){
   else if(uId==2&&uRoom>.5){ vec2 p=vW.xz; if(abs(p.x)>7.5||abs(p.y)>7.) discard; vec2 b=vec2(p.x+mod(floor(p.y*1.15),2.)*.5,p.y*1.15); vec2 f=fract(b); float h=h2(floor(b)); tone=1.+(h>.7?1.:0.); if(f.x<.03||f.y<.035) tone=0.; float c=abs(ns(p*1.7)-.5); if(c<.012&&h>.35) tone=0.; if(h2(floor(p*17.))>.985) tone+=1.;
     float r=length(p), a=atan(p.y,p.x); if(r<3.2&&r>3.08||r<2.62&&r>2.55) tone=2.; else if(r<=3.08&&r>=2.62) tone=abs(fract(a*3.8197)-.5)<.16&&abs(r-2.85)<.12?2.:0.; float e=min(7.5-abs(p.x),7.-abs(p.y)); if(e<.45) tone=max(0.,tone-1.); tone=lit(tone,vW); }
   else if(uId==2){ if(vZ>uFar) discard; vec2 p=vW.xz; float m=ns(p*1.1)*.6+ns(p*2.7+9.)*.4; tone = m>.62?2.:m>.38?1.:0.; vec2 c=floor(p*24.); float r=h2(c); if(r>.985)tone+=1.; if(r<.012)tone=max(tone-1.,0.); vec2 q=floor(p*vec2(30.,9.)); if(h2(q+3.)>.965&&m>.45)tone+=1.; }
+  // 다른 보스들(lords.js): uWear.x 몸 0 갑옷 1 옷 2 맨몸 3 줄무늬, y 머리카락과 z 자락 0 빛깔 1 몸 색 2 흰색
+  if(uLook>1.5&&uId>39&&uId<47){ float ax=abs(vR.x), sh=s1+s2, md=uWear.x; bool eye=false;
+    if(uId==40&&md>.5){ if(vR.y>1.53){ if(vR.z>.03&&vR.y<1.8){ tone=136.+sh; vec2 e=vec2(ax-.034,vR.y-1.685); if(length(e*vec2(.8,1.7))<.02){ tone=135.; eye=true; } else if(abs(e.y-.024)<.007&&ax>.012&&ax<.064) tone=0.; if(vR.y<1.62&&vR.y>1.608&&ax<.028) tone=133.; } else tone=130.; }
+      else if(md<1.5){ float v=ax-(vR.y-1.02)*.16; tone=130.+sh; if(ax<.2&&vR.y>1.02){ if(vR.z>0.&&abs(v-.014)<.013) tone=134.+s1; else if(vR.z>0.&&v<0.&&vR.y>1.3) tone=136.+sh; if(vR.y<1.1) tone=133.+sh; } else if(ax>.64) tone=136.+sh; else if(ax>.57) tone=133.+sh; else if(vR.y<.1) tone=s1; }
+      else { tone=136.+sh; if(ax<.2&&vR.y>1.08&&vR.z>0.&&(ax<.008||fract(vR.y*9.)<.1&&ax<.09&&vR.y<1.33)) tone=136.; if(md>2.5&&ns(vec2(ax*5.+vR.z*5.,vR.y*17.+ax*9.))>.6&&!(vR.z>.02&&ax<.1)) tone=130.; if(vR.y<1.05&&vR.y>.42) tone=130.+sh; if(ax>.5&&ax<.66) tone=133.+sh; if(vR.y<.1) tone=s1; } if(uRage>.5&&!eye&&ns(vR.xy*vec2(26.,17.)+vR.z*9.)>.78) tone=135.; }
+    else if(uId==43) tone=uWear.y>1.5?min(5.,max(tone,3.)):(uWear.y>.5?130.:133.)+clamp(tone-2.,0.,2.);
+    else if(uId==45) tone=uWear.z>1.5?(back?2.:4.+s1):(uWear.z>.5?130.:133.)+(back?0.:sh);
+    else tone=tone>8.5?(tone>10.5?133.:135.):tone<.5?0.:130.+clamp(tone-1.,0.,2.); }
   // 나찰: 뼈처럼 흰 갑옷, 검은 산발, 붉은 자락
-  if(uLook>.5&&uId>39&&uId<46&&tone<8.5){ if(uId==43) tone=max(0.,tone-3.); else if(uId==45) tone=tone>.5?9.:11.; else if(uId==42) tone=tone>3.5?9.:11.; else tone=tone<.5?0.:min(5.,tone+2.); }
+  if(uLook>.5&&uLook<1.5&&uId>39&&uId<46&&tone<8.5){ if(uId==43) tone=max(0.,tone-3.); else if(uId==45) tone=tone>.5?9.:11.; else if(uId==42) tone=tone>3.5?9.:11.; else tone=tone<.5?0.:min(5.,tone+2.); }
   // 갈래의 색. 1 검정·붉은색 2 붉은색·흰색 3 하늘색·노란색. 121 하늘 124 노랑 127 검붉음 (셋씩 어두운 것부터)
   if(uLook>.5&&(id==3||id==4||id==5||id==6||id==7||id==8||id==9||id==14||id==16||id==17||id==25&&uRank>1.5)){ float ax=abs(vR.x), sh=s1+s2; bool skin=id==25&&tone>73.5&&tone<78.||id==3&&(ax>.56||vR.y<.105||(vR.y>1.525&&ax<.1)||(vR.z>.02&&vR.y>1.44&&ax<(vR.y-1.44)*.75)), top=id==3&&vR.y>1.05, robe=id>=6&&id<=8||top;
     if(uLook>2.5&&id==3&&tone>8.5) tone=122.;
@@ -176,7 +185,7 @@ vec4 cell(ivec2 c){ ivec2 o=c*${SS}; vec4 s[${SS * SS}]; int k=0; bool same=true
   float bs=-1.; vec4 r=vec4(0.); for(int i=0;i<${SS * SS};i++){ float c1=0.; for(int j=0;j<${SS * SS};j++){ if(s[j].y==s[i].y) c1+= s[j].x==s[i].x?1.35:1.; } float id=s[i].y; if(id==10.||id==60.)c1*=5.; if(s[i].x>8.5&&s[i].x<99.)c1*=3.; if(id==24.)c1*=2.; if(id==11.||id==12.)c1*=2.; if(id==13.||id==63.)c1*=1.4; if(c1>bs){bs=c1;r=s[i];} } return r; }
 void main(){ gl_FragColor=cell(ivec2(gl_FragCoord.xy)); }`;
 const POST = /* glsl */`
-precision highp float; uniform sampler2D t; uniform vec2 px; uniform vec3 pal[16]; uniform vec3 uAcc[12]; uniform vec3 uLine; uniform vec3 uLine2; uniform float uOut; uniform float uBg; uniform vec3 uBgC; uniform float uNight; uniform vec4 uGl[8]; uniform vec4 uGc[8]; uniform float uT; varying vec2 vUv;
+precision highp float; uniform sampler2D t; uniform vec2 px; uniform vec3 pal[16]; uniform vec3 uAcc[12]; uniform vec3 uDye[9]; uniform vec3 uLine; uniform vec3 uLine2; uniform float uOut; uniform float uBg; uniform vec3 uBgC; uniform float uNight; uniform vec4 uGl[8]; uniform vec4 uGc[8]; uniform float uT; varying vec2 vUv;
 // 광원: 심지는 희고 멀어질수록 등급 색으로 옅어진다. 도트 격자에 맞춘 점묘로 단을 부드럽게 잇는다
 float bay(ivec2 p){ int x=p.x&3,y=p.y&3; int v=(((x^y)&1)<<3)|((y&1)<<2)|(((x^y)&2))|((y&2)>>1); return (float(v)+.5)/16.; }
 float hs(float n){ return fract(sin(n*91.7)*4375.5); } float n1(float x){ float i=floor(x),f=x-i; f=f*f*(3.-2.*f); return mix(hs(i),hs(i+1.),f); }
@@ -186,7 +195,9 @@ vec3 glow(vec3 col,vec2 p){ for(int i=0;i<8;i++){ vec4 g=uGl[i]; if(g.w<=0.) con
 vec4 cell(ivec2 c){ return texelFetch(t,c,0); }
 const vec3 GR[8]=vec3[8](vec3(.64,.65,.69),vec3(.27,.75,.35),vec3(.25,.55,1.),vec3(.66,.39,1.),vec3(1.,.55,.18),vec3(1.,.78,.08),vec3(1.,.14,.22),vec3(.96,.97,1.));
 const vec3 WAY[9]=vec3[9](vec3(.10,.27,.45),vec3(.27,.60,.84),vec3(.56,.85,.98),vec3(.60,.38,.08),vec3(.94,.70,.15),vec3(1.,.89,.46),vec3(.24,.05,.08),vec3(.50,.08,.11),vec3(.78,.15,.14));
-vec3 ch(float t){ if(t>120.5) return WAY[int(t-120.5)]; if(t>99.5) return uAcc[int(t-99.5)]; if(t>73.5) return t<74.5?vec3(.33,.19,.1):t<75.5?vec3(.62,.38,.13):t<76.5?vec3(.87,.62,.2):vec3(1.,.88,.55); if(t>39.5){ float b=t>59.5?60.:t>49.5?50.:40.; vec3 c=GR[int(clamp(t-b,0.,6.)+.5)]; return b>55.?c*.5:b>45.?mix(c,vec3(1.),.32):c; } return t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:t>8.5?pal[11]:pal[int(clamp(t,0.,5.)+.5)]; }
+// 야만전사의 살, 쇠, 피. 셋씩 어두운 것부터
+const vec3 SKIN[12]=vec3[12](vec3(.36,.19,.14),vec3(.64,.38,.27),vec3(.88,.62,.46),vec3(.17,.12,.11),vec3(.35,.24,.18),vec3(.56,.41,.29),vec3(.16,.2,.17),vec3(.28,.36,.29),vec3(.45,.55,.41),vec3(.12,.16,.3),vec3(.24,.33,.58),vec3(.48,.62,.88));
+vec3 ch(float t){ if(t>138.5) return SKIN[int(t-138.5)]; if(t>129.5) return uDye[int(t-129.5)]; if(t>120.5) return WAY[int(t-120.5)]; if(t>99.5) return uAcc[int(t-99.5)]; if(t>73.5) return t<74.5?vec3(.33,.19,.1):t<75.5?vec3(.62,.38,.13):t<76.5?vec3(.87,.62,.2):vec3(1.,.88,.55); if(t>39.5){ float b=t>59.5?60.:t>49.5?50.:40.; vec3 c=GR[int(clamp(t-b,0.,6.)+.5)]; return b>55.?c*.5:b>45.?mix(c,vec3(1.),.32):c; } return t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:t>8.5?pal[11]:pal[int(clamp(t,0.,5.)+.5)]; }
 bool solid(float id){ return id>2.5&&id!=13.&&id!=15.&&id!=24.&&id!=30.&&id!=31.&&id!=63.; }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 m=cell(c); vec4 nb[4]; nb[0]=cell(c+ivec2(1,0)); nb[1]=cell(c+ivec2(-1,0)); nb[2]=cell(c+ivec2(0,1)); nb[3]=cell(c+ivec2(0,-1));
   vec3 col; float a=1.;
@@ -194,7 +205,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 m=cell(c); vec4 nb[4]; nb[0]=c
     if(solid(m.y)&&m.y!=10.&&m.y!=60.) for(int i=0;i<4;i++) if(solid(nb[i].y)&&nb[i].y!=10.&&nb[i].y!=60.&&nb[i].z<m.z-.035&&(nb[i].y!=m.y||nb[i].z<m.z-.1)) tone=tone>99.5?100.+floor((tone-99.9)/3.)*3.:min(tone,tone>2.?1.:0.);
     col=m.x>8.5?ch(m.x):ch(tone); }
   else { bool e=false,f=false; for(int i=0;i<4;i++) if(solid(nb[i].y)&&nb[i].y!=10.&&nb[i].y!=60.){ if((m.y==30.||m.y==31.)&&nb[i].z>m.z) continue; if(nb[i].y>19.5) f=true; else e=true; }
-    if(e&&uOut>.5) col=uLine; else if(f&&uOut>.5) col=uLine2; else if(m.y==2.||m.y==30.||m.y==31.){ float t=m.x; if(t>99.5){ for(int i=0;i<4;i++) if((nb[i].y==30.||nb[i].y==2.)&&nb[i].z<m.z-.12) t=100.+floor((t-100.)/3.)*3.; col=uAcc[int(t-100.+.5)]; } else if(t>19.5) col=ch(t-20.); else { if(m.y==30.) for(int i=0;i<4;i++) if((nb[i].y==30.||nb[i].y==2.)&&nb[i].z<m.z-.12) t=t>9.5?10.:0.; col=t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:pal[6+int(clamp(t,0.,3.)+.5)]; } } else if(m.y==1.) col=pal[10]; else { col=uBgC; a=uBg; } }
+    if(e&&uOut>.5) col=uLine; else if(f&&uOut>.5) col=uLine2; else if(m.y==2.||m.y==30.||m.y==31.){ float t=m.x; if(t>199.5) col=ch(t-100.); else if(t>99.5){ for(int i=0;i<4;i++) if((nb[i].y==30.||nb[i].y==2.)&&nb[i].z<m.z-.12) t=100.+floor((t-100.)/3.)*3.; col=uAcc[int(t-100.+.5)]; } else if(t>19.5) col=ch(t-20.); else { if(m.y==30.) for(int i=0;i<4;i++) if((nb[i].y==30.||nb[i].y==2.)&&nb[i].z<m.z-.12) t=t>9.5?10.:0.; col=t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:pal[6+int(clamp(t,0.,3.)+.5)]; } } else if(m.y==1.) col=pal[10]; else { col=uBgC; a=uBg; } }
   // 장비의 빛: 몸 바로 바깥 한 도트는 등급 색, 그 바깥 한 도트는 옅게
   if(!solid(m.y)&&m.y!=13.&&m.y!=63.&&m.y!=24.){ float g=0.,k=0.; for(int i=0;i<4;i++) if(nb[i].w>1.5&&nb[i].z<m.z){ g=nb[i].w; k=g>7.5?.95:nb[i].y==10.?.3:.62; } if(k<=0.){ ivec2 D[8]=ivec2[8](ivec2(2,0),ivec2(-2,0),ivec2(0,2),ivec2(0,-2),ivec2(1,1),ivec2(-1,1),ivec2(1,-1),ivec2(-1,-1)); for(int i=0;i<8;i++){ vec4 q=cell(c+D[i]); if(q.w>1.5&&q.z<m.z&&q.y!=10.){ g=q.w; k=.12+.03*g; break; } } } if(k>0.){ k*=.9+.1*sin(uT*2.4); vec3 q=GR[int(clamp(g-1.,0.,7.)+.5)]; if(a>.5) col=mix(col,q,k); else { col=q; a=k; } } }
   if(a>.5) col=glow(col,gl_FragCoord.xy);
@@ -214,7 +225,7 @@ export class PixelRenderer {
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 40); this.yaw = 0; this.pitch = .5; this.px = .021; this.target = new THREE.Vector3(0, .85, 0); this.outline = true; this.shake = [0, 0];
     this.uL = { value: new THREE.Vector3() }; this.uSun = { value: new THREE.Vector3(-.75, 1, -.1).normalize() }; this.uShadow = { value: 0 }; this.uRoom = { value: 0 }; this.uFar = { value: 99 }; this.uBox = { value: new THREE.Vector4(0, 0, 7.48, 6.98) }; this.uArena = { value: new THREE.Vector4() }; this.uLift = { value: new THREE.Vector3() }; this.uTime = { value: 0 }; this.uLand = { value: new THREE.Vector3() }; this.deep = 0; this.uLamp = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) };
     this.fs = new THREE.Scene(); this.fc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.post = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: POST, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pal: { value: [] }, uAcc: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) }, uLine: { value: null }, uLine2: { value: null }, uOut: { value: 1 }, uBg: { value: 1 }, uBgC: { value: null }, uNight: { value: 1 }, uT: this.uTime, uGl: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uGc: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } } }); this.glows = [];
+    this.post = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: POST, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pal: { value: [] }, uAcc: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) }, uDye: { value: Array.from({ length: 9 }, () => new THREE.Vector3()) }, uLine: { value: null }, uLine2: { value: null }, uOut: { value: 1 }, uBg: { value: 1 }, uBgC: { value: null }, uNight: { value: 1 }, uT: this.uTime, uGl: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uGc: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } } }); this.glows = [];
     this.pick = new THREE.ShaderMaterial({ vertexShader: this.post.vertexShader, fragmentShader: PICK(4), depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null } } }); this.ps = new THREE.Scene(); const pq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.pick); pq.frustumCulled = false; this.ps.add(pq);
     this.fs.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post)); this.size(W, H); this.theme('night');
   }

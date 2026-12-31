@@ -42,9 +42,9 @@ export class Room {
 }
 // 바닥 예고와 충격파
 export class Marks {
-  constructor(R) { this.pool = Array.from({ length: 28 }, () => { const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), rest = new THREE.BufferAttribute(new Float32Array(12), 3); g.setAttribute('rest', rest); const m = R.mesh(g, 'mark', { bias: .03 }); m.visible = false; return { m, rest, on: false }; }); }
-  // kind 0 원 1 길 2 충격파 3 갈라짐
-  add(kind, x, z, w, h, life, o = {}) { const q = this.pool.find(q => !q.on) || this.pool[27]; Object.assign(q, { on: true, kind, life, age: 0, red: 0, grow: true, cb: null, ...o }); q.m.position.set(x, kind === 3 ? .006 : .01, z); q.m.scale.set(w, 1, h); q.m.rotation.y = o.yaw || 0; q.m.visible = true; return q; }
+  constructor(R) { this.pool = Array.from({ length: 48 }, () => { const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), rest = new THREE.BufferAttribute(new Float32Array(12), 3); g.setAttribute('rest', rest); const m = R.mesh(g, 'mark', { bias: .03 }); m.visible = false; return { m, rest, on: false }; }); }
+  // kind 0 원 1 길 2 충격파 3 갈라짐 4 웅덩이
+  add(kind, x, z, w, h, life, o = {}) { const q = this.pool.find(q => !q.on) || this.pool[47]; Object.assign(q, { on: true, kind, life, age: 0, red: 0, grow: true, cb: null, ...o }); q.m.position.set(x, kind === 3 ? .006 : .01, z); q.m.scale.set(w, 1, h); q.m.rotation.y = o.yaw || 0; q.m.visible = true; return q; }
   clear() { for (const q of this.pool) { q.on = false; q.m.visible = false; } }
   step(dt) { for (const q of this.pool) if (q.on && (q.age += dt) >= q.life) { q.on = false; q.m.visible = false; } }
   flush() { for (const q of this.pool) if (q.on) { const k = q.age / q.life; for (let i = 0; i < 4; i++) q.rest.setXYZ(i, q.kind === 2 ? 1 - (1 - k) ** 2 : k, q.kind, q.red); q.rest.needsUpdate = true; if (q.kind === 3 && k > .85) q.m.visible = Math.floor(q.age * 20) % 2 === 0; } }
