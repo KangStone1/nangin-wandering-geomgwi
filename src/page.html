@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b121c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="낭인: 방랑하는 검귀">
 <title>낭인: 방랑하는 검귀</title>
 <meta name="claude:search" content="삿갓 쓴 흑백 낭인이 주인공인 도트 액션 RPG. 붉은 달이 뜬 갈대밭 홈 화면에서 장비, 숙련, 캐릭터를 보고, PVE로 두 공격 버튼과 패링, 구르기를 이어 눌러 커맨드 기술을 쓰고, 숙련으로 해금해 네 개를 골라 나만의 빌드를 만든다. 폐사당의 보스 철귀와, PVP로 검은 낭인과 칼을 겨룬다. Pixel art samurai ronin action RPG, boss fight, duel.">
@@ -13,9 +13,9 @@
 <button id="play">게임 시작</button>
 </main>
 <div id="hud" hidden>
-<div class="life"><b><span id="an">낭인</span><span class="pip" id="pa"></span></b><div class="bar" role="img" aria-label="생명력"><i id="hp"></i></div><div class="ki" role="img" aria-label="기력"><i id="ki"></i></div></div><ul id="cmds" aria-label="장착한 커맨드"></ul><p id="kills"></p><p id="fps"></p>
-<div id="boss" hidden><b><span id="bn"></span><span class="pip" id="pb"></span></b><div class="bar" role="img" aria-label="상대 생명력"><i id="bh"></i><i id="bp"></i></div></div>
-<div id="drill" hidden></div><p id="say" aria-live="polite"></p><button id="pause" class="box">멈춤</button><button id="swap" class="box" hidden>숙련</button>
+<div class="life"><b><span id="an">낭인</span><span id="lvn"></span><span class="pip" id="pa"></span></b><div class="bar" role="img" aria-label="체력"><i id="hp"></i></div><div class="ki" role="img" aria-label="기력"><i id="ki"></i></div></div><ul id="cmds" aria-label="장착한 커맨드"></ul><p id="kills"></p><p id="fps"></p>
+<div id="boss" hidden><b><span id="bn"></span><span class="pip" id="pb"></span></b><div class="bar" role="img" aria-label="상대 체력"><i id="bh"></i><i id="bp"></i></div></div>
+<div id="drill" hidden></div><p id="say" aria-live="polite"></p><button id="pause" class="box" aria-label="멈춤"></button><button id="swap" class="box" hidden>숙련</button>
 <p id="key">이동 WASD · A는 J · B는 K · 패링 L · 구르기 스페이스</p>
 <div id="joy" aria-label="이동"><i></i></div>
 <div id="atk"><button data-act="G">패링</button><button data-act="B" class="big b">B</button><button data-act="R">구르기</button><button data-act="A" class="big" id="main">A</button></div>
@@ -31,6 +31,6 @@
 <div id="bet" class="veil" hidden><div class="card box"><h2 id="bt"></h2><p id="bd"></p><div id="bl"></div><div class="row"><button id="b0">걸지 않기</button><button id="bx">그만두기</button></div></div></div>
 <div id="skv" class="veil" hidden><div class="card box"><header><h2>숙련</h2><button id="skx" class="pri">닫기</button></header><div id="skb"></div></div></div>
 <div id="end" class="veil" hidden><div class="card box"><h2 id="et"></h2><p id="ed"></p><ul id="new"></ul><p id="tip"></p><div class="row"><button id="again" class="pri">다시 겨루기</button><button data-home>홈으로</button></div></div></div>
-<div id="menu" class="veil" hidden><div class="card box"><h2 id="mt">설정</h2><div class="set"><button id="tm" aria-pressed="true">소리<u></u></button><button id="tt">배경<u></u></button><button id="tf" aria-pressed="false">프레임 표시<u></u></button><button id="tb" aria-pressed="false">뼈대 보기<u></u></button><label>카메라 거리<input id="tz" type="range" min="60" max="200" step="5" value="100"></label><label>도트 크기<input id="ts" type="range" min="2" max="7" step="1"></label></div>
+<div id="menu" class="veil" hidden><div class="card box"><h2 id="mt">설정</h2><div class="set"><button id="tm" aria-pressed="true">소리<u></u></button><button id="tt">배경<u></u></button><button id="tv">화면 방향<u></u></button><button id="tf" aria-pressed="false">프레임 표시<u></u></button><label>카메라 거리<input id="tz" type="range" min="60" max="200" step="5" value="100"></label><label>도트 크기<input id="ts" type="range" min="2" max="7" step="1"></label></div>
 <div class="row"><button id="resume" class="pri">닫기</button><button id="restart">처음부터</button><button data-home id="quit">홈으로</button></div></div></div>
 <script>/*APP*/</script></body></html>

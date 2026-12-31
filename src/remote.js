@@ -11,7 +11,7 @@ export class Remote extends Rival {
   // 저쪽 소식
   hear(m, G) { const N = this.N;
     if (m[0] === 's') { if (num(m[1]) && num(m[2]) && num(m[3])) { this.goal.set(m[1], 0, m[2]); this.goalYaw = m[3]; } }
-    else if (m[0] === 'a') { if (!Object.hasOwn(MOVES, m[1]) || ![m[2], m[3], m[4]].every(num)) return; if (this.dead && m[1] !== 'death') return; this.mute = false; this.goal.set(m[2], 0, m[3]); this.goalYaw = N.yaw = m[4]; this.twice = !!m[5]; const k = m[1], mv = MOVES[k]; if (mv.atk && !(N.state.draw >= .9)) play('draw'); if (k === 'roll') play('roll'); this.fix.set(0, 0, 0); N.play(k, { blend: mv.loop ? .18 : k === 'roll' ? .07 : .08 }); N.swing0 = N.swing; }
+    else if (m[0] === 'a') { if (!Object.hasOwn(MOVES, m[1]) || ![m[2], m[3], m[4]].every(num)) return; if (this.dead && m[1] !== 'death') return; this.mute = false; if (m[1] === 'gore') this.hp = Math.max(1, this.hp - 8); this.goal.set(m[2], 0, m[3]); this.goalYaw = N.yaw = m[4]; this.twice = !!m[5]; const k = m[1], mv = MOVES[k]; if (mv.atk && !(N.state.draw >= .9)) play('draw'); if (k === 'roll') play('roll'); this.fix.set(0, 0, 0); N.play(k, { blend: mv.loop ? .18 : k === 'roll' ? .07 : .08 }); N.swing0 = N.swing; }
   }
   step(dt, G) { const N = this.N, live = G.st === 'boss' && G.hp > 0;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
@@ -32,12 +32,12 @@ export class Match {
   constructor(G, link, { host, name }) { Object.assign(this, { G, link, host, name }); this.sT = 0; this.quiet = 0; this.over = null; this.again = [false, false]; link.onmsg = m => this.hear(m); link.onend = () => this.end('상대와 연결이 끊겼다'); }
   send(m) { this.link.send(m); }
   // 둘 다 준비됐다고 알리면 방을 연 쪽이 시작한다
-  begin() { this.set = true; this.send(['i']); this.open(); }
+  begin() { this.set = true; this.G.far.N.look(0); this.send(['i', this.G.job]); this.open(); }
   open() { if (this.host && this.set && this.met && !this.going) { this.going = true; this.bout(1, [0, 0], true); } }
   bout(round, score, fresh) { this.again = [false, false]; this.send(['b', round, score[1], score[0], fresh ? 1 : 0]); this.G.netBout(round, score, fresh); }
   hear(m) { const G = this.G; this.quiet = 0; if (!Array.isArray(m) || this.over) return; const k = m[0];
     if (k === 's' || k === 'a') { if (G.net === this && G.far.on) G.far.hear(m, G); }
-    else if (k === 'i') { this.met = true; this.open(); }
+    else if (k === 'i') { this.met = true; G.far.N.look([1, 2, 3].includes(m[1]) ? m[1] : 0); this.open(); }
     else if (k === 'h') G.answer(m);
     else if (k === 'b' && !this.host) { this.again = [false, false]; G.netBout(m[1], [m[2], m[3]], !!m[4]); }
     else if (k === 'k' && !this.host) G.netKo(+m[1] || 0, [m[2], m[3]]);

@@ -4,22 +4,35 @@ export const LEGEND = 4, BAG = 60;
 export const SLOT = [{ ko: '무기', stat: '공격' }, { ko: '머리', stat: '방어' }, { ko: '몸', stat: '생명' }, { ko: '신발', stat: '기력' }];
 const POW = [10, 18, 30, 46, 68, 95, 130];
 const NAME = [['무뎌진 칼', '다듬은 칼', '푸른 서리칼', '밤울음', '귀살도', '해를 벤 칼', '신을 벤 칼'], ['낡은 삿갓', '엮은 삿갓', '비구름 삿갓', '그늘 삿갓', '망령의 삿갓', '해무리 삿갓', '눈먼 신의 삿갓'], ['해진 도포', '누빈 도포', '달빛 도포', '밤안개 도포', '귀신의 도포', '새벽의 도포', '피에 젖은 가사'], ['해진 짚신', '엮은 짚신', '물결 나막신', '그림자 버선', '도깨비 나막신', '구름 밟는 신', '재가 된 짚신']];
-export const nameOf = it => NAME[it.s][it.g];
-let n = 0; export function make(g, s = Math.floor(Math.random() * 4)) { return { i: Date.now().toString(36) + (n++ % 1296).toString(36) + Math.floor(Math.random() * 46656).toString(36), s, g, p: Math.max(1, Math.round(POW[g] * (.88 + Math.random() * .24))) }; }
+// 무기의 종류: 0 일본도 1 톱날 검 2 쌍검. 번호 끝의 -1, -2 로 구분한다(서버 규칙은 그대로 쓴다)
+const ARM = [['이 빠진 톱칼', '거친 톱칼', '푸른 송곳니', '밤을 긁는 칼', '귀신 이빨', '해를 씹은 칼', '신을 뜯은 칼'], ['낡은 쌍칼', '다듬은 쌍칼', '서리 쌍칼', '밤나비', '도깨비 쌍칼', '해와 달', '신을 가른 쌍칼']];
+export const kindOf = it => it.s ? 0 : /-1$/.test(it.i) ? 1 : /-2$/.test(it.i) ? 2 : 0, shape = it => it.s || !kindOf(it) ? it.s : 3 + kindOf(it);
+export const nameOf = it => kindOf(it) ? ARM[kindOf(it) - 1][it.g] : NAME[it.s][it.g];
+let n = 0; export function make(g, s = Math.floor(Math.random() * 4), k = 0) { return { i: Date.now().toString(36) + (n++ % 1296).toString(36) + Math.floor(Math.random() * 46656).toString(36) + (s === 0 && k ? '-' + k : ''), s, g, p: Math.max(1, Math.round(POW[g] * (.88 + Math.random() * .24))) }; }
 export const valid = it => it && typeof it === 'object' && typeof it.i === 'string' && it.i.length < 30 && SLOT[it.s] && GRADE[it.g] && Number.isFinite(it.p) && it.p > 0 && it.p <= POW[it.g] * 1.13;
 // 깊은 스테이지일수록 높은 등급의 무게가 가파르게 는다 (50스테이지까지)
 const ODDS = { box: [55, 27, 12, 4.6, 1.15, .2, .05], gold: [18, 36, 27, 14, 4, .8, .2], boss: [0, 36, 37, 18.5, 6.8, 1.4, .3] };
 export function roll(kind, depth = 1) { const w = ODDS[kind].map((v, i) => v * (1 + .03 * Math.min(49, depth - 1)) ** i); let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 7; i++) if ((x -= w[i]) < 0) return i; return kind === 'boss' ? 1 : 0; }
-export function loot(kind, depth) { const c = kind === 'boss' ? 3 + (Math.random() < .4 ? 1 : 0) : kind === 'gold' ? 2 : 1 + (Math.random() < .35 ? 1 : 0); return Array.from({ length: c }, () => make(roll(kind, depth))); }
+// 무기는 열에 여섯이 지금 쓰는 종류로 나온다
+const arm = (it, own) => it.s ? it : make(it.g, 0, Math.random() < .6 ? own : (own + 1 + Math.floor(Math.random() * 2)) % 3);
+export function loot(kind, depth, own = 0) { const c = kind === 'boss' ? 3 + (Math.random() < .4 ? 1 : 0) : kind === 'gold' ? 2 : 1 + (Math.random() < .35 ? 1 : 0); return Array.from({ length: c }, () => arm(make(roll(kind, depth)), own)); }
 // 무기 숙련: 그 무기를 들고 벨수록 쌓이고, 열 단계까지 무기의 공격력이 는다. 끝까지 올려도 바로 위 등급의 새 무기보다는 약하게(등급 사이가 가장 좁은 곳이 1.37배) 맞춘다
 // 망자 하나가 5. 깊은 스테이지의 적일수록 더 준다. MASTER 는 각 단계에 닿는 데 필요한 누적치
 export const MASTER = [120, 400, 900, 1700, 2900, 4600, 7000, 10300, 14800, 21000], STEP = .03;
-export const hone = lv => 1 + STEP * lv, wkey = it => 'k' + it.g, levelOf = x => MASTER.filter(v => x >= v).length;
+export const hone = lv => 1 + STEP * lv, wkey = it => 'ksd'[kindOf(it)] + it.g, levelOf = x => MASTER.filter(v => x >= v).length;
 export const gain = (kind, depth = 1) => ({ foe: 5, run: 5, big: 20, boss: 100, duel: 30 })[kind] * (1 + .1 * (Math.min(60, depth) - 1));
 // 숙련이 오르면 칼자국에 등급 색이 번진다: 4단계 끝자락, 7단계 절반, 10단계 전부
 export const aura = lv => lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
-// 차고 있는 장비가 싸움에 주는 힘. atk 는 곱하고, def 는 받는 피해에 곱한다
-export function power(worn, lv = 0) { const p = s => worn.find(it => it && it.s === s)?.p || 0; return { atk: 1 + p(0) * hone(lv) / 150, def: 220 / (220 + p(1)) * 260 / (260 + p(2)), ki: 1 + p(3) / 200 }; }
-export const effect = (it, lv = 0) => [`공격 +${Math.round(it.p * hone(lv) / 1.5)}%`, `받는 피해 -${Math.round(100 - 22000 / (220 + it.p))}%`, `생명 +${Math.round(it.p / 2.6)}%`, `기력 회복 +${Math.round(it.p / 2)}%`][it.s];
+// 능력치 이름과 단위. 기력 회복만 %, 나머지는 수치
+export const TERM = { atk: '공격력', def: '방어력', hp: '체력', regen: '체력 재생', ki: '기력 회복', mv: '이동속도', as: '공격속도', steal: '흡혈', kill: '처치 시 체력' };
+// 맨몸: 공격력 100 이 기본 피해, 속도 200 이 기본 빠르기
+export const BARE = { atk: 100, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, kill: 0 };
+// 장비 하나가 주는 것. 무기 공격력, 머리 방어력, 몸 체력과 재생, 신발 기력 회복과 이동속도. 톱칼은 흡혈, 그 밖의 영웅 이상은 처치 시 체력
+export function gives(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), o = [{ atk: r(p * hone(lv) / 1.5) }, { def: r(p / 2.2) }, { hp: r(p / 2.6), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: r(p / 2), mv: r(p / 5) }][it.s]; if (kindOf(it) === 1) o.steal = [1, 1, 2, 2, 3, 4, 5][it.g]; else if (it.g > 2) o.kill = [1, 2, 3, 5][it.g - 3]; return o; }
+export const add = (o, v) => { const s = { ...o }; for (const k in v) s[k] = Math.round((s[k] + v[k]) * 10) / 10; return s; };
+export const power = (worn, lv = 0) => worn.filter(Boolean).reduce((o, it) => add(o, gives(it, it.s ? 0 : lv)), BARE);
+export const show = (k, v) => `${TERM[k]} +${v}${k === 'ki' ? '%' : ''}`, effect = (it, lv = 0) => Object.entries(gives(it, lv)).map(([k, v]) => show(k, v)).join(' · ');
+// 받는 피해: 방어력 100 이면 절반
+export const soak = def => 100 / (100 + def);
 // 걸 수 있는 것: 능력치가 높은 순서로 셋 안에 들고, 전설 이상인 것
 export const stakes = bag => [...bag].sort((a, b) => b.p - a.p || (a.i < b.i ? -1 : 1)).slice(0, 3).filter(it => it.g >= LEGEND);

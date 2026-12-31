@@ -20,7 +20,7 @@ export class Foe {
   }
   show(v) { for (const m of this.meshes) m.visible = v; this.arrow.visible = v && this.hasArrow; }
   be(kind) { const K = this.K = KIND[kind]; this.kind = kind; this.gr.value = K.look; }
-  spawn(x, z, yaw, kind = 'foe') { this.be(kind); this.pos.set(x, 0, z); this.vel.set(0, 0, 0); this.lean.set(0, 0, 0); this.leanV.set(0, 0, 0); this.yaw = yaw; this.hp = this.max = this.K.hp; this.r = (this.K.k - 1) * .7; this.on = true; this.dead = false; this.time = Math.random() * 9; this.cool = 1 + Math.random() * 1.5; this.hitSwing = -1; this.flash.value = 0; this.op.value = 0; this.bar = 0; this.jit = 0; this.prev = null; this.set('rise'); this.prev = null; this.eval(); this.capsules(); for (const c of this.cloth) c.reset(this.pose); this.show(true); this.flush(); }
+  spawn(x, z, yaw, kind = 'foe') { this.bleed = null; this.be(kind); this.pos.set(x, 0, z); this.vel.set(0, 0, 0); this.lean.set(0, 0, 0); this.leanV.set(0, 0, 0); this.yaw = yaw; this.hp = this.max = this.K.hp; this.r = (this.K.k - 1) * .7; this.on = true; this.dead = false; this.time = Math.random() * 9; this.cool = 1 + Math.random() * 1.5; this.hitSwing = -1; this.flash.value = 0; this.op.value = 0; this.bar = 0; this.jit = 0; this.prev = null; this.set('rise'); this.prev = null; this.eval(); this.capsules(); for (const c of this.cloth) c.reset(this.pose); this.show(true); this.flush(); }
   set(s) { this.prev = this.last ? new Pose().copy(this.last) : null; this.s = s; this.t = 0; this.done = false; }
   get down() { return this.s === 'fly' || this.s === 'rise' || this.dead; }
   get mid() { return this.pose.p[B.spine_02]; }

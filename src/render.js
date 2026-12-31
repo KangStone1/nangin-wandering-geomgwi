@@ -3,15 +3,17 @@ import * as THREE from 'three';
 export const SS = 4;
 export const ID = { none: 0, shadow: 1, ground: 2, body: 3, hakamaL: 4, hakamaR: 5, coat: 6, sleeveL: 7, sleeveR: 8, hat: 9, blade: 10, saya: 11, hilt: 12, trail: 13, hair: 14, dust: 15, head: 16, belt: 17, chest: 18, loot: 19, foe: 20, rag: 21, foeHair: 22, arrow: 23, fx: 24, room: 30, mark: 31, boss: 40, plate: 41, horn: 42, mane: 43, tasset: 44, cape: 45, cleaver: 46 };
 const FRAG = /* glsl */`
-precision highp float; uniform int uId; uniform vec3 uL; uniform float uShadow; uniform float uOp; uniform float uFlash; uniform float uAlt; uniform float uGr; uniform float uFar; uniform float uRage; uniform float uRoom; uniform float uTime; uniform vec4 uLamp[6]; uniform vec4 uBox;
+precision highp float; uniform int uId; uniform vec3 uL; uniform float uShadow; uniform float uOp; uniform float uFlash; uniform float uAlt; uniform float uGr; uniform float uLook; uniform vec3 uWear; uniform float uFar; uniform float uRage; uniform float uRoom; uniform float uTime; uniform vec4 uLamp[6]; uniform vec4 uBox;
 varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW; varying float vB;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);} float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float lamp(vec3 w){ float s=0.; for(int i=0;i<6;i++){ vec3 d=w-uLamp[i].xyz; s+=uLamp[i].w*(1.+.07*sin(uTime*11.+float(i)*2.3)+.05*sin(uTime*23.+float(i)))/(1.+dot(d,d)*.55); } return s; }
 // 불빛이 닿는 곳은 따뜻한 색(10~13)으로 바뀐다
 float lit(float t,vec3 w){ float I=lamp(w); if(I>.34) return 10.+clamp(t+(I>.62?1.:0.),0.,3.); if(I>.2) return clamp(t+1.,0.,3.); return clamp(t,0.,3.); }
+// 입은 장비의 등급 색(0 없음·일반은 무채색)
+float wear(float w,float l){ return (l>.3?50.:40.)+w-1.; }
 void main(){
-  int id=uId; vec3 n=normalize(vN); bool back=!gl_FrontFacing; if(back)n=-n;
+  int id=uId; float wh=uAlt>.5?0.:uWear.x, wb=uAlt>.5?0.:uWear.y, ws=uAlt>.5?0.:uWear.z; vec3 n=normalize(vN); bool back=!gl_FrontFacing; if(back)n=-n;
   if(uOp<.999){ vec2 g=floor(gl_FragCoord.xy/4.); if(h2(g)>uOp) discard; }
   if(uShadow>.5){ gl_FragColor=vec4(0.,1.,vZ,1.); return; }
   float l=dot(n,uL), tone=0.;               // 0 검정 1 먹 2 짙은회색 3 회색 4 밝은회색 5 흰색
@@ -25,28 +27,35 @@ void main(){
     else if(ax>.4) tone=dark; else if(ax>.2) tone=white;
     else if((vR.y>1.525&&ax<.1)||(vR.z>.02&&vR.y>1.44&&ax<(vR.y-1.44)*.75)) tone=1.+s1*2.;    // 목
     else { float v=ax-(vR.y-1.02)*.16; bool front=vR.z>-.02; tone = (front&&v<.0)?dark : (front&&v<.022)? 1. : white; if(front&&abs(v-.034)<.0035) tone=2.; }
-  } else if(uId==16){ tone = vR.y<1.6&&vR.z>.03 ? 1.+s1*2. : dark; if(vR.z>.05&&vR.y>1.6) tone=0.; }
+    if(vR.y<.105){ if(fract(vR.z*24.)<.2&&vR.y<.035) tone=0.; if(vR.z>.0&&abs(abs(vR.x-sign(vR.x)*.1)-(.075-vR.z*.5))<.012) tone=1.; if(ws>1.5&&(vR.y>.075||(vR.z>.0&&abs(abs(vR.x-sign(vR.x)*.1)-(.075-vR.z*.5))<.016))) tone=wear(ws,l); }
+    else if(vR.y>1.05&&vR.y<1.5&&ax<.4){ float v=ax-(vR.y-1.02)*.16; bool fr=vR.z>-.02; if(fr&&v>.04&&v<.062) tone=1.; if(fr&&wb>1.5&&v>=.0&&v<.038) tone=wear(wb,l); if(abs(ax-.185)<.004&&vR.y>1.1) tone=2.; if(!fr&&abs(vR.x)<.004) tone=2.; if(!fr&&length(vec2(vR.x,vR.y-1.36))<.045){ float d=length(vec2(vR.x,vR.y-1.36)); tone=d<.015||d>.033?(wb>2.5?wear(wb,l):1.):5.; } }
+    if(uLook>1.5&&uLook<2.5&&vR.y>1.05&&ax<.2&&vR.y<1.44) tone=fract(vR.y*19.+vR.x*3.)<.24?1.:2.+s1+s2;      // 귀검사: 붕대 감은 가슴
+    if(uLook>2.5&&ax>.42&&ax<.62) tone=fract(ax*26.)<.3?1.:4.+s1;                                            // 쌍검사: 팔 붕대
+    if(uLook>2.5&&vR.y>.11&&vR.y<.5) tone=fract(vR.y*20.+vR.x*2.)<.28?1.:3.+s2*.5+s1;
+    if(uLook>.5&&uLook<1.5&&ax>.46&&ax<.6) tone=s1*1.;
+  } else if(uId==16){ tone = vR.y<1.6&&vR.z>.03 ? 1.+s1*2. : dark; if(vR.z>.05&&vR.y>1.6) tone=0.; float hx=abs(vR.x); if(uLook>1.5&&uLook<2.5&&vR.z>.06&&length((vec2(hx-.033,vR.y-1.675))*vec2(1.,1.6))<.02) tone=9.; if(uLook>2.5){ if(vR.z>.03&&vR.y<1.72) { tone=2.+s2+s1; if(vR.y>1.665&&vR.y<1.69&&hx>.014&&hx<.055) tone=0.; } else tone=s1; if(vR.y>1.715&&vR.y<1.75) tone=wh>1.5&&vR.z>.0&&hx<.03?wear(wh,l):5.; } }   // 귀검사는 눈이 붉고, 쌍검사는 삿갓 대신 머리띠
   else if(uId==4||uId==5){                   // 하카마: 먹색 + 주름
     float k=vUv.x*7.; float f=abs(fract(k)-.5); tone=dark; float e=h1(floor(k)*3.+float(uId))*.35;
-    if(f<.06&&vUv.y>.12+e) tone=2.+s1; if(back) tone=0.; }
+    if(f<.06&&vUv.y>.12+e) tone=2.+s1; if(vUv.y>.955) tone=2.+s1; if(wb>3.5&&vUv.y>.9&&vUv.y<.945) tone=wear(wb,l); if(wb>4.5&&vUv.y>.78&&vUv.y<.88){ vec2 q=fract(vec2(vUv.x*12.,vUv.y*17.))-.5; if(abs(q.x)+abs(q.y)<.2) tone=wear(wb,l); } if(uLook>.5&&uLook<1.5&&vUv.y>.9) tone=vUv.y>.93?5.:0.; if(uLook>1.5&&uLook<2.5){ if(vUv.y>.74+.3*ns(vec2(vUv.x*15.,float(uId)))) discard; if(ns(vec2(vUv.x*14.,vUv.y*5.))>.8) tone=11.; } if(uLook>2.5){ if(vUv.y>.7+.05*step(.5,fract(k*.5))) discard; if(vUv.y>.66) tone=0.; } if(back) tone=0.; }
   else if(uId==6){                           // 뒤로 흐르는 흰 자락: 붓으로 그은 세로줄
     float k=vUv.x*11.; float c=floor(k), f=fract(k)-.5; float a=.1+h1(c)*.45, b=.62+h1(c+9.)*.5, wd=(.09+.2*h1(c+3.))*smoothstep(a-.12,a+.25,vUv.y)*(.75+.5*ns(vec2(c*7.,vUv.y*14.)));
-    tone=white; if(vUv.y>a&&vUv.y<b&&abs(f)<wd) tone=0.; if(vUv.y>.965) tone=1.; if(back) tone=0.+s1; }
+    tone=white; if(vUv.y>a&&vUv.y<b&&abs(f)<wd) tone=0.; if(vUv.y>.965) tone=1.; if(back) tone=0.+s1; if(uLook>.5&&uLook<1.5){ tone=back?s1:s1+step(.75,l); if(vUv.y>.9) tone=vUv.y>.94?0.:5.; float d=length((vUv-vec2(.5,.36))*vec2(1.6,1.)); if(!back&&d<.13) tone=d<.05||d>.09?5.:0.; } if(!back&&wb>1.5){ if(vUv.y>.885&&vUv.y<.93) tone=wear(wb,l); if(wb>2.5&&vUv.y>.7&&vUv.y<.86){ vec2 q=vec2(vUv.x*7.+mod(floor(vUv.y*19.),2.)*.5,vUv.y*19.); vec2 f=fract(q); float d=length(f-vec2(.5,0.)); if(abs(d-.42)<.09||abs(d-.18)<.07) tone=wear(wb,l); } } if(uLook>1.5&&uLook<2.5){ if(vUv.y>.5+.55*ns(vec2(vUv.x*17.,3.))||ns(vec2(vUv.x*21.,vUv.y*8.))>.86) discard; tone=back?11.:s1+s2*.6; if(!back&&ns(vec2(vUv.x*30.,vUv.y*4.))>.7) tone=9.; } if(uLook>2.5){ if(vUv.y>.42) discard; if(vUv.y>.36) tone=1.; } }
   else if(uId==7||uId==8){                   // 소매
     float k=vUv.y*6.+ns(vec2(vUv.x*6.,3.))*1.3; tone=white; float low=abs(vUv.x-.5); // .5 = 아래쪽
-    if(abs(fract(k)-.5)<.1&&low<.33&&h1(floor(k)+float(uId))>.3) tone=1.; if(low<.09+.05*ns(vec2(vUv.y*9.,1.))) tone=1.; if(vUv.y>.95) tone=1.; if(back) tone=0.; }
+    if(abs(fract(k)-.5)<.1&&low<.33&&h1(floor(k)+float(uId))>.3) tone=1.; if(low<.09+.05*ns(vec2(vUv.y*9.,1.))) tone=1.; if(vUv.y>.95) tone=1.; if(back) tone=0.; if(!back&&wb>1.5&&vUv.y>.86&&vUv.y<.93) tone=wear(wb,l); if(!back&&wb>3.5&&vUv.y>.66&&vUv.y<.82&&length(fract(vec2(vUv.x*6.,vUv.y*7.))-.5)<.2) tone=wear(wb,l); if(uLook>.5&&uLook<1.5&&!(wb>1.5&&vUv.y>.86&&vUv.y<.93)){ if(vUv.y>.72) tone=vUv.y>.78?s1:5.; } if(uLook>1.5&&uLook<2.5){ if(vUv.y>.55+.45*ns(vec2(vUv.x*11.,float(uId)*3.))) discard; tone=back?11.:s1+s2; if(vUv.y<.14) tone=9.; } if(uLook>2.5){ if(vUv.y>.4) discard; if(vUv.y>.34) tone=1.; } }
   else if(uId==9){                           // 삿갓: 엮은 살
-    float a=vUv.x*12., r=vUv.y*4.; tone=2.+s2+s1*2.; float chk=mod(floor(a)+floor(r),2.); tone-=chk*(tone>3.5?1.:0.); if(fract(r)<.13) tone=min(tone,2.); if(vUv.y>.95) tone=1.; if(vUv.y<.09) tone=2.; if(back) tone=0.; }
-  else if(uId==10){ tone=5.; if(vUv.y<.3) tone=4.; if(uGr>29.5&&uAlt<.5&&vUv.y>.6) tone=20.+uGr; }
-  else if(uId==11){ tone=0.; if(l>.45) tone=3.; }
-  else if(uId==12){ float a=vUv.y*7.; tone = abs(fract(a)-.5)<.22 ? 1. : 5.; if(vUv.y>1.5) tone=2.+s1*2.; }
-  else if(uId==17){ tone=fract(vUv.y*3.)<.3?2.:0.+s1; }
-  else if(uId==14){ tone=s1*2.; }
+    float a=vUv.x*12., r=vUv.y*4.; tone=2.+s2+s1*2.; float chk=mod(floor(a)+floor(r),2.); tone-=chk*(tone>3.5?1.:0.); if(fract(r)<.13) tone=min(tone,2.); if(vUv.y>.95) tone=1.; if(vUv.y<.09) tone=wh>1.5?wear(wh,l):2.; if(wh>1.5&&r>3.35&&r<3.72) tone=wear(wh,l); if(wh>4.5&&r>2.1&&r<2.4) tone=wear(wh,l); if(uLook>.5&&uLook<1.5){ tone=min(5.,tone+(chk>.5?0.:.6)); if(r>3.72&&r<3.9||r>3.2&&r<3.35) tone=0.; if(wh>1.5&&r>3.35&&r<3.72) tone=wear(wh,l); } if(uLook>1.5){ float q=ns(vec2(vUv.x*19.,1.)); if(vUv.y>.66+q*.5||(vUv.y>.35&&ns(vec2(vUv.x*26.,r*2.))>.8)) discard; if(tone<9.) tone=max(0.,tone-2.); } if(back) tone=0.; }
+  else if(uId==10&&uLook>1.5&&uLook<2.5){ float g=mod(uGr,10.); bool c=g>.5&&uAlt<.5; if(vR.y>.5) tone=ns(vec2(vUv.y*9.,3.))>.62?8.:5.; else tone=vUv.y>.1&&vUv.y<.86&&abs(fract(vUv.y*7.)-.5)<.09?0.:c?(s1>.5?50.:40.)+g:2.; if(vUv.y<.04) tone=76.; if(vR.y>.5&&uGr>29.5&&uAlt<.5&&vUv.y>.6) tone=20.+uGr; }
+  else if(uId==10){ float g=mod(uGr,10.), e=vR.y; tone=e>.06+.16*sin(vUv.y*52.)?5.:e>-.3?4.:g>.5&&uAlt<.5?40.+g:2.; if(vUv.y<.035) tone=76.; if(uGr>29.5&&uAlt<.5&&vUv.y>.6) tone=20.+uGr; }
+  else if(uId==11){ float g=mod(uGr,10.); tone=0.; if(l>.45) tone=3.; if(vUv.y<.045||vUv.y>.96) tone=4.; if(abs(vUv.y-.17)<.035) tone=g>.5&&uAlt<.5?(l>.2?50.:40.)+g:4.; }
+  else if(uId==12){ float a=vUv.y*7.; float g=mod(uGr,10.); bool c=g>.5&&uAlt<.5; tone = abs(fract(a)-.5)<.22 ? 1. : c?50.+g:5.; if(vUv.y<.07) tone=76.; if(vUv.y>1.5) tone=c?(s1>.5?50.:40.)+g:3.+s1*2.; }
+  else if(uId==17){ tone=fract(vUv.y*3.)<.3?2.:0.+s1; if(uLook>.5&&uLook<1.5) tone=4.+s1; if(uLook>1.5&&uLook<2.5) tone=s1>.5?9.:11.; if(wb>1.5&&abs(vUv.y-.5)<.12) tone=wear(wb,l); }
+  else if(uId==14){ tone=s1*2.; if(vR.x>.5) tone=vUv.y>.9?(wh>1.5?wear(wh,l):2.):4.+s1; }
   else if(uId==13){                          // 검기: x 나이(0 새것), y 날 안쪽→끝
-    float age=vUv.x; float g=ns(vec2(vUv.y*22.,age*2.5)); float edge=vUv.y; float keep=edge*1.15-age*1.15+.12*(g-.5)*4.*age; if(keep<.12) discard; tone = keep>.42?5.:keep>.24?4.:3.; if(vR.x>.5||uAlt>.5) tone=keep>.5?5.:keep>.3?9.:11.; }
+    float age=vUv.x; float g=ns(vec2(vUv.y*22.,age*2.5)); float edge=vUv.y; float keep=edge*1.15-age*1.15+.12*(g-.5)*4.*age; if(keep<.12) discard; tone = keep>.42?5.:keep>.24?4.:3.; if(vR.x>.5||uAlt>.5||(uLook>1.5&&uLook<2.5)) tone=keep>.5?5.:keep>.3?9.:11.; }
   else if(uId==18){ float k=vR.x;              // 상자: 0 나무 1 쇠 2 금 3 보석 4 틈의 빛
     if(k<.5){ tone=10.+s1+s2*.6+(ns(vec2(vUv.x*3.,vUv.y*17.))>.62?-1.:0.); if(fract(vUv.y*5.)<.12) tone=0.; tone=clamp(tone,10.,13.); if(fract(vUv.y*5.)<.12) tone=1.; } else if(k<1.5) tone=1.+s1+s2; else if(k>4.5){ tone=s1>.5?76.:s2>.5?75.:74.; if(ns(vec2(vUv.x*4.,vUv.y*20.))>.7) tone=s1>.5?77.:tone-1.<74.?74.:75.; if(fract(vUv.y*5.)<.12) tone=74.; } else if(k<2.5) tone=s1>.5?77.:s2>.5?76.:75.; else if(k<3.5) tone=s1>.5?5.:s2>.5?9.:11.; else { vec2 e=abs(vUv-.5)*2.; tone=max(e.x,e.y)>.8?40.+uGr:max(e.x,e.y)>.5?50.+uGr:5.; } }
-  else if(uId==19) tone=(s1>.5?50.:s2>.5?40.:60.)+uGr;   // 떨어진 장비: 등급 색
+  else if(uId==19){ float k=vR.x; tone=k>6.5?60.+uGr:k>5.5?(s2>.5?40.:60.)+uGr:k>4.5?1.+s1+s2:k>3.5?(s2>.5?50.+uGr:40.+uGr):k>2.5?(s1>.5?77.:s2>.5?76.:75.):k>1.5?s1+s2*.5:k>.5?3.+s1+s2:(s1>.5?50.:s2>.5?40.:60.)+uGr; }   // 떨어진 장비: 등급 색
   if(uId==13&&uGr>9.5&&uAlt<.5){ float a=floor(uGr/10.),g=uGr-a*10.; if(vUv.y>(a>2.5?.0:a>1.5?.5:.8)) tone=(tone>4.5?50.:tone>2.5?40.:60.)+g; }   // 무기 숙련: 등급 색이 번진다
   else if(uId==15){ tone=vR.x; if(length(vUv-.5)>.5) discard; }
   else if(uId==24){ tone=vR.x; if(abs(vUv.x-.5)+abs(vUv.y-.5)>vR.y) discard; }
@@ -158,7 +167,7 @@ export class PixelRenderer {
   quality(n) { this.ss = n; this.pick.fragmentShader = PICK(n); this.pick.needsUpdate = true; this.size(this.W, this.H); }
   size(W, H) { const SS = this.ss || 4; this.W = W; this.H = H; this.r.setSize(W, H, false); this.rt?.dispose(); this.lo?.dispose(); const o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; this.rt = new THREE.WebGLRenderTarget(W * SS, H * SS, o); this.lo = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); this.pick.uniforms.t.value = this.rt.texture; this.post.uniforms.t.value = this.lo.texture; }
   theme(n) { this.uFar.value = n.startsWith('home') ? 20 : 99; const T = this.T = THEMES[n], c = h => { const v = parseInt(h.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return new THREE.Vector3((v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); }; const u = this.post.uniforms; u.pal.value = T.pal.map(c); u.uLine.value = c(T.line); u.uLine2.value = c(T.line2); u.uBgC.value = c(T.bg); u.uBg.value = T.clear ? 0 : 1; }
-  mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uAlt: { value: o.alt ? 1 : 0 }, uGr: o.grade || { value: 0 }, uFar: this.uFar, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBox: this.uBox, uArena: this.uArena, uLift: this.uLift, uBias: { value: o.bias || 0 } } }); }
+  mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uAlt: { value: o.alt ? 1 : 0 }, uGr: o.grade || { value: 0 }, uLook: o.look || { value: 0 }, uWear: o.wear || { value: new THREE.Vector3() }, uFar: this.uFar, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBox: this.uBox, uArena: this.uArena, uLift: this.uLift, uBias: { value: o.bias || 0 } } }); }
   mesh(geo, id, o = {}) { if (!geo.attributes.rest) geo.setAttribute('rest', o.rest || new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3)); const m = new THREE.Mesh(geo, this.mat(id, o)); m.frustumCulled = false; m.renderOrder = id === 'ground' ? 3 : id === 'room' ? 2 : id === 'mark' ? 4 : 0; m.userData = { /* 앞의 것부터 그려 가려질 바닥은 칠하지 않는다 */ id, shadow: o.shadow === 1 || o.shadow !== false && id !== 'ground' && id !== 'trail' && id !== 'fx' && id !== 'room' && id !== 'mark' && id !== 'dust' }; this.scene.add(m); return m; }
   camera() { const { cam, yaw, pitch, px, W, H } = this; const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), up = f.clone().cross(rt);
     const t = this.target; { const x = t.dot(rt) / px, y = t.dot(up) / px; this.frac = [x - Math.round(x), y - Math.round(y)]; } const a = (Math.round(t.dot(rt) / px) + Math.round(this.shake[0])) * px, b = (Math.round(t.dot(up) / px) + Math.round(this.shake[1])) * px; const c = rt.clone().multiplyScalar(a).addScaledVector(up, b).addScaledVector(f, t.dot(f)); // 도트 격자에 맞춰 떨림 방지

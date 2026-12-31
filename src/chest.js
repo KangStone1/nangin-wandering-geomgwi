@@ -1,5 +1,5 @@
 // 상자와 떨어진 장비. 좋은 것이 들었을수록 뜸을 들이며 열리고, 틈으로 그 등급의 빛이 샌다
-import * as THREE from 'three'; import { Build } from './room.js'; import { play } from './sfx.js'; import { GRADE, nameOf } from './items.js';
+import * as THREE from 'three'; import { Build } from './room.js'; import { play } from './sfx.js'; import { arms, hatIcon, robeIcon, shoeIcon } from './arms.js'; import { GRADE, nameOf, kindOf } from './items.js';
 export const LIGHT = [[.62, .68, .8], [.2, .85, .42], [.2, .5, 1], [.62, .28, 1], [1, .46, .08], [1, .74, .12], [1, .1, .16]]; // 등급마다 번지는 빛깔
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const WAIT = [.45, .7, 1.05, 1.6, 2.4, 3.3, 4.6]; // 등급마다 열리기까지 걸리는 시간(초)
@@ -24,12 +24,13 @@ export class Chest {
   glow() { if (this.s === 'pry') { const k = Math.min(1, this.t / this.wait); this.i = (.22 + .62 * k + .1 * Math.sin(this.t * 23) * k) * (.74 + this.best * .025); } else if (this.s === 'pop') this.i = 1.3 * Math.exp(-this.t * 1.5); else return null; const k = this.k; return { p: this.p.clone().add(V(Math.sin(this.yaw) * .24 * k, .44 * k, Math.cos(this.yaw) * .24 * k)), c: LIGHT[this.best], r: (1.45 + this.best * .15) * (this.big ? 1.35 : 1), i: this.i, ray: 1 }; }
   flush() { if (!this.on) return; const j = this.shake ? (Math.random() - .5) * this.shake * 2 : 0, q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), this.yaw), k = this.k, M = new THREE.Matrix4().compose(this.p.clone().add(V(j, this.y, -j)), q, V(k, k, k)); this.a.matrix.copy(M); this.b.matrix.copy(M).multiply(new THREE.Matrix4().makeTranslation(0, .4, -.28)).multiply(new THREE.Matrix4().makeRotationX(-this.ang)); this.c.matrix.copy(M).multiply(new THREE.Matrix4().makeTranslation(0, .4, 0)); }
 }
-const SHAPE = [() => { const b = new Build(); b.box(0, 0, .16, 0, .07, .95, .04); b.box(0, 0, -.34, 0, .24, .05, .1); b.box(0, 0, -.48, 0, .055, .26, .055); return b; }, () => { const b = new Build(); b.cyl(0, 0, 0, 0, .4, .03, .26, 14); return b; }, () => { const b = new Build(); b.cyl(0, 0, 0, 0, .27, .15, .5, 8); for (const s of [-1, 1]) b.box(0, s * .27, .1, 0, .32, .16, .13, 0, -s * .35); return b; }, () => { const b = new Build(); for (const e of [-1, 1]) { b.box(0, e * .2, -.08, e * .06, .3, .1, .74, e * .12); b.box(0, e * .2, .05, -.2 + e * .06, .29, .24, .32, e * .12); for (const z of [.2, -.2]) b.box(0, e * .2, -.18, z + e * .06, .24, .12, .1, e * .12); } return b; }];
-let geos = null;
+const SHAPE = [null, hatIcon, robeIcon, shoeIcon], made = {};
+// 무기는 종류까지, 나머지는 등급마다 모양이 다르다. 한 번 만든 것은 다시 쓴다
+const shapeOf = it => made[it.s * 100 + kindOf(it) * 10 + it.g] ??= it.s ? SHAPE[it.s](it.g) : arms(kindOf(it), it.g);
 export class Loot {
-  constructor(R) { geos = geos || SHAPE.map(f => f().geo()); this.gr = { value: 0 }; this.m = R.mesh(geos[0], 'loot', { grade: this.gr }); this.show(false); }
+  constructor(R) { this.gr = { value: 0 }; this.m = R.mesh(shapeOf({ s: 1, g: 0, i: '' }), 'loot', { grade: this.gr }); this.show(false); }
   show(v) { this.on = v; this.m.visible = v; }
-  drop(it, p, a, wait) { this.it = it; this.m.geometry = geos[it.s]; this.gr.value = it.g; this.p = p; this.v = V(Math.sin(a) * 2.3, 4.6, Math.cos(a) * 2.3); this.age = -wait; this.land = 0; this.show(true); this.m.visible = false; }
+  drop(it, p, a, wait) { this.it = it; this.m.geometry = shapeOf(it); this.gr.value = it.g; this.p = p; this.v = V(Math.sin(a) * 2.3, 4.6, Math.cos(a) * 2.3); this.age = -wait; this.land = 0; this.show(true); this.m.visible = false; }
   step(dt, at, G) { if (!this.on) return; if ((this.age += dt) < 0) return; if (!this.land) { this.v.y -= 11 * dt; this.p.addScaledVector(this.v, dt); this.p.add(G.room.push(this.p, .3)); if (this.p.y < .4) { this.p.y = .4; if (this.v.y < -2.4) { this.v.y *= -.38; this.v.x *= .5; this.v.z *= .5; play('rim'); } else { this.land = this.age; if (this.it.g > 2) { play('warn'); G.fx.glint2(this.p.clone()); } } } } const D = Math.hypot(at.x - this.p.x, at.z - this.p.z); if (D > 26) this.show(false); else if (this.land && this.age > this.land + .7 && D < .95 && G.hp > 0) { if (G.take(this.it)) { play('pick'); this.show(false); } } }
   flush(cam) { if (!this.on) return; this.m.visible = this.age >= 0; const t = this.age; this.m.position.copy(this.p).y += this.land ? .06 + .05 * Math.sin(t * 3) : 0; this.m.rotation.set(0, this.land ? cam + .5 * Math.sin(t * 1.3) : t * 9, this.it.s === 0 ? .5 : 0); } glow() { return { p: this.p, c: LIGHT[this.it.g], r: 1.1 + this.it.g * .13, i: (this.land ? 1 : .5) * (.5 + this.it.g * .075) + .05 * Math.sin(this.age * 4) }; }
   get label() { return nameOf(this.it); } get color() { return GRADE[this.it.g].color; }

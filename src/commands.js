@@ -11,7 +11,14 @@ export const CMDS = [
   { id: 'iai', path: 'G', need: 0, seq: 'GB', ko: '발도 일섬', cost: 30, say: '칼을 거두었다가 한 번에 뽑는다.' },
   { id: 'riposte', path: 'G', need: 5, seq: 'GA', ko: '되받아 베기', cost: 10, say: '패링에 성공한 직후라면 피해가 두 배.' },
   { id: 'slip', path: 'R', need: 5, seq: 'RA', ko: '구름 베기', cost: 10, say: '구르기를 끊고 미끄러지듯 벤다.' },
-  { id: 'fall', path: 'R', need: 15, seq: 'RB', ko: '낙월', cost: 28, say: '뛰어올라 내려찍어 둘레를 흔든다.' } ];
-export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need).map(c => c.id);
+  { id: 'fall', path: 'R', need: 15, seq: 'RB', ko: '낙월', cost: 28, say: '뛰어올라 내려찍어 둘레를 흔든다.' },
+  // 전직 기술. hp 는 함께 쓰는 생명
+  { id: 'triple', job: 1, path: 'A', need: 0, seq: 'AAB', ko: '삼단 베기', cost: 28 },
+  { id: 'flow', job: 1, path: 'G', need: 0, seq: 'GA', ko: '받아 흘리기', cost: 16 },
+  { id: 'saw', job: 2, path: 'A', need: 0, seq: 'AAB', ko: '톱날 긁기', cost: 28 },
+  { id: 'gore', job: 2, path: 'B', need: 0, seq: 'BB', ko: '피의 칼', cost: 18, hp: 8 },
+  { id: 'flurry', job: 3, path: 'A', need: 0, seq: 'AAB', ko: '연속 찌르기', cost: 28 },
+  { id: 'cross', job: 3, path: 'B', need: 0, seq: 'BA', ko: '교차 베기', cost: 18 } ];
+export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 누른 순서의 끝과 맞는 것 가운데 가장 긴 커맨드
 export function match(hist, moving, build) { const h = hist.join(''); let best = null; for (const id of build) { const c = CMD[id], s = c.seq; if (s[0] === '>' ? moving && h.endsWith(s.slice(1)) : h.endsWith(s)) { const n = s[0] === '>' ? 1 : s.length; if (!best || n > best.n) best = { c, n }; } } return best && best.c; }
