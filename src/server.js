@@ -1,3 +1,4 @@
-// 온라인 서버(Firebase). 다른 프로젝트로 옮기려면 이 두 값만 바꾼다. 웹용 키는 공개되는 값이고, 권한은 firebase/rules.json 이 지킨다
-export const SERVER = { apiKey: 'AIzaSyA95Zr_8q2vGD1vSnnWjRluZXlRCwlY_kI', databaseURL: 'https://narak-eec3c-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'narak-eec3c' };
+// 이 게임 전용 온라인 서버(Firebase). 웹용 키는 공개되는 값이고, 권한은 firebase/rules.json 이 지킨다.
+// 값이 비어 있으면 친구 칸에 '준비 중'이 뜨고 나머지 게임은 그대로 된다
+export const SERVER = { apiKey: '', databaseURL: '', projectId: '' };
 export const ROOT = 'nangin', SITE = 'https://kangstone1.github.io/nangin-wandering-geomgwi/';

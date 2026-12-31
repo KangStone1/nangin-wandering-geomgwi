@@ -2,8 +2,8 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, connectAuthEmulator } from 'firebase/auth';
 import { getDatabase, ref, get, set, update, remove, onValue, onDisconnect, serverTimestamp, push, connectDatabaseEmulator } from 'firebase/database';
-import { SERVER, ROOT } from './server.js'; import { Link } from './link.js';
-const EMU = __EMU__; // 시험용 모의 서버. 배포본에서는 꺼진다
+import { SERVER as REAL, ROOT } from './server.js'; import { Link } from './link.js';
+const EMU = __EMU__, SERVER = EMU ? { apiKey: 'emu', databaseURL: 'https://nangin-test-default-rtdb.firebaseio.com', projectId: 'nangin-test' } : REAL; export const READY = !!SERVER.apiKey; // 시험용 모의 서버. 배포본에서는 꺼진다
 // 받침에 맞춰 조사를 붙인다
 export const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 ? a : b : /[lmnLMN013678]$/.test(w) ? a : b); };
 export const NAME = /^[가-힣a-zA-Z0-9]{2,8}$/, ID = /^[a-z0-9]{4,16}$/;
@@ -23,7 +23,7 @@ export class Net {
   async names_(ids) { await Promise.all(ids.filter(i => !this.names[i]).map(async i => { this.names[i] = (await get(this.at(`user/${i}/name`)).catch(() => null))?.val() || '이름 없음'; })); }
   where(s) { this.state = s; if (this.named && this.up) set(this.at(`on/${this.uid}`), s).catch(() => {}); }
   // 계정
-  async sign(id, pw, fresh) { id = id.trim().toLowerCase(); if (!ID.test(id)) throw say('아이디는 영어 소문자와 숫자 4~16자로 적어 주세요.'); if (pw.length < 8) throw say('비밀번호는 8자 이상이어야 합니다.'); const mail = `${id}@id.narak.invalid`; await wrap(fresh ? createUserWithEmailAndPassword(this.auth, mail, pw) : signInWithEmailAndPassword(this.auth, mail, pw)); }
+  async sign(id, pw, fresh) { id = id.trim().toLowerCase(); if (!ID.test(id)) throw say('아이디는 영어 소문자와 숫자 4~16자로 적어 주세요.'); if (pw.length < 8) throw say('비밀번호는 8자 이상이어야 합니다.'); const mail = `${id}@id.nangin.invalid`; await wrap(fresh ? createUserWithEmailAndPassword(this.auth, mail, pw) : signInWithEmailAndPassword(this.auth, mail, pw)); }
   async out_() { this.hang(); if (this.named) await remove(this.at(`on/${this.uid}`)).catch(() => {}); await signOut(this.auth); }
   async claim(name) { name = name.trim().normalize('NFC'); if (!NAME.test(name)) throw say('이름은 한글, 영어, 숫자 2~8자로 적어 주세요.'); const key = name.toLowerCase(); if ((await wrap(get(this.at(`names/${key}`)))).exists()) throw say('이미 있는 이름입니다.'); await wrap(update(this.at(''), { [`names/${key}`]: this.uid, [`user/${this.uid}/name`]: name })); await this.enter(name); }
   save(t) { if (this.named) set(this.at(`save/${this.uid}`), t).catch(() => {}); }
