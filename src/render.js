@@ -37,7 +37,7 @@ void main(){
     if(abs(fract(k)-.5)<.1&&low<.33&&h1(floor(k)+float(uId))>.3) tone=1.; if(low<.09+.05*ns(vec2(vUv.y*9.,1.))) tone=1.; if(vUv.y>.95) tone=1.; if(back) tone=0.; }
   else if(uId==9){                           // 삿갓: 엮은 살
     float a=vUv.x*12., r=vUv.y*4.; tone=2.+s2+s1*2.; float chk=mod(floor(a)+floor(r),2.); tone-=chk*(tone>3.5?1.:0.); if(fract(r)<.13) tone=min(tone,2.); if(vUv.y>.95) tone=1.; if(vUv.y<.09) tone=2.; if(back) tone=0.; }
-  else if(uId==10){ tone=5.; if(vUv.y<.3) tone=4.; }
+  else if(uId==10){ tone=5.; if(vUv.y<.3) tone=4.; if(uGr>29.5&&uAlt<.5&&vUv.y>.6) tone=20.+uGr; }
   else if(uId==11){ tone=0.; if(l>.45) tone=3.; }
   else if(uId==12){ float a=vUv.y*7.; tone = abs(fract(a)-.5)<.22 ? 1. : 5.; if(vUv.y>1.5) tone=2.+s1*2.; }
   else if(uId==17){ tone=fract(vUv.y*3.)<.3?2.:0.+s1; }
@@ -47,6 +47,7 @@ void main(){
   else if(uId==18){ float k=vR.x;              // 상자: 0 나무 1 쇠 2 금 3 보석 4 틈의 빛
     if(k<.5){ tone=10.+s1+s2*.6+(ns(vec2(vUv.x*3.,vUv.y*17.))>.62?-1.:0.); if(fract(vUv.y*5.)<.12) tone=0.; tone=clamp(tone,10.,13.); if(fract(vUv.y*5.)<.12) tone=1.; } else if(k<1.5) tone=1.+s1+s2; else if(k>4.5){ tone=s1>.5?76.:s2>.5?75.:74.; if(ns(vec2(vUv.x*4.,vUv.y*20.))>.7) tone=s1>.5?77.:tone-1.<74.?74.:75.; if(fract(vUv.y*5.)<.12) tone=74.; } else if(k<2.5) tone=s1>.5?77.:s2>.5?76.:75.; else if(k<3.5) tone=s1>.5?5.:s2>.5?9.:11.; else { vec2 e=abs(vUv-.5)*2.; tone=max(e.x,e.y)>.8?40.+uGr:max(e.x,e.y)>.5?50.+uGr:5.; } }
   else if(uId==19) tone=(s1>.5?50.:s2>.5?40.:60.)+uGr;   // 떨어진 장비: 등급 색
+  if(uId==13&&uGr>9.5&&uAlt<.5){ float a=floor(uGr/10.),g=uGr-a*10.; if(vUv.y>(a>2.5?.0:a>1.5?.5:.8)) tone=(tone>4.5?50.:tone>2.5?40.:60.)+g; }   // 무기 숙련: 등급 색이 번진다
   else if(uId==15){ tone=vR.x; if(length(vUv-.5)>.5) discard; }
   else if(uId==24){ tone=vR.x; if(abs(vUv.x-.5)+abs(vUv.y-.5)>vR.y) discard; }
   else if(uId==20){                          // 망자: 마른 몸, 갈비뼈, 해진 옷

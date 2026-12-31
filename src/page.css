@@ -94,3 +94,15 @@ ul{list-style:none}.caps{display:inline-flex;gap:3px}.caps i{display:grid;place-
 @media(max-height:700px) and (min-width:761px){.open #play{display:none}#panel{bottom:calc(28px + var(--b))}#title{top:60%}}
 @media(prefers-reduced-motion:reduce){.tag,.mode{transition:none}}
 @media(max-width:760px){.gate #panel{top:auto;bottom:calc(12px + var(--b));height:auto;max-height:60vh}.gate #title{top:calc(24px + var(--t))}}@media(min-width:761px) and (max-width:1050px){.gate #title{opacity:0}}
+.hone{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;width:100%;padding:8px 10px 6px;background:#14151f;font-size:15px}.hone .xp{width:100%;margin:6px 0 4px}.hone .xp i{background:var(--g,var(--paper))}#new .honed{display:block}
+/* 가로로 든 폰: 메뉴는 왼쪽 위, 창은 오른쪽을 위아래로 다 쓰고, 고르는 그림은 화면 안에 든다 */
+@media(max-height:500px) and (orientation:landscape){
+body{--l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right));--b:calc(env(safe-area-inset-bottom)*.5)}
+#tabs{left:calc(var(--l) + 8px);right:auto;transform:none;gap:12px!important}#tabs::before{top:8px;left:-12px;right:-12px;height:4px}.tag{flex:none;width:84px;height:46px;margin-top:24px}.tag::before,.tag::after{top:-14px;height:14px}.tag i{height:9px;bottom:-12px}.tag[aria-pressed=true]{transform:translateY(5px)}
+#title{left:calc(var(--l) + 8px)!important;top:104px!important;transform:none;gap:10px}#title i{--k:2}#title div{font-size:12px;letter-spacing:3px}
+#gear{left:auto;bottom:auto;right:var(--r);top:14px;height:44px}.open #gear{display:none}#play{right:var(--r);bottom:calc(22px + var(--b));height:60px;padding:0 26px;font-size:24px}.open #play{display:none}
+#panel,.gate #panel{left:auto;right:var(--r);top:14px;bottom:calc(14px + var(--b));width:min(440px,46vw);height:auto;max-height:none;padding:16px 18px}.gate #panel{bottom:auto;max-height:calc(100% - 28px)}
+.veil{padding:12px var(--r) calc(12px + var(--b)) var(--l)}.card{padding:18px 22px}.card .row{margin-top:14px}.set{grid-template-columns:1fr 1fr;margin-top:10px}#menu .card{width:min(660px,100%)}.set label,.set button{min-height:44px}input[type=range]{width:120px}
+#pick .in{width:min(620px,100%)}#pick header{margin-bottom:12px}#pick h2{font-size:24px}#modes,.vs{grid-template-columns:1fr 1fr;gap:18px}.vs.three{grid-template-columns:1fr 1fr 1fr;gap:14px}#modes .mode{display:block}.mode img{height:40vh;min-height:0;aspect-ratio:auto}.mode b{font-size:24px}.mode div{padding:8px 14px 10px}.mode div span{line-height:1.4;display:block}.vs .mode div{padding:14px!important}
+.life,#cmds{left:var(--l)}#pause,#drill{right:var(--r)}.pvp #boss{left:auto;right:calc(var(--r) + 92px);width:200px}.life{width:200px}#joy{left:calc(var(--l) + 8px);bottom:calc(22px + var(--b))}#atk{right:var(--r);bottom:calc(22px + var(--b))}#kills{left:50%;right:auto;top:18px;transform:translateX(-50%);max-width:none}}
+@media(max-height:500px) and (max-width:760px) and (orientation:landscape){.tag{width:66px;font:15px/1 G14}#tabs{gap:9px!important}#say{top:25%}.pvp #kills{top:70px}.life,.pvp #boss{width:180px}}
