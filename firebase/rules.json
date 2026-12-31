@@ -50,7 +50,7 @@
         "$to": {
           ".read": "auth != null && auth.uid === $to",
           "$from": {
-            ".write": "auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && (!newData.exists() || root.child('nangin').child('fr').child($to).child($from).exists())))",
+            ".write": "auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && $to !== $from && (!newData.exists() || root.child('nangin').child('fr').child($to).child($from).exists() || root.child('nangin/lobby').child($to).exists())))",
             ".validate": "newData.hasChildren(['r', 't'])",
             "r": {
               ".validate": "newData.isString() && newData.val().length < 40"
@@ -60,6 +60,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "w": {
+              ".validate": "newData.isBoolean()"
             }
           }
         }
@@ -69,7 +72,7 @@
           ".read": "auth != null && (data.child('m/a').val() === auth.uid || data.child('m/b').val() === auth.uid)",
           ".write": "auth != null && !newData.exists() && (root.child('nangin/room').child($r).child('m/a').val() === auth.uid || root.child('nangin/room').child($r).child('m/b').val() === auth.uid)",
           "m": {
-            ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('nangin').child('fr').child(auth.uid).child(newData.child('b').val()).exists()",
+            ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && newData.child('b').val() !== auth.uid && (root.child('nangin').child('fr').child(auth.uid).child(newData.child('b').val()).exists() || root.child('nangin/lobby').child(newData.child('b').val()).exists())",
             ".validate": "newData.hasChildren(['a', 'b', 't'])",
             "a": {
               ".validate": "newData.isString()"
@@ -118,6 +121,120 @@
           ".read": "auth != null && auth.uid === $u",
           ".write": "auth != null && auth.uid === $u",
           ".validate": "newData.isString() && newData.val().length < 4000"
+        }
+      },
+      "lobby": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "at"
+        ],
+        "$u": {
+          ".write": "auth != null && auth.uid === $u",
+          ".validate": "newData.hasChildren(['n', 'w', 'at'])",
+          "n": {
+            ".validate": "newData.val() === root.child('nangin/user').child(auth.uid).child('name').val()"
+          },
+          "w": {
+            ".validate": "newData.isBoolean()"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "g": {
+            ".validate": "newData.isNumber() && newData.val() >= 4 && newData.val() <= 6"
+          },
+          "p": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 147"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "gear": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          "$i": {
+            ".write": "auth != null && ((auth.uid === $u && ((!data.exists() && !newData.child('b').exists()) || (data.exists() && !newData.exists() && !data.child('b').exists()) || (data.exists() && newData.exists() && (newData.child('b').val() === data.child('b').val() || (!data.child('b').exists() && data.child('g').val() >= 4 && (newData.parent().parent().parent().child('bet').child(newData.child('b').val()).child('m/a').val() === auth.uid || newData.parent().parent().parent().child('bet').child(newData.child('b').val()).child('m/b').val() === auth.uid) && !root.child('nangin/bet').child(newData.child('b').val()).child('go').exists()) || (data.child('b').exists() && !newData.child('b').exists() && (!root.child('nangin/bet').child(data.child('b').val()).child('go').exists() || root.child('nangin/bet').child(data.child('b').val()).child('r').child((root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === $u ? root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() : root.child('nangin/bet').child(data.child('b').val()).child('m/a').val())).val() === $u || (root.child('nangin/bet').child(data.child('b').val()).child('r').child($u).val() === $u && (root.child('nangin/bet').child(data.child('b').val()).child('r').child((root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === $u ? root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() : root.child('nangin/bet').child(data.child('b').val()).child('m/a').val())).val() === (root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === $u ? root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() : root.child('nangin/bet').child(data.child('b').val()).child('m/a').val()) || (root.child('nangin/bet').child(data.child('b').val()).child('h').child((root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === $u ? root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() : root.child('nangin/bet').child(data.child('b').val()).child('m/a').val())).exists() ? root.child('nangin/bet').child(data.child('b').val()).child('h').child((root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === $u ? root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() : root.child('nangin/bet').child(data.child('b').val()).child('m/a').val())).val() : root.child('nangin/bet').child(data.child('b').val()).child('go').val()) < now - 45000)))))))) || (auth.uid !== $u && data.child('b').exists() && !newData.exists() && ((root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === auth.uid || root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() === auth.uid) && (root.child('nangin/bet').child(data.child('b').val()).child('m/a').val() === $u || root.child('nangin/bet').child(data.child('b').val()).child('m/b').val() === $u) && root.child('nangin/bet').child(data.child('b').val()).child('go').exists() && root.child('nangin/bet').child(data.child('b').val()).child('r').child(auth.uid).val() === auth.uid && (root.child('nangin/bet').child(data.child('b').val()).child('r').child($u).val() === auth.uid || (root.child('nangin/bet').child(data.child('b').val()).child('r').child($u).val() !== $u && (root.child('nangin/bet').child(data.child('b').val()).child('h').child($u).exists() ? root.child('nangin/bet').child(data.child('b').val()).child('h').child($u).val() : root.child('nangin/bet').child(data.child('b').val()).child('go').val()) < now - 45000)))))",
+            ".validate": "$i.length < 30 && newData.hasChildren(['s', 'g', 'p']) && (!data.exists() || (newData.child('s').val() === data.child('s').val() && newData.child('g').val() === data.child('g').val() && newData.child('p').val() === data.child('p').val()))",
+            "s": {
+              ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3"
+            },
+            "g": {
+              ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4 || newData.val() === 5 || newData.val() === 6"
+            },
+            "p": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= (newData.parent().child('g').val() === 0 ? 12 : newData.parent().child('g').val() === 1 ? 21 : newData.parent().child('g').val() === 2 ? 34 : newData.parent().child('g').val() === 3 ? 52 : newData.parent().child('g').val() === 4 ? 77 : newData.parent().child('g').val() === 5 ? 107 : 147)"
+            },
+            "b": {
+              ".validate": "newData.isString() && newData.val().length < 40"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "bet": {
+        "$r": {
+          ".read": "auth != null && (data.child('m/a').val() === auth.uid || data.child('m/b').val() === auth.uid)",
+          ".write": "auth != null && !newData.exists() && data.exists() && (data.child('m/a').val() === auth.uid || data.child('m/b').val() === auth.uid) && (!data.child('go').exists() || (!(root.child('nangin/gear').child(root.child('nangin/bet').child($r).child('m/a').val()).child(root.child('nangin/bet').child($r).child('i').child(root.child('nangin/bet').child($r).child('m/a').val()).child('i').val()).child('b').val() === $r) && !(root.child('nangin/gear').child(root.child('nangin/bet').child($r).child('m/b').val()).child(root.child('nangin/bet').child($r).child('i').child(root.child('nangin/bet').child($r).child('m/b').val()).child('i').val()).child('b').val() === $r)))",
+          "m": {
+            ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('nangin/room').child($r).child('m/a').val() === auth.uid && root.child('nangin/room').child($r).child('m/b').val() === newData.child('b').val()",
+            ".validate": "newData.hasChildren(['a', 'b'])",
+            "a": {
+              ".validate": "newData.isString()"
+            },
+            "b": {
+              ".validate": "newData.isString()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "i": {
+            "$u": {
+              ".write": "auth != null && auth.uid === $u && (newData.parent().parent().child('m/a').val() === auth.uid || newData.parent().parent().child('m/b').val() === auth.uid) && !root.child('nangin/bet').child($r).child('go').exists()",
+              ".validate": "newData.hasChildren(['i', 's', 'g', 'p']) && newData.child('g').val() >= 4 && newData.child('s').val() === root.child('nangin/gear').child($u).child(newData.child('i').val()).child('s').val() && newData.child('g').val() === root.child('nangin/gear').child($u).child(newData.child('i').val()).child('g').val() && newData.child('p').val() === root.child('nangin/gear').child($u).child(newData.child('i').val()).child('p').val()",
+              "i": {
+                ".validate": "newData.isString()"
+              },
+              "s": {
+                ".validate": "newData.isNumber()"
+              },
+              "g": {
+                ".validate": "newData.isNumber()"
+              },
+              "p": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "go": {
+            ".write": "auth != null && !data.exists() && root.child('nangin/bet').child($r).child('m/b').val() === auth.uid && root.child('nangin/gear').child(root.child('nangin/bet').child($r).child('m/a').val()).child(root.child('nangin/bet').child($r).child('i').child(root.child('nangin/bet').child($r).child('m/a').val()).child('i').val()).child('b').val() === $r",
+            ".validate": "newData.val() === now && newData.parent().child('i').child(auth.uid).exists() && newData.parent().parent().parent().child('gear').child(auth.uid).child(newData.parent().child('i').child(auth.uid).child('i').val()).child('b').val() === $r"
+          },
+          "h": {
+            "$u": {
+              ".write": "auth != null && auth.uid === $u && (root.child('nangin/bet').child($r).child('m/a').val() === auth.uid || root.child('nangin/bet').child($r).child('m/b').val() === auth.uid) && root.child('nangin/bet').child($r).child('go').exists()",
+              ".validate": "newData.val() === now"
+            }
+          },
+          "r": {
+            "$u": {
+              ".write": "auth != null && auth.uid === $u && !data.exists() && (root.child('nangin/bet').child($r).child('m/a').val() === auth.uid || root.child('nangin/bet').child($r).child('m/b').val() === auth.uid) && root.child('nangin/bet').child($r).child('go').exists()",
+              ".validate": "newData.val() === root.child('nangin/bet').child($r).child('m/a').val() || newData.val() === root.child('nangin/bet').child($r).child('m/b').val()"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

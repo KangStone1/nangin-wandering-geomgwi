@@ -10,13 +10,23 @@
 - `src/game.js` 전투 규칙과 한 판의 흐름 / `src/room.js` 폐사당(벽·기둥·화로·바닥 예고) / `src/boss.js` 철귀 / `src/rival.js` 검은 낭인(대결 상대) / `src/remote.js`·`src/link.js`·`src/net.js` 온라인 대결 / `src/commands.js` 커맨드와 숙련 / `src/app.js`·`src/home.js`·`src/page.html`·`src/page.css` 화면 / `src/foe.js` 망자 / `src/fx.js` 불꽃·핏방울 / `src/sfx.js` 효과음 / `src/hud.js` 숫자·체력
 - `npm install && npm run build` → `index.html` 다시 만들기
 - `node tools/export.mjs out` → 동작별 GIF, 8방향 스프라이트(`out/sprites`, 정보는 `ronin.json`), 시연 영상 (Playwright, ffmpeg 필요)
-- `node tools/test.mjs` → 전투 규칙 점검, `node tools/fight.mjs` → 전투 영상 (`"room":1,"theme":"crypt"` 이면 사당 한 판)
+- `node tools/test.mjs` → 전투 규칙 점검(`6,7`처럼 부분만 고를 수 있음), `node tools/art.mjs` → 메뉴 그림·장비 그림·앱 아이콘(`icon-180.png`, `icon-600.png`), `node tools/fight.mjs` → 전투 영상 (`"room":1,"theme":"crypt"` 이면 사당 한 판)
 - `node tools/bake.mjs <UAL1.glb> <UAL2.glb> src/motion.json` → 모션 팩에서 데이터 다시 뽑기
 
 ## 조작
 이동 WASD, **A** J, **B** K, **패링** L, **구르기** 스페이스 (Z·X·C도 A·B·패링). 폰에서는 조이스틱과 버튼 네 개.
 
 버튼을 이어 누르면 커맨드 기술이 나갑니다. 커맨드는 기력을 쓰고, 기력은 기본 공격·패링·흘리기로 찹니다. 많이 쓸수록 숙련이 올라 새 커맨드가 열리고, 그중 네 개만 장착합니다. 기술 목록과 해금 조건은 `src/commands.js`에 있습니다.
+
+## 혼자 하기
+- **던전** 넓은 폐허를 돌아다니며 붉은 문이 달린 보스방을 찾습니다. 들어서면 문이 막히고 보스가 나타나 전투가 시작됩니다. 이기면 보석상자가 솟고, 계단으로 다음 스테이지에 갑니다. 길에는 가끔 나무상자와 금상자가 있습니다. 깊을수록 적이 강해지고 높은 등급이 잘 나옵니다. 쓰러지면 끝이고, 10스테이지마다 다시 시작할 수 있는 길목이 남습니다.
+- **대련** 나와 같은 등급의 장비를 찬 검은 낭인과 1대1.
+- **허수아비** 기력이 줄지 않는 연습장.
+
+등급은 일반·고급·희귀·영웅·전설·신화·불경. 등급별 능력과 확률은 `src/items.js`, 스테이지 모양은 `src/maze.js`, 던전 흐름은 `src/delve.js`, 상자는 `src/chest.js`에 있습니다.
+
+## 공개 방과 장비 내기
+**공개 방**에서는 친구가 아니어도 겨룹니다. 방을 여는 사람이 장비를 건 방으로 만들 수 있고, 두 사람 모두 자기 장비 중 능력 상위 셋 안의 전설 이상을 하나씩 겁니다. 이긴 쪽이 가져갑니다. 처리는 `src/bet.js`, 서버 규칙은 `firebase/make.mjs`(→ `rules.json`)에 있습니다. 온라인 대결에는 장비 능력이 적용되지 않습니다.
 
 ## 친구와 겨루기
 게임을 하려면 계정을 만들고 이름을 정해야 합니다. 홈 화면의 **친구**에서 친구의 이름으로 신청합니다. 친구가 홈에 있으면 도전장을 보내 3판 2선승으로 겨룹니다. 두 사람을 직접(P2P) 잇고, 안 되면 서버를 거칩니다. 맞았는지는 맞는 쪽 화면에서 정합니다.

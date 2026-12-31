@@ -1,0 +1,12 @@
+// 허수아비: 맞은 만큼 기우뚱거릴 뿐, 쓰러지지 않는다
+import * as THREE from 'three'; import { Build } from './room.js'; import { B } from './rig.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export class Dummy {
+  constructor(R) { this.op = { value: 1 }; this.flash = { value: 0 }; this.lean = V(0, 0, 0); this.v = V(0, 0, 0); this.pos = V(0, 0, 0); this.r = .1; this.dummy = true; const b = new Build(); b.cyl(6, 0, .55, 0, .075, .07, 1.1, 8); b.cyl(6, 0, 1.08, 0, .2, .24, .72, 12); b.box(6, 0, 1.24, 0, 1.25, .1, .1); for (const s of [-1, 1]) b.cyl(6, s * .56, 1.2, 0, .09, .05, .26, 8); b.box(4, 0, .92, 0, .47, .1, .47); b.box(1, 0, 1.2, .24, .2, .34, .02); b.cyl(3, 0, 1.6, 0, .15, .13, .27, 10); b.cyl(6, 0, 1.79, 0, .42, .03, .24, 14); const o = { op: this.op, flash: this.flash, shadow: 1 }; this.m = R.mesh(b.geo(), 'room', o); const q = new Build(); q.cyl(0, 0, .05, 0, .34, .3, .1, 10); this.base = R.mesh(q.geo(), 'room', {}); const p = this.pts = []; p[B.Head] = V(0, 1.7, 0); p[B.calf_l] = V(0, .5, 0); p[B.calf_r] = V(0, .5, 0); p[B.spine_02] = V(0, 1.2, 0); this.pose = { p }; this.show(false); }
+  show(v) { this.on = v; this.m.visible = this.base.visible = v; } get mid() { return this.pts[B.spine_02]; }
+  spawn(x, z) { this.pos.set(x, 0, z); this.dead = false; this.hitSwing = -1; this.lean.set(0, 0, 0); this.v.set(0, 0, 0); this.flash.value = 0; this.clear(); for (const p of this.pts) if (p) { p.x = x; p.z = z; } this.show(true); }
+  clear() { this.sum = 0; this.n = 0; this.top = this.top0 || 0; this.idle = 9; }
+  hurt(dmg, dir, power) { this.flash.value = 1; this.ft = .05; this.v.addScaledVector(dir, 2.2 + power * .75); if (this.idle > 1.6) { this.sum = 0; this.n = 0; this.span = 0; } this.idle = 0; this.sum += dmg; this.n++; this.top0 = this.top = Math.max(this.top, this.sum); return dmg; }
+  step(dt) { if (!this.on) return; this.idle += dt; if (this.idle < 1.6) this.span = (this.span || 0) + dt; if (this.ft > 0 && (this.ft -= dt) <= 0) this.flash.value = 0; this.v.addScaledVector(this.lean, -130 * dt).multiplyScalar(1 - 3.4 * dt); this.lean.addScaledVector(this.v, dt).clampLength(0, .55); }
+  flush() { if (!this.on) return; const l = this.lean.length(); this.m.position.copy(this.pos); this.m.position.x += this.jit || 0; this.m.quaternion.setFromAxisAngle(l > .001 ? V(this.lean.z, 0, -this.lean.x).normalize() : V(1, 0, 0), l * .8).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), .6)); this.base.position.copy(this.pos); }
+}

@@ -1,0 +1,1 @@
+{ "name": "낭인: 방랑하는 검귀", "short_name": "낭인", "start_url": "./", "display": "standalone", "orientation": "any", "background_color": "#0b121c", "theme_color": "#0b121c", "icons": [{ "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icon-600.png", "sizes": "600x600", "type": "image/png" }] }
