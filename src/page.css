@@ -81,6 +81,8 @@ ul{list-style:none}.caps{display:inline-flex;gap:3px}.caps i{display:grid;place-
 .open #play,.open #gear{display:none}
 #tabs{gap:10px!important}#modes,#vs{grid-template-columns:1fr;gap:18px}.mode{display:grid;grid-template-columns:42% 1fr;align-items:center}.mode img{height:100%;aspect-ratio:auto;min-height:150px}.mode b{font-size:36px}.mode div{padding:12px 14px}#pick h2{font-size:24px}
 .life{width:148px}.pvp #boss{right:92px;width:auto;left:190px}#say{font-size:24px;top:calc(272px + var(--t))}#cmds{gap:3px}#cmds li{padding:2px 8px 2px 3px}#kills{top:calc(66px + var(--t));left:auto;right:20px;transform:none}#boss b,.life b{white-space:nowrap}.pal{grid-template-columns:12px 1fr auto auto;gap:8px}.pal button{padding:0 9px}}
-.open #title{opacity:0}
+.gate #tabs,.gate #play{display:none}.gate #panel{top:calc(90px + var(--t));bottom:auto;max-height:calc(100% - 120px)}
+.open #title{opacity:0}.gate #title{opacity:1}
 @media(max-height:700px) and (min-width:761px){.open #play{display:none}#panel{bottom:calc(28px + var(--b))}#title{top:60%}}
 @media(prefers-reduced-motion:reduce){.tag,.mode{transition:none}}
+@media(max-width:760px){.gate #panel{top:auto;bottom:calc(12px + var(--b));height:auto;max-height:60vh}.gate #title{top:calc(24px + var(--t))}}@media(min-width:761px) and (max-width:1050px){.gate #title{opacity:0}}
