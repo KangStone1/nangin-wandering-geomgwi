@@ -47,7 +47,7 @@ export class Ronin {
   // blend>0 이면 지금 자세·위치·옷의 움직임을 그대로 이어받는다
   play(name, { blend = 0 } = {}) { const hz = -.05, out = blend > 0 && this.state && this.state.draw >= .9; this.mv = name[0] === '@' ? { raw: name.slice(1), dur: 1e9, loop: true } : MOVES[name]; this.name = name; this.t = 0; this.done = false; this.prev = null; this.blendT = blend; this.armed = out && !this.mv.loop; this.carry = out && this.mv.loop ? 0 : null; this.swing = (this.swing || 0) + 1;
     if (blend && this.last) { this.prev = new Pose().copy(this.last); const h = this.pose.p[B.pelvis], o = V(0, 0, hz).applyQuaternion(euler(Y, this.yaw)); this.base = V(h.x - o.x, 0, h.z - o.z); this.prev.hip.x = 0; this.prev.hip.z = hz; } else { this.base = V(0, 0, 0); this.root.set(0, 0, 0); }
-    this.evalPose(0); if (!blend) this.reset(); }
+    this.evalPose(0); if (!blend) this.reset(); this.onPlay?.(name); }
   reset() { this.trail.length = 0; this.dust.length = 0; this.sayaV.set(0, 0, 0); this.sayaO.set(0, 0, 0); this.lastHip = this.lastTip = null; this.tipV = 0; for (const c of Object.values(this.cloth)) c.reset(this.pose); const T = this.time, t = this.t; for (let i = 0; i < 90; i++) { this.capsules(); for (const c of Object.values(this.cloth)) c.step(1 / 120, this.pose, this.caps, V(0, 0, 0), T); } this.t = t; }
   // 동작 → 자세. 칼과 손의 관계도 여기서 정해진다.
   evalPose(t) {

@@ -4,7 +4,7 @@ import { Ronin, BLADE, LONG } from './ronin.js'; import { MOVES } from './moves.
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ATK = ['iai', 'combo', 'cleave', 'dash'];
 export const SCALE = .42; const DMG = { iai: 29, combo: 7, combo3: 13, cleave: 18, dash: 13 };
 export class Rival {
-  constructor(R) { this.N = new Ronin(R, { alt: true }); this.op = this.N.op; this.flash = this.N.flash; this.duel = true; this.r = 0; this.pos = V(0, 0, 0); this.max = 100; this.hp = 100; this.on = false; this.show(false); }
+  constructor(R, N) { this.N = N || new Ronin(R, { alt: true }); this.op = this.N.op; this.flash = this.N.flash; this.duel = true; this.r = 0; this.pos = V(0, 0, 0); this.max = 100; this.hp = 100; this.on = false; this.show(false); }
   show(v) { this.N.show(v); }
   get pose() { return this.N.pose; } get s() { return this.N.name; } get mid() { return this.pose.p[B.spine_02]; } get down() { return this.N.name === 'down'; } get yaw() { return this.N.yaw; }
   spawn(x, z, yaw) { const N = this.N; this.on = true; this.dead = false; this.hp = 100; this.op.value = 1; this.flash.value = 0; this.flashT = 0; this.inv = 0; this.cool = .5; this.tell = null; this.seen = null; this.react = null; this.stun = 0; this.poise = 100; this.hits = 0; this.stage = 1; this.hitSwing = -1; this.hitP = -1; this.push = V(0, 0, 0); N.yaw = yaw; N.play('idle'); N.base.set(x, 0, z); N.evalPose(0); N.reset(); this.sync(); this.show(true); }

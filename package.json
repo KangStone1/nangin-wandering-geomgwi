@@ -1,1 +1,1 @@
-{"name":"nangin-wandering-geomgwi","private":true,"type":"module","scripts":{"build":"node tools/build.mjs"},"dependencies":{"three":"^0.188.0"},"devDependencies":{"esbuild":"^0.25.0","gifenc":"^1.0.3","subset-font":"^2.10.0"}}
+{"name":"nangin-wandering-geomgwi","private":true,"type":"module","scripts":{"build":"node tools/build.mjs"},"dependencies":{"firebase":"^13.5.1","three":"^0.188.0"},"devDependencies":{"esbuild":"^0.25.0","gifenc":"^1.0.3","subset-font":"^2.10.0"}}

@@ -1,0 +1,121 @@
+"nangin": {
+  "user": {
+    "$u": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === $u && !data.exists() && newData.exists()",
+      ".validate": "newData.hasChildren(['name'])",
+      "name": {
+        ".validate": "newData.isString() && newData.val().matches(/^[가-힣a-zA-Z0-9]{2,8}$/) && newData.parent().parent().parent().child('names').child(newData.val().toLowerCase()).val() === auth.uid"
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  },
+  "names": {
+    "$n": {
+      ".read": "auth != null",
+      ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+      ".validate": "newData.parent().parent().child('user').child(auth.uid).child('name').val().toLowerCase() === $n"
+    }
+  },
+  "req": {
+    "$to": {
+      ".read": "auth != null && auth.uid === $to",
+      "$from": {
+        ".write": "auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && $to !== $from && (!newData.exists() || (root.child('nangin').child('user').child($to).exists() && root.child('nangin').child('user').child($from).exists() && !root.child('nangin').child('fr').child($to).child($from).exists()))))",
+        ".validate": "newData.val() === now"
+      }
+    }
+  },
+  "fr": {
+    "$u": {
+      ".read": "auth != null && auth.uid === $u",
+      "$f": {
+        ".write": "auth != null && $u !== $f && (auth.uid === $u || auth.uid === $f) && (!newData.exists() || root.child('nangin').child('req').child(auth.uid).child(auth.uid === $u ? $f : $u).exists())",
+        ".validate": "newData.val() === true"
+      }
+    }
+  },
+  "on": {
+    "$u": {
+      ".read": "auth != null && (auth.uid === $u || root.child('nangin').child('fr').child($u).child(auth.uid).exists())",
+      ".write": "auth != null && auth.uid === $u",
+      ".validate": "newData.val() === 'home' || newData.val() === 'busy'"
+    }
+  },
+  "call": {
+    "$to": {
+      ".read": "auth != null && auth.uid === $to",
+      "$from": {
+        ".write": "auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && (!newData.exists() || root.child('nangin').child('fr').child($to).child($from).exists())))",
+        ".validate": "newData.hasChildren(['r', 't'])",
+        "r": {
+          ".validate": "newData.isString() && newData.val().length < 40"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  },
+  "room": {
+    "$r": {
+      ".read": "auth != null && (data.child('m/a').val() === auth.uid || data.child('m/b').val() === auth.uid)",
+      ".write": "auth != null && !newData.exists() && (root.child('nangin/room').child($r).child('m/a').val() === auth.uid || root.child('nangin/room').child($r).child('m/b').val() === auth.uid)",
+      "m": {
+        ".write": "auth != null && !data.exists() && newData.child('a').val() === auth.uid && root.child('nangin').child('fr').child(auth.uid).child(newData.child('b').val()).exists()",
+        ".validate": "newData.hasChildren(['a', 'b', 't'])",
+        "a": {
+          ".validate": "newData.isString()"
+        },
+        "b": {
+          ".validate": "newData.isString()"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "ok": {
+        ".write": "auth != null && data.parent().child('m/b').val() === auth.uid",
+        ".validate": "newData.isBoolean()"
+      },
+      "s": {
+        "$u": {
+          ".write": "auth != null && auth.uid === $u && (root.child('nangin/room').child($r).child('m/a').val() === auth.uid || root.child('nangin/room').child($r).child('m/b').val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length < 20000"
+        }
+      },
+      "l": {
+        "$u": {
+          ".write": "auth != null && auth.uid === $u && (root.child('nangin/room').child($r).child('m/a').val() === auth.uid || root.child('nangin/room').child($r).child('m/b').val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length < 300"
+        }
+      },
+      "e": {
+        "$u": {
+          "$k": {
+            ".write": "auth != null && auth.uid === $u && (root.child('nangin/room').child($r).child('m/a').val() === auth.uid || root.child('nangin/room').child($r).child('m/b').val() === auth.uid)",
+            ".validate": "newData.isString() && newData.val().length < 300"
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  },
+  "save": {
+    "$u": {
+      ".read": "auth != null && auth.uid === $u",
+      ".write": "auth != null && auth.uid === $u",
+      ".validate": "newData.isString() && newData.val().length < 4000"
+    }
+  }
+},
