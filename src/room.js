@@ -1,6 +1,9 @@
 // 폐사당: 벽·기둥·화로·제단. 카메라 쪽 벽은 걷어 내고, 앞을 가리는 기둥은 흐려진다.
 import * as THREE from 'three';
-export const HX = 7.5, HZ = 7; const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const HX = 7.5, HZ = 7; // 대결장: 말뚝과 금줄로 두른 둥근 터
+export const RING = 6;
+export class Ring { constructor(R) { const b = new Build(), n = 22, r = RING + .5; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, a2 = (i + 1) / n * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r, mx = (x + Math.sin(a2) * r) / 2, mz = (z + Math.cos(a2) * r) / 2, h = .62 + (i * 7 % 5) * .05; b.box(1, x, h / 2, z, .13, h, .13, a); b.box(6, mx, .47, mz, 2 * r * Math.sin(Math.PI / n), .05, .05, (a + a2) / 2); if (i % 2) b.box(3, mx, .3, mz, .15, .3, .015, (a + a2) / 2, 0, false); } this.m = R.mesh(b.geo(), 'room', {}); this.m.visible = false; } show(v) { this.m.visible = v; } }
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 class Build { // 상자와 원기둥을 한 메시로 모은다. k: 재질 번호
   constructor() { this.p = []; this.n = []; this.u = []; this.r = []; this.i = []; }
   add(g, k, m, metric) { g = g.index ? g.toNonIndexed() : g; if (m) g.applyMatrix4(m); const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); this.r.push(k, 0, 0); if (metric) { const ax = Math.abs(N.getX(i)) > .7; this.u.push(ax ? P.getZ(i) : P.getX(i), Math.abs(N.getY(i)) > .7 ? P.getZ(i) : P.getY(i)); } else this.u.push(U.getX(i), 1 - U.getY(i)); } return this; }

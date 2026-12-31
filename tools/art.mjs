@@ -1,0 +1,4 @@
+// 게임 선택 창의 그림: node tools/art.mjs → src/ui/pve.png, pvp.png
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'; import { build } from 'esbuild'; import path from 'path'; import fs from 'fs'; const root = path.resolve(import.meta.dirname, '..');
+const js = (await build({ entryPoints: [root + '/src/dev.js'], bundle: true, write: false, format: 'iife' })).outputFiles[0].text; const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+await Promise.all(['pve', 'pvp'].map(async k => { const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500))); await p.setContent('<canvas></canvas>'); await p.addScriptTag({ content: js }); fs.writeFileSync(`${root}/src/ui/${k}.png`, Buffer.from((await p.evaluate(k => window.card(k), k)).split(',')[1], 'base64')); })); await b.close();

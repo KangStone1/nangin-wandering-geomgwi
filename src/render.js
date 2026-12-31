@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const SS = 4;
 export const ID = { none: 0, shadow: 1, ground: 2, body: 3, hakamaL: 4, hakamaR: 5, coat: 6, sleeveL: 7, sleeveR: 8, hat: 9, blade: 10, saya: 11, hilt: 12, trail: 13, hair: 14, dust: 15, head: 16, belt: 17, foe: 20, rag: 21, foeHair: 22, arrow: 23, fx: 24, room: 30, mark: 31, boss: 40, plate: 41, horn: 42, mane: 43, tasset: 44, cape: 45, cleaver: 46 };
 const FRAG = /* glsl */`
-precision highp float; uniform int uId; uniform vec3 uL; uniform float uShadow; uniform float uOp; uniform float uFlash; uniform float uRage; uniform float uRoom; uniform float uTime; uniform vec4 uLamp[6];
+precision highp float; uniform int uId; uniform vec3 uL; uniform float uShadow; uniform float uOp; uniform float uFlash; uniform float uAlt; uniform float uFar; uniform float uRage; uniform float uRoom; uniform float uTime; uniform vec4 uLamp[6];
 varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);} float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -43,7 +43,7 @@ void main(){
   else if(uId==17){ tone=fract(vUv.y*3.)<.3?2.:0.+s1; }
   else if(uId==14){ tone=s1*2.; }
   else if(uId==13){                          // 검기: x 나이(0 새것), y 날 안쪽→끝
-    float age=vUv.x; float g=ns(vec2(vUv.y*22.,age*2.5)); float edge=vUv.y; float keep=edge*1.15-age*1.15+.12*(g-.5)*4.*age; if(keep<.12) discard; tone = keep>.42?5.:keep>.24?4.:3.; if(vR.x>.5) tone=keep>.5?5.:keep>.3?9.:11.; }
+    float age=vUv.x; float g=ns(vec2(vUv.y*22.,age*2.5)); float edge=vUv.y; float keep=edge*1.15-age*1.15+.12*(g-.5)*4.*age; if(keep<.12) discard; tone = keep>.42?5.:keep>.24?4.:3.; if(vR.x>.5||uAlt>.5) tone=keep>.5?5.:keep>.3?9.:11.; }
   else if(uId==15){ tone=vR.x; if(length(vUv-.5)>.5) discard; }
   else if(uId==24){ tone=vR.x; if(abs(vUv.x-.5)+abs(vUv.y-.5)>vR.y) discard; }
   else if(uId==20){                          // 망자: 마른 몸, 갈비뼈, 해진 옷
@@ -87,9 +87,12 @@ void main(){
     else { tone=d>.3?24.:22.; } }
   else if(uId==2&&uRoom>.5){ vec2 p=vW.xz; if(abs(p.x)>7.5||abs(p.y)>7.) discard; vec2 b=vec2(p.x+mod(floor(p.y*1.15),2.)*.5,p.y*1.15); vec2 f=fract(b); float h=h2(floor(b)); tone=1.+(h>.7?1.:0.); if(f.x<.03||f.y<.035) tone=0.; float c=abs(ns(p*1.7)-.5); if(c<.012&&h>.35) tone=0.; if(h2(floor(p*17.))>.985) tone+=1.;
     float r=length(p), a=atan(p.y,p.x); if(r<3.2&&r>3.08||r<2.62&&r>2.55) tone=2.; else if(r<=3.08&&r>=2.62) tone=abs(fract(a*3.8197)-.5)<.16&&abs(r-2.85)<.12?2.:0.; float e=min(7.5-abs(p.x),7.-abs(p.y)); if(e<.45) tone=max(0.,tone-1.); tone=lit(tone,vW); }
-  else if(uId==2){ vec2 p=vW.xz; float m=ns(p*1.1)*.6+ns(p*2.7+9.)*.4; tone = m>.62?2.:m>.38?1.:0.; vec2 c=floor(p*24.); float r=h2(c); if(r>.985)tone+=1.; if(r<.012)tone=max(tone-1.,0.); vec2 q=floor(p*vec2(30.,9.)); if(h2(q+3.)>.965&&m>.45)tone+=1.; }
+  else if(uId==2){ if(vZ>uFar) discard; vec2 p=vW.xz; float m=ns(p*1.1)*.6+ns(p*2.7+9.)*.4; tone = m>.62?2.:m>.38?1.:0.; vec2 c=floor(p*24.); float r=h2(c); if(r>.985)tone+=1.; if(r<.012)tone=max(tone-1.,0.); vec2 q=floor(p*vec2(30.,9.)); if(h2(q+3.)>.965&&m>.45)tone+=1.; }
   if(uFlash>.5) tone=5.;
-  gl_FragColor=vec4(tone,float(id),vZ,1.);
+  float oid=float(id);
+  if(uAlt>.5&&id!=15){ // 검은 낭인: 흰 옷은 먹빛, 바지와 띠는 검붉게
+    oid+=50.; if(id==4||id==5) tone=10.+clamp(tone*.6,0.,2.); else if(id==17||id==11) tone=9.; else if(id!=10&&id!=13&&id!=12&&tone<8.5&&uFlash<.5) tone=tone>4.5?2.:tone>3.5?1.:tone>2.5?1.:0.; }
+  gl_FragColor=vec4(tone,oid,vZ,1.);
 }`;
 const VERT = /* glsl */`
 attribute vec3 rest; varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW; uniform float uShadow; uniform vec3 uSun; uniform float uBias;
@@ -98,19 +101,19 @@ const PICK = SS => `
 precision highp float; uniform sampler2D t;
 // 한 도트의 (색, 부위, 깊이)
 vec4 cell(ivec2 c){ ivec2 o=c*${SS}; vec4 s[${SS * SS}]; int k=0; for(int y=0;y<${SS};y++)for(int x=0;x<${SS};x++){ s[k]=texelFetch(t,o+ivec2(x,y),0); k++; }
-  float bs=-1.; vec4 r=vec4(0.); for(int i=0;i<${SS * SS};i++){ float c1=0.; for(int j=0;j<${SS * SS};j++){ if(s[j].y==s[i].y) c1+= s[j].x==s[i].x?1.35:1.; } float id=s[i].y; if(id==10.)c1*=5.; if(s[i].x>8.5)c1*=3.; if(id==24.)c1*=2.; if(id==11.||id==12.)c1*=2.; if(id==13.)c1*=1.4; if(c1>bs){bs=c1;r=s[i];} } return r; }
+  float bs=-1.; vec4 r=vec4(0.); for(int i=0;i<${SS * SS};i++){ float c1=0.; for(int j=0;j<${SS * SS};j++){ if(s[j].y==s[i].y) c1+= s[j].x==s[i].x?1.35:1.; } float id=s[i].y; if(id==10.||id==60.)c1*=5.; if(s[i].x>8.5)c1*=3.; if(id==24.)c1*=2.; if(id==11.||id==12.)c1*=2.; if(id==13.||id==63.)c1*=1.4; if(c1>bs){bs=c1;r=s[i];} } return r; }
 void main(){ gl_FragColor=cell(ivec2(gl_FragCoord.xy)); }`;
 const POST = /* glsl */`
 precision highp float; uniform sampler2D t; uniform vec2 px; uniform vec3 pal[16]; uniform vec3 uLine; uniform vec3 uLine2; uniform float uOut; uniform float uBg; uniform vec3 uBgC; uniform float uNight; varying vec2 vUv;
 vec4 cell(ivec2 c){ return texelFetch(t,c,0); }
 vec3 ch(float t){ return t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:t>8.5?pal[11]:pal[int(clamp(t,0.,5.)+.5)]; }
-bool solid(float id){ return id>2.5&&id!=13.&&id!=15.&&id!=24.&&id!=30.&&id!=31.; }
+bool solid(float id){ return id>2.5&&id!=13.&&id!=15.&&id!=24.&&id!=30.&&id!=31.&&id!=63.; }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 m=cell(c); vec4 nb[4]; nb[0]=cell(c+ivec2(1,0)); nb[1]=cell(c+ivec2(-1,0)); nb[2]=cell(c+ivec2(0,1)); nb[3]=cell(c+ivec2(0,-1));
   vec3 col; float a=1.;
-  if(solid(m.y)||m.y==13.||m.y==15.||m.y==24.){ float tone=m.x;
-    if(solid(m.y)&&m.y!=10.) for(int i=0;i<4;i++) if(solid(nb[i].y)&&nb[i].y!=10.&&nb[i].z<m.z-.035&&(nb[i].y!=m.y||nb[i].z<m.z-.1)) tone=min(tone,tone>2.?1.:0.);
+  if(solid(m.y)||m.y==13.||m.y==15.||m.y==24.||m.y==63.){ float tone=m.x;
+    if(solid(m.y)&&m.y!=10.&&m.y!=60.) for(int i=0;i<4;i++) if(solid(nb[i].y)&&nb[i].y!=10.&&nb[i].y!=60.&&nb[i].z<m.z-.035&&(nb[i].y!=m.y||nb[i].z<m.z-.1)) tone=min(tone,tone>2.?1.:0.);
     col=m.x>8.5?ch(m.x):ch(tone); }
-  else { bool e=false,f=false; for(int i=0;i<4;i++) if(solid(nb[i].y)&&nb[i].y!=10.){ if((m.y==30.||m.y==31.)&&nb[i].z>m.z) continue; if(nb[i].y>19.5) f=true; else e=true; }
+  else { bool e=false,f=false; for(int i=0;i<4;i++) if(solid(nb[i].y)&&nb[i].y!=10.&&nb[i].y!=60.){ if((m.y==30.||m.y==31.)&&nb[i].z>m.z) continue; if(nb[i].y>19.5) f=true; else e=true; }
     if(e&&uOut>.5) col=uLine; else if(f&&uOut>.5) col=uLine2; else if(m.y==2.||m.y==30.||m.y==31.){ float t=m.x; if(t>19.5) col=ch(t-20.); else { if(m.y==30.) for(int i=0;i<4;i++) if((nb[i].y==30.||nb[i].y==2.)&&nb[i].z<m.z-.12) t=t>9.5?10.:0.; col=t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:pal[6+int(clamp(t,0.,3.)+.5)]; } } else if(m.y==1.) col=pal[10]; else { col=uBgC; a=uBg; } }
   gl_FragColor=vec4(col*a,a); }`;
 export const THEMES = {
@@ -118,13 +121,15 @@ export const THEMES = {
   ink: { pal: ['#0c0b0d', '#201f23', '#4b4a4f', '#8d8b8a', '#cbc8c0', '#fbf9f2', '#e9e4d6', '#e9e4d6', '#e9e4d6', '#e9e4d6', '#0c0b0d', '#d0281a', '#c9b79c', '#d8b48e', '#e2a97c', '#f0c79a'], line2: '#0c0b0d', line: '#0c0b0d', bg: '#e9e4d6', ground: false, shadow: true },
   crypt: { pal: ['#0a0b12', '#1c1e2b', '#454858', '#878b99', '#c5c8cc', '#f6f4ec', '#101019', '#1a1b29', '#272a3c', '#40455c', '#07070d', '#ff4a36', '#2b161d', '#4a2126', '#74362c', '#ab5a38'], line2: '#9a4a46', line: '#dfe9f2', bg: '#07070c', ground: true, shadow: true },
   cryptink: { pal: ['#0c0b0d', '#201f23', '#4b4a4f', '#8d8b8a', '#cbc8c0', '#fbf9f2', '#bdb5a3', '#d3ccbb', '#e2dccd', '#f1ecdf', '#3a3634', '#d0281a', '#c08d70', '#dcaa86', '#ebc09b', '#f7d9b6'], line2: '#0c0b0d', line: '#0c0b0d', bg: '#e9e4d6', ground: true, shadow: true },
+  home: { pal: ['#0a0b12', '#1c1e2b', '#454858', '#878b99', '#c5c8cc', '#f6f4ec', '#13242b', '#183034', '#1f3d3b', '#2f5650', '#080e15', '#ff4a36', '#3a1c22', '#5a2829', '#86402f', '#bf6a42'], line2: '#8e4a48', line: '#dfe9f2', bg: '#13242b', ground: true, shadow: true, clear: true },
+  homeink: { pal: ['#0c0b0d', '#201f23', '#4b4a4f', '#8d8b8a', '#cbc8c0', '#fbf9f2', '#e9e4d6', '#e9e4d6', '#e9e4d6', '#e9e4d6', '#0c0b0d', '#d0281a', '#c9b79c', '#d8b48e', '#e2a97c', '#f0c79a'], line2: '#0c0b0d', line: '#0c0b0d', bg: '#e9e4d6', ground: false, shadow: true, clear: true },
   sprite: { pal: ['#0a0b12', '#1c1e2b', '#454858', '#878b99', '#c5c8cc', '#f6f4ec', '#000', '#000', '#000', '#000', '#000', '#ff4a36', '#3a1c22', '#5a2829', '#86402f', '#bf6a42'], line2: '#0a0b12', line: '#0a0b12', bg: '#000', ground: false, shadow: false, clear: true },
 };
 export class PixelRenderer {
   constructor(canvas, W, H) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance', premultipliedAlpha: true }); this.r.autoClear = false; this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.setPixelRatio(1);
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 40); this.yaw = 0; this.pitch = .5; this.px = .021; this.target = new THREE.Vector3(0, .85, 0); this.outline = true; this.shake = [0, 0];
-    this.uL = { value: new THREE.Vector3() }; this.uSun = { value: new THREE.Vector3(-.75, 1, -.1).normalize() }; this.uShadow = { value: 0 }; this.uRoom = { value: 0 }; this.uTime = { value: 0 }; this.uLamp = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) };
+    this.uL = { value: new THREE.Vector3() }; this.uSun = { value: new THREE.Vector3(-.75, 1, -.1).normalize() }; this.uShadow = { value: 0 }; this.uRoom = { value: 0 }; this.uFar = { value: 99 }; this.uTime = { value: 0 }; this.uLamp = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) };
     this.fs = new THREE.Scene(); this.fc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.post = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: POST, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pal: { value: [] }, uLine: { value: null }, uLine2: { value: null }, uOut: { value: 1 }, uBg: { value: 1 }, uBgC: { value: null }, uNight: { value: 1 } } });
     this.pick = new THREE.ShaderMaterial({ vertexShader: this.post.vertexShader, fragmentShader: PICK(4), depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null } } }); this.ps = new THREE.Scene(); const pq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.pick); pq.frustumCulled = false; this.ps.add(pq);
@@ -133,8 +138,8 @@ export class PixelRenderer {
   // 한 도트를 몇×몇으로 세어 고를지. 느린 기기에서는 낮춘다
   quality(n) { this.ss = n; this.pick.fragmentShader = PICK(n); this.pick.needsUpdate = true; this.size(this.W, this.H); }
   size(W, H) { const SS = this.ss || 4; this.W = W; this.H = H; this.r.setSize(W, H, false); this.rt?.dispose(); this.lo?.dispose(); const o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; this.rt = new THREE.WebGLRenderTarget(W * SS, H * SS, o); this.lo = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); this.pick.uniforms.t.value = this.rt.texture; this.post.uniforms.t.value = this.lo.texture; }
-  theme(n) { const T = this.T = THEMES[n], c = h => { const v = parseInt(h.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return new THREE.Vector3((v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); }; const u = this.post.uniforms; u.pal.value = T.pal.map(c); u.uLine.value = c(T.line); u.uLine2.value = c(T.line2); u.uBgC.value = c(T.bg); u.uBg.value = T.clear ? 0 : 1; }
-  mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBias: { value: o.bias || 0 } } }); }
+  theme(n) { this.uFar.value = n.startsWith('home') ? 20 : 99; const T = this.T = THEMES[n], c = h => { const v = parseInt(h.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return new THREE.Vector3((v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); }; const u = this.post.uniforms; u.pal.value = T.pal.map(c); u.uLine.value = c(T.line); u.uLine2.value = c(T.line2); u.uBgC.value = c(T.bg); u.uBg.value = T.clear ? 0 : 1; }
+  mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uAlt: { value: o.alt ? 1 : 0 }, uFar: this.uFar, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBias: { value: o.bias || 0 } } }); }
   mesh(geo, id, o = {}) { if (!geo.attributes.rest) geo.setAttribute('rest', o.rest || new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3)); const m = new THREE.Mesh(geo, this.mat(id, o)); m.frustumCulled = false; m.userData = { id, shadow: o.shadow === 1 || o.shadow !== false && id !== 'ground' && id !== 'trail' && id !== 'fx' && id !== 'room' && id !== 'mark' && id !== 'dust' }; this.scene.add(m); return m; }
   camera() { const { cam, yaw, pitch, px, W, H } = this; const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), up = f.clone().cross(rt);
     const t = this.target; { const x = t.dot(rt) / px, y = t.dot(up) / px; this.frac = [x - Math.round(x), y - Math.round(y)]; } const a = (Math.round(t.dot(rt) / px) + Math.round(this.shake[0])) * px, b = (Math.round(t.dot(up) / px) + Math.round(this.shake[1])) * px; const c = rt.clone().multiplyScalar(a).addScaledVector(up, b).addScaledVector(f, t.dot(f)); // 도트 격자에 맞춰 떨림 방지
