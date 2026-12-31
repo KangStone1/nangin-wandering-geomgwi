@@ -1,5 +1,5 @@
 // 도트 렌더러: 4배로 그린 뒤, 한 도트 안에서 가장 많은 부위의 색을 고르고(번짐 없음) 외곽선을 얹는다.
-import * as THREE from 'three'; import { paint, land, blendOf, LANDS } from './world.js';
+import * as THREE from 'three'; import { paint, land, after, blendOf } from './world.js';
 export const SS = 4;
 export const ID = { none: 0, shadow: 1, ground: 2, body: 3, hakamaL: 4, hakamaR: 5, coat: 6, sleeveL: 7, sleeveR: 8, hat: 9, blade: 10, saya: 11, hilt: 12, trail: 13, hair: 14, dust: 15, head: 16, belt: 17, chest: 18, loot: 19, foe: 20, rag: 21, foeHair: 22, arrow: 23, fx: 24, kin: 25, room: 30, mark: 31, boss: 40, plate: 41, horn: 42, mane: 43, tasset: 44, cape: 45, cleaver: 46 };
 const FRAG = /* glsl */`
@@ -27,10 +27,30 @@ float flr(int k,vec2 p,float o){ float m=ns(p*1.1)*.6+ns(p*2.9+9.)*.4, e=m>.6?2.
   if(k==9){ float s=sin((p.y*1.2+p.x*.3+ns(p*.6)*2.2)*5.5); return clamp((ns(p*.5)>.5?2.:1.)+(s>.72?1.:0.)-(s<-.86?1.:0.),0.,3.); }
   if(k==10){ float d=abs(ns(p*.75+2.)-.5), z=ns(p*.3+50.); if(z>.42){ float u=.5+.5*sin(uTime*1.3+z*20.); if(d<.012+.008*u) return o+2.; if(d<.026+.008*u) return o+1.; if(d<.045) return o; } return cr(p*1.5+4.,.03)>.5?0.:min(2.,e); }
   if(k==11){ vec2 b=vec2(p.x*.42+h1(floor(p.y*2.6))*3.,p.y*2.6),f=fract(b); if(f.y<.07||f.x<.012) return 0.; float h=h2(floor(b)); return 1.+(h>.6?1.:0.)-(fract(p.x*3.+ns(p*vec2(1.,9.))*2.)<.1?1.:0.); }
+  // 봄: 꽃잎 / 유채 / 바위와 꽃잎 / 무논
+  if(k==13){ float g=leaf(p,7.,.35+.5*ns(p*.45),1.); if(g>=0.) return o+g; return ns(p*.5+4.)>.62?tile(p):e; }
+  if(k==14){ vec2 c=floor(p*9.); float h=h2(c); if(ns(p*.55)>.42&&h>.86) return o+(h>.95?2.:1.); return h>.7&&ns(p*.55)>.42?o+4.:e; }
+  if(k==15){ float g=leaf(p,5.5,.82,4.); if(g>=0.) return o+min(g,1.)+(ns(p*.7)>.55?1.:0.); if(cr(p*1.1,.02)>.5) return 0.; return ns(p*.6+3.)>.6?o+3.:e; }
+  if(k==16){ vec2 q=p/5.7,f=fract(q); if(f.x<.13||f.y<.13){ float g=h2(floor(p*14.)); return g>.8?o+1.:o+3.+(g>.35?1.:0.); } vec2 c=fract(p*2.2)-.5; if(length(c*vec2(1.,1.6))<.17&&h2(floor(p*2.2))>.18) return o+(c.x>.0?1.:0.)+(c.y<-.05?1.:0.); float r=sin(p.x*3.+p.y*6.+sin(p.x*1.4+uTime*.6)*1.4+uTime*.7); return r>.95?3.:ns(p*.4+uTime*.03)>.56?1.:0.; }
+  // 여름: 연못 / 이랑 / 빗물 / 모래톱
+  if(k==17){ float w=ns(p*.4+3.); if(w<.6){ if(w>.575) return 2.; vec2 c=floor(p*1.5),f=fract(p*1.5)-.5; float h=h2(c); f+=(vec2(h,h2(c+7.))-.5)*.3; float l=length(f); if(h>.45&&l<.33&&!(abs(atan(f.y,f.x)-h*3.)<.3&&l>.06)) return o+3.+(l<.24&&f.x>-.05?1.:0.)+(l>.29?-0.:0.); float r=sin(p.y*7.+sin(p.x*2.+uTime*.7)*1.3+uTime*.9); return r>.95?3.:0.; } return e; }
+  if(k==18){ float s=sin(p.x*5.2+ns(p*.7)*1.6); if(s>.55) return min(3.,2.+(h2(floor(p*12.))>.9?1.:0.)); if(s<-.75) return 0.; return h2(floor(p*9.))>.96?o+4.:1.; }
+  if(k==19){ float w=ns(p*.5+8.); if(w>.52){ vec2 c=floor(p*1.3),f=fract(p*1.3)-.5; float h=h2(c), t=fract(uTime*.7+h), l=length(f); if(abs(l-t*.42)<.022&&t<.85) return 3.; return w<.535?2.:0.; } float g=leaf(p,5.,.86,6.); return g>=0.?o+g*.5:min(2.,e); }
+  if(k==20){ float w=ns(p*.22+5.)*.85+ns(p*.9)*.15+.025*sin(uTime*.9); if(w<.36) return sin(p.y*5.+sin(p.x*1.7+uTime*.8)*1.5+uTime)>.88?o+2.:o+(w<.3?0.:1.); if(w<.385) return o+2.; if(w<.43) return 1.; float s=sin((p.y*1.4+ns(p*.5)*2.)*7.); float h=h2(floor(p*16.)); return h>.993?o+4.:s>.75?3.:2.; }
+  // 가을: 은행잎 / 억새 / 마을 흙 / 그루터기
+  if(k==21){ vec2 w=p+.35*vec2(ns(p*1.7),ns(p*1.7+9.)); float d=.3+.6*ns(p*.4), g=leaf(w,3.6,d,2.); if(g>=0.) return o+g; g=leaf(mat2(.8,.6,-.6,.8)*w+3.,4.3,d,5.); return g>=0.?o+min(g,1.):tile(p); }
+  if(k==22){ vec2 q=floor(vec2(p.x*11.+p.y*2.,p.y*3.)); float h=h2(q); return h>.9&&ns(p*.5)>.38?o+(h>.965?1.:3.):e; }
+  if(k==23){ float g=leaf(p,4.4,.86,2.); if(g>=0.) return o+g; if(abs(fract(p.x*1.3+ns(p*.8)*.6)-.5)<.03&&ns(p*3.)>.4) return 0.; return e; }
+  if(k==24){ vec2 c=fract(p*vec2(3.2,2.6))-.5; if(length(c)<.17&&ns(p*.4)>.5) return o+(c.y<.0?1.:0.); vec2 q=floor(p*vec2(5.,24.)); return h2(q)>.94?o+1.:e; }
+  // 겨울: 눈과 동백 / 나무 그림자 / 얼음 / 눈 쌓인 돌
+  if(k==25){ float g=leaf(p,4.6,.62+.4*ns(p*.6),2.); if(g>=0.&&ns(p*.6)<.62) return o+min(g,1.); float s=ns(p*.55)*.7+ns(p*2.)*.3; return s>.5?3.:s>.26?2.:1.; }
+  if(k==26){ float g=leaf(p,4.2,.9,2.); if(g>=0.) return o+3.+g; float t=fract((p.x+p.y*.55)*.55+ns(p*.4)*.35); float s=ns(p*.6)*.6+ns(p*2.2)*.4; return t<.1?1.:s>.45?3.:2.; }
+  if(k==27){ if(ns(p*.5+20.)>.6) return ns(p*2.4)>.4?3.:2.; if(cr(p*.55,.009)>.5) return o+2.; if(cr(p*1.4+5.,.012)>.5) return 3.; vec2 c=fract(p*3.)-.5; if(h2(floor(p*3.))>.93&&length(c)<.16) return 3.; float s=fract((p.x-p.y*.5)*.2+ns(p*.4)*.6); return s<.1?2.:ns(p*.5+8.)>.55?1.:0.; }
+  if(k==28){ float s=ns(p*.6+2.)*.75+ns(p*2.6)*.25; if(s>.5) return s>.56?3.:2.; return tile(p); }
   vec2 b=vec2(p.x+mod(floor(p.y*1.15),2.)*.5,p.y*1.15); if(ns(floor(b)*.37+3.)>.6){ float s=h2(floor(p*13.)); return s>.985?o+2.:s>.97?3.:0.; } return tile(p); }
 float ground(vec2 p){ int a=int(uLand.x+.5); if(uLand.z>.01&&ns(p*.33+17.)*.8+ns(p*1.4)*.2<uLand.z*.72+.12) return flr(int(uLand.y+.5),p,6.); return flr(a,p,0.); }
 // 담의 무늬: 0 벽돌 1 널 2 바위 3 얼음 4 회벽 5 켜 쌓인 흙. 윗면에는 눈·잎·모래가 앉는다
-const float WL[13]=float[13](0.,2.,2.,2.,0.,1.,0.,3.,2.,5.,2.,4.,0.); const float CV[13]=float[13](0.,.45,.55,.4,.2,.0,1.,.5,.0,.0,.0,.0,.0);
+const float WL[29]=float[29](0.,2.,2.,2.,0.,1.,0.,3.,2.,5.,2.,4.,0., 2.,2.,2.,5., 2.,5.,2.,2., 0.,5.,4.,5., 2.,2.,3.,4.); const float CV[29]=float[29](0.,.45,.55,.4,.2,.0,1.,.5,.0,.0,.0,.0,.0, .5,.4,.35,.5, .4,.3,.6,.0, .5,.3,.3,.4, .0,.0,.5,.0);
 float face(int w,vec2 u,vec3 n,float d){ float t;
   if(w==0){ vec2 b=vec2(u.x*1.1+mod(floor(u.y*2.2),2.)*.5,u.y*2.2),f=fract(b); float h=h2(floor(b)); t=1.+(h>.72?1.:0.)-(h<.14?1.:0.); if(f.x<.035||f.y<.07) t=0.; if(ns(u*2.3)>.72) t=max(0.,t-1.); return t; }
   if(w==1){ float x=u.x*4.,h=h1(floor(x)); t=1.+(h>.6?1.:0.); if(fract(x)<.09||ns(vec2(u.x*17.,u.y*1.5))>.72) t=0.; return t; }
@@ -95,7 +115,7 @@ void main(){
     else if(ax>.74) tone=0.;
     else if(ax>.48&&ax<.6) tone=fract(ax*34.)<.4?1.:3.+s1;
     else if(vR.y<.12) tone=1.; }
-  if(uId==20&&uWear.x>.5&&tone>.9&&tone<8.5){ float bd=uLook; if(bd>.5) tone=100.+6.*uWear.y+(bd>1.5?3.:0.)+clamp(tone-2.,0.,2.); else if(uWear.x>11.5) tone=vR.y>1.53?tone:max(0.,tone-2.5); }
+  if(uId==20&&uWear.x>.5&&tone>.9&&tone<8.5){ float bd=uLook; if(bd>.5) tone=100.+6.*uWear.y+(bd>1.5?3.:0.)+clamp(tone-2.,0.,2.); else if(uWear.x>11.5&&uWear.x<12.5) tone=vR.y>1.53?tone:max(0.,tone-2.5); }
   if(uId==21){ float t=ns(vec2(vUv.x*17.,2.))*.5+ns(vec2(vUv.x*41.,7.))*.2; if(vUv.y>.55+t*.65) discard; if(ns(vec2(vUv.x*19.,vUv.y*9.))>.83) discard; tone=back?0.:1.+s1+step(.8,ns(vec2(vUv.x*30.,vUv.y*3.))); }
   else if(uId==22){ float t=h1(floor(vUv.x*13.)); if(vUv.y>.6+t*.4||(vUv.y>.35&&fract(vUv.x*13.)<.22)) discard; tone=back?0.:s1*1.; }
   else if(uId==25){ float k=vR.x, i=(s2+s1), o=100.+6.*uWear.y; tone=k<.5?s1*.9:k<1.5?1.+s1+s2:k<2.5?3.+s1+s2:k<3.5?9.:k<4.5?74.+s1+s2:k>29.5?(k<30.5?130.+i:k<31.5?133.+i:k<32.5?134.5+.5*sign(l+.1):k<33.5?136.+i:139.+3.*floor(k-33.5)+i):k<20.5?o+i:k<21.5?o+3.+i:o+1.+s1; }
@@ -234,7 +254,7 @@ export class PixelRenderer {
   size(W, H) { const SS = this.ss || 4; this.W = W; this.H = H; this.r.setSize(W, H, false); this.rt?.dispose(); this.lo?.dispose(); const o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; this.rt = new THREE.WebGLRenderTarget(W * SS, H * SS, o); this.lo = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); this.pick.uniforms.t.value = this.rt.texture; this.post.uniforms.t.value = this.lo.texture; }
   theme(n) { this.uFar.value = n.startsWith('home') ? 20 : 99; const c = h => { const v = parseInt(h.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return new THREE.Vector3((v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); }; this.tn = n; const u = this.post.uniforms; let T = THEMES[n]; if (this.deep && n.startsWith('crypt')) { const w = paint(T, this.deep, n === 'cryptink'); T = w.T; u.uAcc.value = w.acc.map(c); } this.T = T; u.pal.value = T.pal.map(c); u.uLine.value = c(T.line); u.uLine2.value = c(T.line2); u.uBgC.value = c(T.bg); u.uBg.value = T.clear ? 0 : 1; }
   // 몇 번째 스테이지의 땅인가. 0 이면 던전 밖
-  world(d) { this.deep = d; if (d) this.uLand.value.set(land(d), (land(d) + 1) % LANDS.length, blendOf(d)); else this.uLand.value.set(0, 0, 0); if (this.tn.startsWith('crypt')) this.theme(this.tn); }
+  world(d) { this.deep = d; if (d) this.uLand.value.set(land(d), after(d), blendOf(d)); else this.uLand.value.set(0, 0, 0); if (this.tn.startsWith('crypt')) this.theme(this.tn); }
   mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uHard: o.hard || { value: 0 }, uAlt: { value: o.alt ? 1 : 0 }, uGr: o.grade || { value: 0 }, uLook: o.look || { value: 0 }, uRank: o.rank || { value: 0 }, uWear: o.wear || { value: new THREE.Vector3() }, uFar: this.uFar, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBox: this.uBox, uLand: this.uLand, uArena: this.uArena, uLift: this.uLift, uBias: { value: o.bias || 0 } } }); }
   mesh(geo, id, o = {}) { if (!geo.attributes.rest) geo.setAttribute('rest', o.rest || new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3)); const m = new THREE.Mesh(geo, this.mat(id, o)); m.frustumCulled = false; m.renderOrder = id === 'ground' ? 3 : id === 'room' ? 2 : id === 'mark' ? 4 : 0; m.userData = { /* 앞의 것부터 그려 가려질 바닥은 칠하지 않는다 */ id, shadow: o.shadow === 1 || o.shadow !== false && id !== 'ground' && id !== 'trail' && id !== 'fx' && id !== 'room' && id !== 'mark' && id !== 'dust' }; this.scene.add(m); return m; }
   camera() { const { cam, yaw, pitch, px, W, H } = this; const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), up = f.clone().cross(rt);
