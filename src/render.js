@@ -98,7 +98,7 @@ void main(){
   if(uId==20&&uWear.x>.5&&tone>.9&&tone<8.5){ float bd=uLook; if(bd>.5) tone=100.+6.*uWear.y+(bd>1.5?3.:0.)+clamp(tone-2.,0.,2.); else if(uWear.x>11.5) tone=vR.y>1.53?tone:max(0.,tone-2.5); }
   if(uId==21){ float t=ns(vec2(vUv.x*17.,2.))*.5+ns(vec2(vUv.x*41.,7.))*.2; if(vUv.y>.55+t*.65) discard; if(ns(vec2(vUv.x*19.,vUv.y*9.))>.83) discard; tone=back?0.:1.+s1+step(.8,ns(vec2(vUv.x*30.,vUv.y*3.))); }
   else if(uId==22){ float t=h1(floor(vUv.x*13.)); if(vUv.y>.6+t*.4||(vUv.y>.35&&fract(vUv.x*13.)<.22)) discard; tone=back?0.:s1*1.; }
-  else if(uId==25){ float k=vR.x, i=(s2+s1), o=100.+6.*uWear.y; tone=k<.5?s1*.9:k<1.5?1.+s1+s2:k<2.5?3.+s1+s2:k<3.5?9.:k<20.5?o+i:k<21.5?o+3.+i:o+1.+s1; }
+  else if(uId==25){ float k=vR.x, i=(s2+s1), o=100.+6.*uWear.y; tone=k<.5?s1*.9:k<1.5?1.+s1+s2:k<2.5?3.+s1+s2:k<3.5?9.:k<4.5?74.+s1+s2:k<20.5?o+i:k<21.5?o+3.+i:o+1.+s1; }
   else if(uId==23){ tone=vUv.y>.78?5.:2.; }
   else if(uId==40){                          // 철귀: 미늘 갑옷과 탈
     float ax=abs(vR.x); tone=s1+s2; float row=fract(vR.y*21.);
@@ -141,12 +141,18 @@ void main(){
   // 나찰: 뼈처럼 흰 갑옷, 검은 산발, 붉은 자락
   if(uLook>.5&&uId>39&&uId<46&&tone<8.5){ if(uId==43) tone=max(0.,tone-3.); else if(uId==45) tone=tone>.5?9.:11.; else if(uId==42) tone=tone>3.5?9.:11.; else tone=tone<.5?0.:min(5.,tone+2.); }
   // 갈래의 색. 1 검정·붉은색 2 붉은색·흰색 3 하늘색·노란색. 121 하늘 124 노랑 127 검붉음 (셋씩 어두운 것부터)
-  if(uLook>.5&&(id==3||id==4||id==5||id==6||id==7||id==8||id==9||id==14||id==16||id==17||id==25&&uRank>1.5)){ float ax=abs(vR.x), sh=s1+s2; bool skin=id==3&&(ax>.56||vR.y<.105||(vR.y>1.525&&ax<.1)||(vR.z>.02&&vR.y>1.44&&ax<(vR.y-1.44)*.75)), top=id==3&&vR.y>1.05, robe=id>=6&&id<=8||top;
+  if(uLook>.5&&(id==3||id==4||id==5||id==6||id==7||id==8||id==9||id==14||id==16||id==17||id==25&&uRank>1.5)){ float ax=abs(vR.x), sh=s1+s2; bool skin=id==25&&tone>73.5&&tone<78.||id==3&&(ax>.56||vR.y<.105||(vR.y>1.525&&ax<.1)||(vR.z>.02&&vR.y>1.44&&ax<(vR.y-1.44)*.75)), top=id==3&&vR.y>1.05, robe=id>=6&&id<=8||top;
     if(uLook>2.5&&id==3&&tone>8.5) tone=122.;
     if(!skin){
     if(uLook<1.5){ if(id==6) tone=back?127.:tone>2.5?(s1>.5?9.:11.):tone; else if(id==25) tone=tone>8.5?tone:tone>4.5?4.:tone>1.5?1.:tone; else if(id==9){ if(tone<8.5) tone=l>.72?2.:l>.4?1.:0.; if(vUv.y>.93) tone=9.; } else if(id==17) tone=fract(vUv.y*3.)<.3?0.:s1>.5?9.:11.; else if(id==4||id==5) tone=tone>8.5?tone:tone>3.5?(s1>.5?9.:11.):tone>1.5?(uRank>1.5?9.:11.):min(tone,1.); else if(robe) tone=tone>8.5?tone:back?127.:tone>2.5?max(0.,tone-3.):(s1>.5?9.:11.); }
     else if(uLook<2.5){ if(id==4||id==5) tone=tone>8.5?(uRank>1.5?tone:5.):back?127.:127.+min(2.,tone*.5+s1); else if(id==6) tone=back?127.:tone>8.5?tone:3.+sh; else if(id==7||id==8) tone=back?127.:uRank>1.5?(tone>8.5?tone:3.+sh):3.+sh; else if(id==17) tone=s1>.5?9.:11.; else if(id==16){ if(vR.z>.03&&vR.y<1.74){ tone=3.+sh; if(vR.y<1.6) tone=3.; if(vR.y>1.662&&vR.y<1.69&&ax>.014&&ax<.056) tone=9.; if(vR.y>1.62&&vR.y<1.632&&ax<.03) tone=11.; } else tone=4.; } }
     else { float ice=s1>.5?5.:s2>.5?123.:122.; if(id==25) tone=tone>8.5?123.:tone>1.5?tone:121.+s1; else if(id==4||id==5) tone=back?122.:tone>8.5?122.:tone>1.5&&vUv.y<.955?123.:vUv.y>.66&&vUv.y<.7+.05?122.:(uRank>1.5&&vUv.y>.44&&vUv.y<.5)?122.:ice; else if(id==17) tone=124.+sh; else if(id==14) tone=123.; else if(id==16){ if(vR.y>1.715&&vR.y<1.75) tone=125.+s1; } else if(id==3&&vR.y<=1.05) tone=vR.y<.5?tone:122.; else if(id==6) tone=back?122.:tone>8.5||vUv.y>.36?122.:uRank<1.5&&tone<2.5?123.:ice; else if(id==7||id==8) tone=back?122.:tone>8.5||vUv.y>.33?122.:uRank<1.5&&tone<2.5?123.:ice; else if(robe) tone=tone<2.5||tone>8.5?123.:ice; } } }
+  // 3차: 사무라이는 금테, 혈귀는 끝이 피에 젖은 머리와 검붉은 옷, 검제는 금실을 두른 흰 옷과 노란색
+  if(uRank>2.5&&!back){ if(uLook<1.5){ if(id==6&&(vUv.y>.95||abs(vUv.y-.85)<.012)) tone=75.; if((id==4||id==5)&&vUv.y>.95) tone=75.; if((id==7||id==8)&&vUv.y>.9) tone=vUv.y>.95?75.:9.; if(id==17) tone=abs(vUv.y-.5)<.2?75.:9.; }
+    else if(uLook<2.5){ if(id==14&&vUv.y>.55) tone=s1>.5?9.:11.; if(id==7||id==8) tone=127.+min(2.,s1+s2); if(id==6) tone=vUv.y>.3?(s1>.5?9.:11.):4.+s1; if((id==4||id==5)&&tone<200.) tone=127.+s1; }
+    else { if(id==6&&vUv.y>.3&&vUv.y<.36||(id==4||id==5)&&vUv.y>.6&&vUv.y<.655||(id==7||id==8)&&vUv.y>.27&&vUv.y<.33) tone=75.+s1; if(id==14&&vR.x>.5) tone=vUv.y>.85?75.:5.; } }
+  if(uRank>2.5&&uLook>2.5&&tone>120.5&&tone<123.5) tone+=3.; // 검제는 하늘색 자리가 노란색
+  if(uRage>.5&&uLook>1.5&&uLook<2.5){ if(id==14) tone=vUv.y>.2?(s1>.5?9.:11.):tone; else if(id==10&&vR.y<=.5) tone=9.; else if(id==3&&tone<8.5&&tone>1.5) tone=max(0.,tone-3.); }
   // 입은 장비의 등급은 몸 둘레의 얇은 빛으로만 나타난다. 알파에 실어 보낸다(1 없음, 2~7 고급~불경)
   float aura=0.; if(uAlt<.5&&uShadow<.5){ if(id>=10&&id<=12) aura=mod(uGr,10.); else if(id==9||id==14||id==16) aura=uWear.x-1.; else if(id==3&&vR.y<.2) aura=uWear.z-1.; else if(id>=3&&id<=8||id==17) aura=uWear.y-1.; }
   if(uFlash>.5) tone=5.;

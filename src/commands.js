@@ -24,7 +24,20 @@ export const CMDS = [
   { id: 'gale', job: 5, path: 'A', need: 0, seq: 'AB', ko: '혈풍', cost: 18, hp: 10 },
   { id: 'wraith', job: 5, path: 'G', need: 0, seq: 'GB', ko: '원혼', cost: 26 },
   { id: 'flash', job: 6, path: 'B', need: 0, seq: '>B', ko: '섬광', cost: 24 },
-  { id: 'mirror', job: 6, path: 'R', need: 0, seq: 'RA', ko: '잔상', cost: 36 } ];
+  { id: 'mirror', job: 6, path: 'R', need: 0, seq: 'RA', ko: '잔상', cost: 36 },
+  { id: 'rift', job: 7, path: 'G', need: 0, seq: 'GBB', ko: '천하일섬', cost: 55 },
+  { id: 'petal', job: 7, path: 'A', need: 0, seq: 'ABAB', ko: '낙화', cost: 46 },
+  // 피가 다 차기 전에는 rend 가 나간다
+  { id: 'fiend', job: 8, path: 'B', need: 0, seq: 'BBB', ko: '혈귀 강림', cost: 24 },
+  { id: 'moon', job: 8, path: 'G', need: 0, seq: 'GBB', ko: '피의 달', cost: 40, hp: 25 },
+  { id: 'rain', job: 9, path: 'A', need: 0, seq: 'AAAB', ko: '만검', cost: 60 },
+  { id: 'cage', job: 9, path: 'G', need: 0, seq: 'GB', ko: '검의 감옥', cost: 36 } ];
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
-// 누른 순서의 끝과 맞는 것 가운데 가장 긴 커맨드
-export function match(hist, moving, build) { const h = hist.join(''); let best = null; for (const id of build) { const c = CMD[id], s = c.seq; if (s[0] === '>' ? moving && h.endsWith(s.slice(1)) : h.endsWith(s)) { const n = s[0] === '>' ? 1 : s.length; if (!best || n > best.n) best = { c, n }; } } return best && best.c; }
+// 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
+const plain = id => CMD[id].seq.replace('>', '');
+export const live = (hist, build) => { const h = hist.join(''); return build.some(id => plain(id).startsWith(h)); };
+// 버튼 하나를 더한다. 이어질 커맨드가 없으면 그 버튼부터 새로 세되, 같은 버튼을 계속 두드리는 동안은 세지 않는다('x')
+export function push(hist, b, build) { const n = [...hist, b]; if (live(n, build)) return n; return hist.at(-1) !== b && live([b], build) ? [b] : ['x', b]; }
+export function match(hist, moving, build) { const h = hist.join(''); let best = null; for (const id of build) { const c = CMD[id]; if (plain(id) === h && (c.seq[0] !== '>' || moving) && (!best || c.seq.length > best.seq.length)) best = c; } return best; }
+// 더 긴 커맨드로 이어질 수 있는가
+export const ahead = (hist, build) => hist.length > 1 && build.some(id => plain(id).length > hist.length && plain(id).startsWith(hist.join('')));
