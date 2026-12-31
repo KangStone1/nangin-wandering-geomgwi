@@ -15,20 +15,21 @@
 <div id="hud" hidden>
 <div class="life"><b><span id="an">낭인</span><span class="pip" id="pa"></span></b><div class="bar" role="img" aria-label="생명력"><i id="hp"></i></div><div class="ki" role="img" aria-label="기력"><i id="ki"></i></div></div><ul id="cmds" aria-label="장착한 커맨드"></ul><p id="kills"></p><p id="fps"></p>
 <div id="boss" hidden><b><span id="bn"></span><span class="pip" id="pb"></span></b><div class="bar" role="img" aria-label="상대 생명력"><i id="bh"></i><i id="bp"></i></div></div>
-<div id="drill" hidden></div><p id="say" aria-live="polite"></p><button id="pause" class="box">멈춤</button>
+<div id="drill" hidden></div><p id="say" aria-live="polite"></p><button id="pause" class="box">멈춤</button><button id="swap" class="box" hidden>숙련</button>
 <p id="key">이동 WASD · A는 J · B는 K · 패링 L · 구르기 스페이스</p>
 <div id="joy" aria-label="이동"><i></i></div>
 <div id="atk"><button data-act="G">패링</button><button data-act="B" class="big b">B</button><button data-act="R">구르기</button><button data-act="A" class="big" id="main">A</button></div>
 </div>
-<div id="pick" class="veil" hidden><div class="in"><header><h2 id="pt">어디로 갈까</h2><button id="pickx" class="box">돌아가기</button></header><div id="modes">
-<button class="mode box" data-mode="pve"><img class="art" alt="" id="apve"><div><b>PVE</b><em>던전 · 대련 · 허수아비</em><span>끝없는 던전에서 장비를 얻거나, 홀로 칼을 갈고닦는다.</span></div></button>
-<button class="mode box" data-mode="pvp"><img class="art" alt="" id="apvp"><div><b>PVP</b><em>낭인과 낭인의 대결</em><span>친구나 처음 보는 낭인과 1대1, 3판 2선승. 장비를 걸 수도 있다.</span></div></button></div>
-<div id="ve" class="vs three" hidden><button class="mode box" id="ed0"><div><b>던전</b><span>넓은 폐허에서 보스방을 찾는다. 깊이 내려갈수록 적도 장비도 강해진다.</span></div></button><button class="mode box" id="ed1"><div><b>대련</b><span>나와 같은 등급의 장비를 찬 검은 낭인과 겨룬다. 실력만 남는다.</span></div></button><button class="mode box" id="ed2"><div><b>허수아비</b><span>기력이 줄지 않는 곳에서 마음껏 콤보를 익힌다.</span></div></button></div>
-<div id="vs" class="vs" hidden><button class="mode box" id="vr"><div><b>공개 방</b><span>방을 열거나 열린 방에 들어가 처음 보는 낭인과 겨룬다.</span></div></button><button class="mode box" id="vf"><div><b>친구와 겨루기</b><span>이름으로 맺은 친구에게 도전장을 보낸다.</span></div></button></div>
+<div id="pick" class="veil" hidden><div class="in"><header><h2 id="pt"></h2><button id="pickx" class="box">돌아가기</button></header><div id="modes">
+<button class="mode box" data-mode="pve"><img class="art" alt="" id="apve"><div><b>PVE</b><em>던전 · 대련 · 허수아비</em></div></button>
+<button class="mode box" data-mode="pvp"><img class="art" alt="" id="apvp"><div><b>PVP</b><em>공개 방 · 친구</em></div></button></div>
+<div id="ve" class="vs three" hidden><button class="mode box" id="ed0"><div><b>던전</b><span>장비를 얻는다</span></div></button><button class="mode box" id="ed1"><div><b>대련</b><span>같은 장비로 1대1</span></div></button><button class="mode box" id="ed2"><div><b>허수아비</b><span>콤보 연습</span></div></button></div>
+<div id="vs" class="vs" hidden><button class="mode box" id="vr"><div><b>공개 방</b><span>누구나 1대1</span></div></button><button class="mode box" id="vf"><div><b>친구</b><span>도전장 보내기</span></div></button></div>
 <div id="rooms" class="box" hidden><div class="row"><button id="r0" class="pri">방 열기</button><button id="r1">장비를 건 방 열기</button></div><div id="rl"></div></div></div></div>
 <p id="toast" role="status"></p>
 <div id="call" class="veil" hidden><div class="card box"><h2 id="ct"></h2><p id="cd"></p><div class="row"><button id="cy" class="pri">받아들이기</button><button id="cn">거절</button></div></div></div>
 <div id="bet" class="veil" hidden><div class="card box"><h2 id="bt"></h2><p id="bd"></p><div id="bl"></div><div class="row"><button id="b0">걸지 않기</button><button id="bx">그만두기</button></div></div></div>
+<div id="skv" class="veil" hidden><div class="card box"><header><h2>숙련</h2><button id="skx" class="pri">닫기</button></header><div id="skb"></div></div></div>
 <div id="end" class="veil" hidden><div class="card box"><h2 id="et"></h2><p id="ed"></p><ul id="new"></ul><p id="tip"></p><div class="row"><button id="again" class="pri">다시 겨루기</button><button data-home>홈으로</button></div></div></div>
 <div id="menu" class="veil" hidden><div class="card box"><h2 id="mt">설정</h2><div class="set"><button id="tm" aria-pressed="true">소리<u></u></button><button id="tt">배경<u></u></button><button id="tf" aria-pressed="false">프레임 표시<u></u></button><button id="tb" aria-pressed="false">뼈대 보기<u></u></button><label>카메라 거리<input id="tz" type="range" min="60" max="200" step="5" value="100"></label><label>도트 크기<input id="ts" type="range" min="2" max="7" step="1"></label></div>
 <div class="row"><button id="resume" class="pri">닫기</button><button id="restart">처음부터</button><button data-home id="quit">홈으로</button></div></div></div>

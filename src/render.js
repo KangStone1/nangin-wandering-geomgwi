@@ -4,7 +4,7 @@ export const SS = 4;
 export const ID = { none: 0, shadow: 1, ground: 2, body: 3, hakamaL: 4, hakamaR: 5, coat: 6, sleeveL: 7, sleeveR: 8, hat: 9, blade: 10, saya: 11, hilt: 12, trail: 13, hair: 14, dust: 15, head: 16, belt: 17, chest: 18, loot: 19, foe: 20, rag: 21, foeHair: 22, arrow: 23, fx: 24, room: 30, mark: 31, boss: 40, plate: 41, horn: 42, mane: 43, tasset: 44, cape: 45, cleaver: 46 };
 const FRAG = /* glsl */`
 precision highp float; uniform int uId; uniform vec3 uL; uniform float uShadow; uniform float uOp; uniform float uFlash; uniform float uAlt; uniform float uGr; uniform float uFar; uniform float uRage; uniform float uRoom; uniform float uTime; uniform vec4 uLamp[6]; uniform vec4 uBox;
-varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW;
+varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW; varying float vB;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);} float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float lamp(vec3 w){ float s=0.; for(int i=0;i<6;i++){ vec3 d=w-uLamp[i].xyz; s+=uLamp[i].w*(1.+.07*sin(uTime*11.+float(i)*2.3)+.05*sin(uTime*23.+float(i)))/(1.+dot(d,d)*.55); } return s; }
@@ -50,10 +50,10 @@ void main(){
   if(uId==13&&uGr>9.5&&uAlt<.5){ float a=floor(uGr/10.),g=uGr-a*10.; if(vUv.y>(a>2.5?.0:a>1.5?.5:.8)) tone=(tone>4.5?50.:tone>2.5?40.:60.)+g; }   // 무기 숙련: 등급 색이 번진다
   else if(uId==15){ tone=vR.x; if(length(vUv-.5)>.5) discard; }
   else if(uId==24){ tone=vR.x; if(abs(vUv.x-.5)+abs(vUv.y-.5)>vR.y) discard; }
-  else if(uId==20){                          // 망자: 마른 몸, 갈비뼈, 해진 옷
-    float ax=abs(vR.x); tone=2.+s2+s1;
+  else if(uId==20){                          // 망자: 마른 몸, 갈비뼈, 해진 옷. uGr 1 달음귀(검게 탄 몸) 2 거구(붉은 띠)
+    float ax=abs(vR.x); tone=uGr>.5&&uGr<1.5?s2+s1*.9:2.+s2+s1;
     if(vR.y>1.53){ tone=s1+s2+1.; if(vR.z>.06){ vec2 e=vec2(ax-.034,vR.y-1.655); if(length(e*vec2(1.,1.3))<.03) tone=0.; if(length(e)<.019) tone=9.; if(vR.y<1.6&&ax<.035&&vR.y>1.565) tone=0.; } }
-    else if(ax<.2&&vR.y>.95){ float sash=vR.x*.8+(vR.y-1.25); if(vR.z>.0&&vR.y>1.08&&vR.y<1.38&&fract(vR.y*17.)<.3) tone=0.; if(sash>.02+.03*ns(vR.xy*30.)) tone=1.+s1; if(vR.y<1.05) tone=0.; }
+    else if(ax<.2&&vR.y>.95){ float sash=vR.x*.8+(vR.y-1.25); if(vR.z>.0&&vR.y>1.08&&vR.y<1.38&&fract(vR.y*17.)<.3) tone=0.; if(sash>.02+.03*ns(vR.xy*30.)) tone=1.+s1; if(vR.y<1.05) tone=0.; if(uGr>1.5&&sash>.02) tone=s1>.5?9.:11.; }
     else if(ax>.74) tone=0.;
     else if(ax>.48&&ax<.6) tone=fract(ax*34.)<.4?1.:3.+s1;
     else if(vR.y<.12) tone=1.; }
@@ -82,14 +82,15 @@ void main(){
     else { float a=atan(q.y,q.x)+.5*ns(q*5.)-.25; float k=abs(fract(a*1.432+.3)-.5); if(r>.95*(.6+.4*h1(floor(a*1.432+.3)))||k>(1.-r)*.085+.012/max(r,.12)*.35) discard; tone=20.; } }
   else if(uId==30){                          // 사당: vR.x 재질, vUv 는 미터 단위
     float k=vR.x; float d=dot(n,uL); tone=d>.45?2.:d>.05?1.:0.;
-    if(k<.5){ vec2 b=vec2(vUv.x*1.1+mod(floor(vUv.y*2.2),2.)*.5,vUv.y*2.2); vec2 f=fract(b); float h=h2(floor(b)); tone=1.+(h>.72?1.:0.)-(h<.14?1.:0.); if(f.x<.035||f.y<.07) tone=0.; if(ns(vUv*2.3)>.72) tone=max(0.,tone-1.); if(n.y>.5) tone=2.; if(vW.y>2.3+ns(vUv*1.5)*.7) tone=max(0.,tone-1.); tone=lit(tone,vW); }
-    else if(k<1.5){ float g=ns(vec2(vUv.x*26.,vUv.y*1.3)); tone+=g>.62?-1.:0.; tone=lit(max(tone,0.),vW); if(vW.y>1.5&&vW.y<1.72){ tone=fract(vUv.x*9.+vW.y*7.)<.5?25.:22.; } if(vW.y<.22) tone=lit(2.,vW); }
+    if(k<.5){ vec2 b=vec2(vUv.x*1.1+mod(floor(vUv.y*2.2),2.)*.5,vUv.y*2.2); vec2 f=fract(b); float h=h2(floor(b)); tone=1.+(h>.72?1.:0.)-(h<.14?1.:0.); if(f.x<.035||f.y<.07) tone=0.; if(ns(vUv*2.3)>.72) tone=max(0.,tone-1.); if(n.y>.5) tone=2.; if(vW.y-vB>2.3+ns(vUv*1.5)*.7) tone=max(0.,tone-1.); tone=lit(tone,vW); }
+    else if(k<1.5){ float g=ns(vec2(vUv.x*26.,vUv.y*1.3)); tone+=g>.62?-1.:0.; tone=lit(max(tone,0.),vW); if(vW.y-vB>1.5&&vW.y-vB<1.72){ tone=fract(vUv.x*9.+vW.y*7.)<.5?25.:22.; } if(vW.y-vB<.22) tone=lit(2.,vW); }
     else if(k<2.5) tone=lit(tone+(fract(vUv.y*5.)<.15?-1.:0.),vW);
     else if(k<3.5){ tone=24.; if(vUv.x>.35&&vUv.x<.65&&fract(vUv.y*6.)<.62&&vUv.y>.12&&vUv.y<.9) tone=29.; }
     else if(k<4.5) tone=d>.3?29.:31.;
     else if(k<5.5){ tone=20.; if(length((vUv-vec2(.5,.36))*vec2(1.,2.2))<.3) tone=29.; if(vUv.x<.06||vUv.x>.94) tone=22.; if(vUv.y>.93-.1*ns(vec2(vUv.x*9.,2.))) discard; }
     else if(k<6.5){ tone=d>.3?24.:22.; }
     else if(k<7.5){ vec2 p=vW.xz; vec2 b=vec2(p.x+mod(floor(p.y*1.15),2.)*.5,p.y*1.15); vec2 f=fract(b); float h=h2(floor(b)); tone=1.+(h>.72?1.:0.)-(h<.1?1.:0.); if(f.x<.03||f.y<.035) tone=0.; float c=abs(ns(p*1.7)-.5); if(c<.012&&h>.35) tone=0.; if(h2(floor(p*17.))>.985) tone+=1.; if(ns(p*.35+7.)>.66) tone=max(0.,tone-1.); tone=lit(tone,vW); }
+    else if(k>9.5){ vec2 p=vUv; float r=length(p), a=atan(p.y,p.x), q=floor(r/1.45), n=6.+q*6., f=fract(r/1.45), g=fract(a/6.2832*n+mod(q,2.)*.5), h=h2(vec2(q,floor(a/6.2832*n+mod(q,2.)*.5))); tone=n<7.?1.:1.+(h>.6?1.:0.)-(h<.12?1.:0.); if(f<.035||min(g,1.-g)*r*6.2832/n<.028) tone=0.; float c=abs(ns(p*1.3+4.)-.5); if(c<.013) tone=0.; if(r<1.36) tone=abs(r-1.05)<.07||(r<.75&&abs(p.x)<.09)||(r<.75&&abs(p.y)<.09)?3.:1.; if(ns(p*.42+3.)>.64) tone=max(0.,tone-1.); if(h2(floor(p*17.))>.985) tone+=1.; if(ns(p*.8+11.)>.87) tone=ns(p*4.)>.5?11.:10.; if(tone<9.5) tone=lit(tone,vW); }   // 투기장 바닥: 둥글게 깐 돌과 마른 핏자국
     else if(k>8.5) tone=0.;
     else { vec2 g=floor(gl_FragCoord.xy/4.); if(mod(g.x+g.y,2.)<.5) discard; tone=abs(fract(vUv.x*2.+uTime*.3)-.5)<.1?25.:29.; } }
   else if(uId==2&&uRoom>.5){ vec2 p=vW.xz; if(abs(p.x)>7.5||abs(p.y)>7.) discard; vec2 b=vec2(p.x+mod(floor(p.y*1.15),2.)*.5,p.y*1.15); vec2 f=fract(b); float h=h2(floor(b)); tone=1.+(h>.7?1.:0.); if(f.x<.03||f.y<.035) tone=0.; float c=abs(ns(p*1.7)-.5); if(c<.012&&h>.35) tone=0.; if(h2(floor(p*17.))>.985) tone+=1.;
@@ -102,8 +103,10 @@ void main(){
   gl_FragColor=vec4(tone,oid,vZ,1.);
 }`;
 const VERT = /* glsl */`
-attribute vec3 rest; varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW; uniform float uShadow; uniform vec3 uSun; uniform float uBias;
-void main(){ vec4 w=modelMatrix*vec4(position,1.); if(uShadow>.5){ w.xyz-=uSun*(w.y/uSun.y); w.y=.004; } vW=w.xyz; vN=mat3(modelMatrix)*normal; vR=rest; vUv=uv; vec4 m=viewMatrix*w; vZ=-m.z-uBias; m.z+=uBias; gl_Position=projectionMatrix*m; }`;
+attribute vec3 rest; varying vec3 vN; varying vec3 vR; varying vec2 vUv; varying float vZ; varying vec3 vW; varying float vB; uniform float uShadow; uniform vec3 uSun; uniform float uBias; uniform int uId; uniform vec4 uArena; uniform vec3 uLift;
+// 투기장과 계단의 높이. 싸움 계산은 평평한 땅에서 하고, 그릴 때만 이 높이만큼 올린다. 방(30)은 이미 제 높이로 지어져 있다
+float rise(vec2 p){ if(uLift.x<=0.) return 0.; vec2 q=p-uArena.xy; float t=dot(q,uArena.zw); if(t<-17.5||abs(q.x*uArena.w-q.y*uArena.z)>17.5) return 0.; return uLift.x*clamp((uLift.y+uLift.z-t)/uLift.z,0.,1.); }
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vB=rise(w.xz); if(uShadow>.5){ if(uId==30) w.y-=vB; w.xyz-=uSun*(w.y/uSun.y); w.y=.004+rise(w.xz); } else if(uId!=30) w.y+=vB; vW=w.xyz; vN=mat3(modelMatrix)*normal; vR=rest; vUv=uv; vec4 m=viewMatrix*w; vZ=-m.z-uBias; m.z+=uBias; gl_Position=projectionMatrix*m; }`;
 const PICK = SS => `
 precision highp float; uniform sampler2D t;
 // 한 도트의 (색, 부위, 깊이)
@@ -145,7 +148,7 @@ export class PixelRenderer {
   constructor(canvas, W, H) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance', premultipliedAlpha: true }); this.r.autoClear = false; this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.setPixelRatio(1);
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 40); this.yaw = 0; this.pitch = .5; this.px = .021; this.target = new THREE.Vector3(0, .85, 0); this.outline = true; this.shake = [0, 0];
-    this.uL = { value: new THREE.Vector3() }; this.uSun = { value: new THREE.Vector3(-.75, 1, -.1).normalize() }; this.uShadow = { value: 0 }; this.uRoom = { value: 0 }; this.uFar = { value: 99 }; this.uBox = { value: new THREE.Vector4(0, 0, 7.48, 6.98) }; this.uTime = { value: 0 }; this.uLamp = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) };
+    this.uL = { value: new THREE.Vector3() }; this.uSun = { value: new THREE.Vector3(-.75, 1, -.1).normalize() }; this.uShadow = { value: 0 }; this.uRoom = { value: 0 }; this.uFar = { value: 99 }; this.uBox = { value: new THREE.Vector4(0, 0, 7.48, 6.98) }; this.uArena = { value: new THREE.Vector4() }; this.uLift = { value: new THREE.Vector3() }; this.uTime = { value: 0 }; this.uLamp = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) };
     this.fs = new THREE.Scene(); this.fc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.post = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: POST, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pal: { value: [] }, uLine: { value: null }, uLine2: { value: null }, uOut: { value: 1 }, uBg: { value: 1 }, uBgC: { value: null }, uNight: { value: 1 }, uT: this.uTime, uGl: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uGc: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } } }); this.glows = [];
     this.pick = new THREE.ShaderMaterial({ vertexShader: this.post.vertexShader, fragmentShader: PICK(4), depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { t: { value: null } } }); this.ps = new THREE.Scene(); const pq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.pick); pq.frustumCulled = false; this.ps.add(pq);
@@ -155,7 +158,7 @@ export class PixelRenderer {
   quality(n) { this.ss = n; this.pick.fragmentShader = PICK(n); this.pick.needsUpdate = true; this.size(this.W, this.H); }
   size(W, H) { const SS = this.ss || 4; this.W = W; this.H = H; this.r.setSize(W, H, false); this.rt?.dispose(); this.lo?.dispose(); const o = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; this.rt = new THREE.WebGLRenderTarget(W * SS, H * SS, o); this.lo = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); this.pick.uniforms.t.value = this.rt.texture; this.post.uniforms.t.value = this.lo.texture; }
   theme(n) { this.uFar.value = n.startsWith('home') ? 20 : 99; const T = this.T = THEMES[n], c = h => { const v = parseInt(h.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return new THREE.Vector3((v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); }; const u = this.post.uniforms; u.pal.value = T.pal.map(c); u.uLine.value = c(T.line); u.uLine2.value = c(T.line2); u.uBgC.value = c(T.bg); u.uBg.value = T.clear ? 0 : 1; }
-  mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uAlt: { value: o.alt ? 1 : 0 }, uGr: o.grade || { value: 0 }, uFar: this.uFar, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBox: this.uBox, uBias: { value: o.bias || 0 } } }); }
+  mat(id, o = {}) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: { uId: { value: ID[id] }, uL: this.uL, uSun: this.uSun, uShadow: this.uShadow, uOp: o.op || { value: 1 }, uFlash: o.flash || { value: 0 }, uAlt: { value: o.alt ? 1 : 0 }, uGr: o.grade || { value: 0 }, uFar: this.uFar, uRage: o.rage || { value: 0 }, uRoom: this.uRoom, uTime: this.uTime, uLamp: this.uLamp, uBox: this.uBox, uArena: this.uArena, uLift: this.uLift, uBias: { value: o.bias || 0 } } }); }
   mesh(geo, id, o = {}) { if (!geo.attributes.rest) geo.setAttribute('rest', o.rest || new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3)); const m = new THREE.Mesh(geo, this.mat(id, o)); m.frustumCulled = false; m.renderOrder = id === 'ground' ? 3 : id === 'room' ? 2 : id === 'mark' ? 4 : 0; m.userData = { /* 앞의 것부터 그려 가려질 바닥은 칠하지 않는다 */ id, shadow: o.shadow === 1 || o.shadow !== false && id !== 'ground' && id !== 'trail' && id !== 'fx' && id !== 'room' && id !== 'mark' && id !== 'dust' }; this.scene.add(m); return m; }
   camera() { const { cam, yaw, pitch, px, W, H } = this; const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), up = f.clone().cross(rt);
     const t = this.target; { const x = t.dot(rt) / px, y = t.dot(up) / px; this.frac = [x - Math.round(x), y - Math.round(y)]; } const a = (Math.round(t.dot(rt) / px) + Math.round(this.shake[0])) * px, b = (Math.round(t.dot(up) / px) + Math.round(this.shake[1])) * px; const c = rt.clone().multiplyScalar(a).addScaledVector(up, b).addScaledVector(f, t.dot(f)); // 도트 격자에 맞춰 떨림 방지
@@ -166,5 +169,6 @@ export class PixelRenderer {
     if (this.T.shadow) { ch.forEach((m, i) => m.visible = vis[i] && m.userData.shadow); this.uShadow.value = 1; r.render(scene, cam); this.uShadow.value = 0; } ch.forEach((m, i) => m.visible = vis[i]);
     r.setRenderTarget(this.lo); r.render(this.ps, this.fc);
     r.setRenderTarget(null); this.post.uniforms.uOut.value = this.outline ? 1 : 0; r.render(this.fs, this.fc); }
-  project(v) { const p = v.clone().project(this.cam); return [(p.x + 1) / 2, (1 - p.y) / 2]; }
+  lift(x, z) { const { x: h, y: r, z: l } = this.uLift.value; if (h <= 0) return 0; const A = this.uArena.value, a = x - A.x, b = z - A.y, t = a * A.z + b * A.w; return t < -17.5 || Math.abs(a * A.w - b * A.z) > 17.5 ? 0 : h * Math.max(0, Math.min(1, (r + l - t) / l)); }
+  project(v) { const p = v.clone(); p.y += this.lift(v.x, v.z); p.project(this.cam); return [(p.x + 1) / 2, (1 - p.y) / 2]; }
 }
