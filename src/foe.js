@@ -8,6 +8,11 @@ const scratch = new Pose(); const HIT = .86; // 할퀴기가 닿는 순간(초)
 const claw = t => t < .4 ? t * 1.05 : t < .7 ? .42 + (t - .4) * .27 : .5 + (t - .7) * 1.1;
 // 망자, 달음귀(빠르고 약함), 거구(느리고 단단함). hp 는 1스테이지 기준
 export const KIND = { foe: { hp: 48, v: 1.25, k: 1, dmg: 12, look: 0 }, run: { hp: 26, v: 2.7, k: .9, dmg: 8, look: 1 }, big: { hp: 170, v: 1.05, k: 1.42, dmg: 20, look: 2 } };
+// 준비 동작: 이 순간까지는 맞아도 끊기지 않는다
+const PREP = { claw: HIT, lunge: .74, shoot: .72, smash: .8, leap: 1.35, pounce: .9, warp: 1.4, dig: 1.4 };
+// 정예: 한 가지 재주를 더 가진 센 적. from 은 처음 나오는 스테이지, c 는 몸에 도는 빛
+// 방패 앞에서 온 공격을 거의 막는다(뒤에서 베거나, 패링·센 공격으로 깨기) / 분열 죽으면 둘로 / 광폭 반피 아래로 빨라짐 / 흡혈 물면 회복 / 지휘 곁의 적이 빨라지고 밀리지 않음
+export const ELITE = { 방패: { from: 2, c: [.45, .7, 1] }, 분열: { from: 2, c: [.4, 1, .45] }, 광폭: { from: 4, c: [1, .3, .12] }, 흡혈: { from: 4, c: [.8, .35, 1] }, 지휘: { from: 6, c: [1, .8, .25] } }, GUARD = 6;
 export class Foe {
   constructor(R) {
     this.R = R; this.pose = new Pose(); this.op = { value: 0 }; this.flash = { value: 0 }; this.gr = { value: 0 }; this.wear = { value: V(0, 0, 0) }; this.tint = { value: 0 }; const o = { op: this.op, flash: this.flash, grade: this.gr, wear: this.wear, look: this.tint }; this.be('foe'); this.ph = 0; const np = SRC.length / 3; this.caps = {}; this.meshes = [];
@@ -21,12 +26,18 @@ export class Foe {
   }
   show(v) { for (const m of this.meshes) m.visible = v; this.arrow.visible = v && this.hasArrow && this.sp === KIN[0]; this.meshes[2].visible = v && !!this.sp.hair; this.gear.forEach((m, i) => m.visible = v && !!this.kit[i]); }
   be(kind) { const K = this.K = KIND[kind]; this.kind = kind; this.gr.value = K.look; }
-  spawn(x, z, yaw, kind = 'foe', sp = 0, w = 0) { this.bleed = null; this.be(kind); this.sp = KIN[sp]; this.wear.value.set(sp, w, 0); this.tint.value = this.sp.body; this.kit = parts(sp); this.kit.forEach(([, g], i) => this.gear[i].geometry = g); this.again = false; this.h = 0; this.pos.set(x, 0, z); this.vel.set(0, 0, 0); this.lean.set(0, 0, 0); this.leanV.set(0, 0, 0); this.yaw = yaw; this.hp = this.max = this.K.hp; this.r = (this.K.k - 1) * .7; this.on = true; this.dead = false; this.time = Math.random() * 9; this.cool = 1 + Math.random() * 1.5; this.hitSwing = -1; this.flash.value = 0; this.op.value = 0; this.bar = 0; this.jit = 0; this.prev = null; this.set('rise'); this.prev = null; this.eval(); this.capsules(); for (const c of this.cloth) c.reset(this.pose); this.show(true); this.flush(); }
+  raise(k) { this.elite = k; this.hp = this.max = Math.round(this.max * 2); this.guard = k === '방패' ? GUARD : 0; }
+  get armor() { return this.led || this.t < (PREP[this.s] ?? -1); }
+  get mad() { return this.elite === '광폭' && this.hp < this.max / 2; }
+  spawn(x, z, yaw, kind = 'foe', sp = 0, w = 0) { this.elite = null; this.guard = 0; this.led = this.split = false; this.bleed = null; this.be(kind); this.sp = KIN[sp]; this.wear.value.set(sp, w, 0); this.tint.value = this.sp.body; this.kit = parts(sp); this.kit.forEach(([, g], i) => this.gear[i].geometry = g); this.again = false; this.h = 0; this.pos.set(x, 0, z); this.vel.set(0, 0, 0); this.lean.set(0, 0, 0); this.leanV.set(0, 0, 0); this.yaw = yaw; this.hp = this.max = this.K.hp; this.r = (this.K.k - 1) * .7; this.on = true; this.dead = false; this.time = Math.random() * 9; this.cool = 1 + Math.random() * 1.5; this.hitSwing = -1; this.flash.value = 0; this.op.value = 0; this.bar = 0; this.jit = 0; this.prev = null; this.set('rise'); this.prev = null; this.eval(); this.capsules(); for (const c of this.cloth) c.reset(this.pose); this.show(true); this.flush(); }
   set(s) { this.prev = this.last ? new Pose().copy(this.last) : null; this.s = s; this.t = 0; this.done = false; this.h = 0; this.from = null; this.trick = false; if (this.on && this.s !== 'rise' && !this.dead) this.op.value = Math.max(this.op.value, .99); }
   get busy() { return ['claw', 'lunge', 'shoot', 'smash', 'leap', 'pounce', 'warp', 'dig'].includes(this.s) && this.t < 1; }
   get down() { return this.s === 'fly' || this.s === 'rise' || this.dead || ((this.s === 'warp' || this.s === 'dig') && this.t > .2 && this.t < .7); }
   get mid() { return this.pose.p[B.spine_02]; }
-  hurt(dmg, dir, power) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .07; this.vel.addScaledVector(dir, power * (power > 3 ? 1.5 : 1.15)); this.leanV.addScaledVector(dir, 5 + power * 2); this.lean.addScaledVector(dir, .12); this.cool = Math.max(this.cool, .7);
+  // force: 패링처럼 준비 동작도 끊는 것. 돌려주는 값은 실제로 준 피해
+  hurt(dmg, dir, power, G, force) { let wall = false; if (this.guard > 0) { if (force || power > 3) this.guard -= 3; else if (Math.sin(this.yaw) * dir.x + Math.cos(this.yaw) * dir.z < -.25) { this.guard--; wall = true; dmg = Math.max(1, Math.round(dmg * .2)); } if (this.guard <= 0) { this.guard = 0; wall = false; force = true; play('heavy'); G?.word('방패가 깨졌다', this.top); } }
+    if (!force && this.hp - dmg > 0 && (wall || this.armor)) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .05; if (wall) play('rim'); return dmg; } this.strike(dmg, dir, power); return dmg; }
+  strike(dmg, dir, power) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .07; this.vel.addScaledVector(dir, power * (power > 3 ? 1.5 : 1.15)); this.leanV.addScaledVector(dir, 5 + power * 2); this.lean.addScaledVector(dir, .12); this.cool = Math.max(this.cool, .7);
     if (this.hp <= 0 && this.sp.trick === 'revive' && !this.again && this.kind !== 'run') { this.again = true; this.hp = Math.round(this.max * .4); this.fall(dir); } else if (this.hp <= 0) { this.dead = true; this.fall(dir); } else if (this.kind === 'big') { this.vel.multiplyScalar(.35); if (power > 3 && this.s !== 'claw') this.set('stag'); } else if (power > 3) this.fall(dir); else if (this.s !== 'fly') { this.set('stag'); } }
   fall(dir) { this.yaw = Math.atan2(-dir.x, -dir.z); this.set('fly'); }
   eval() { const P = this.pose, t = this.t, k = this.prev ? sm(0, this.s === 'fly' ? .06 : .16, t) : 1;
@@ -46,7 +57,7 @@ export class Foe {
     const L = this.lean.length(); if (L > .003 && this.s !== 'fly') { const ax = V(this.lean.z, 0, -this.lean.x).normalize(), a = Math.min(L, .9); P.rotate(B.spine_01, euler(ax, a * .6)); P.rotate(B.spine_03, euler(ax, a * .4)); P.rotate(B.neck_01, euler(ax, a * .5)); P.fk(); } }
   capsules() { const p = this.pose.p, c = this.caps; for (const s of ['l', 'r']) { c['thigh' + s] = [p[B['thigh_' + s]], p[B['calf_' + s]], .075, .055]; c['calf' + s] = [p[B['calf_' + s]], p[B['foot_' + s]], .05, .045]; } c.pel = [p[B.thigh_l], p[B.thigh_r], .09, .09]; c.spine = [p[B.spine_01], p[B.spine_03], .11, .13]; c.head = [p[B.Head], this.pose.bonePoint(B.Head, V(0, 1.7, .02), this.hp3 = this.hp3 || V()), .075, .1]; }
   // 돌아오는 값: 'warn' 예고, 'hit' 할퀴는 순간
-  step(dt, target, G) { if (!this.on) return; this.t += dt; this.time += dt; this.ph += dt * Math.min(2.6, this.K.v / this.K.k * 1.25); this.cool -= dt; this.bar -= dt; let ev = null;
+  step(dt, target, G) { if (!this.on) return; if (!this.dead && (this.led || this.mad)) dt *= this.mad ? 1.4 : 1.2; this.t += dt; this.time += dt; this.ph += dt * Math.min(2.6, this.K.v / this.K.k * 1.25); this.cool -= dt; this.bar -= dt; let ev = null;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
     this.leanV.addScaledVector(this.lean, -170 * dt).multiplyScalar(1 - 9 * dt); this.lean.addScaledVector(this.leanV, dt); this.vel.multiplyScalar(1 - (this.s === 'fly' ? 3.2 : 9) * dt); this.pos.addScaledVector(this.vel, dt);
     const d = target.clone().sub(this.pos).setY(0), D = d.length(), turn = r => { let a = Math.atan2(d.x, d.z) - this.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); this.yaw += Math.max(-r * dt, Math.min(r * dt, a)); };

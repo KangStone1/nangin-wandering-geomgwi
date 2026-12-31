@@ -1,5 +1,5 @@
 // 상자와 떨어진 장비. 좋은 것이 들었을수록 뜸을 들이며 열리고, 틈으로 그 등급의 빛이 샌다
-import * as THREE from 'three'; import { Build } from './room.js'; import { play } from './sfx.js'; import { arms, hatIcon, robeIcon, shoeIcon } from './arms.js'; import { GRADE, nameOf, kindOf } from './items.js';
+import * as THREE from 'three'; import { Build } from './room.js'; import { play } from './sfx.js'; import { arms, hatIcon, robeIcon, shoeIcon } from './arms.js'; import { GRADE, nameOf, kindOf, formOf } from './items.js';
 export const LIGHT = [[.62, .68, .8], [.2, .85, .42], [.2, .5, 1], [.62, .28, 1], [1, .46, .08], [1, .74, .12], [1, .1, .16]]; // 등급마다 번지는 빛깔
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const WAIT = [.45, .7, 1.05, 1.6, 2.4, 3.3, 4.6]; // 등급마다 열리기까지 걸리는 시간(초)
@@ -26,7 +26,7 @@ export class Chest {
 }
 const SHAPE = [null, hatIcon, robeIcon, shoeIcon], made = {};
 // 무기는 종류까지, 나머지는 등급마다 모양이 다르다. 한 번 만든 것은 다시 쓴다
-const shapeOf = it => made[it.s * 100 + kindOf(it) * 10 + it.g] ??= it.s ? SHAPE[it.s](it.g) : arms(kindOf(it), it.g);
+const shapeOf = it => made[it.s * 1000 + kindOf(it) * 100 + formOf(it) * 10 + it.g] ??= it.s ? SHAPE[it.s](it.g) : arms(kindOf(it), it.g, formOf(it));
 export class Loot {
   constructor(R) { this.gr = { value: 0 }; this.m = R.mesh(shapeOf({ s: 1, g: 0, i: '' }), 'loot', { grade: this.gr }); this.show(false); }
   show(v) { this.on = v; this.m.visible = v; }

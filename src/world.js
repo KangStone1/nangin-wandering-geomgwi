@@ -16,8 +16,9 @@ export const LANDS = [
   { ko: '피의 신사', f: ['#190a0e', '#2c1117', '#451b20', '#6f3431'], s: '#0d0407', bg: '#0f0508', A: ['#5d5148', '#b0a28f', '#ece0c8'], B: ['#5c0f14', '#9c1f1f', '#d24a34'] },
   { ko: '저승', f: ['#0c0818', '#170f2b', '#261a47', '#483579'], s: '#05030c', bg: '#06030f', A: ['#7a1440', '#cf2c62', '#ff86a4'], B: ['#160f28', '#2f2152', '#574190'] },
 ];
-export const STAY = 5; export const land = d => Math.floor((Math.max(1, d) - 1) / STAY) % LANDS.length;
-export const blendOf = d => (d - 1) % STAY * .16;
+// STAY 스테이지마다 땅이 바뀌고, LORD 스테이지마다 나찰이 기다린다
+export const STAY = 3, LORD = 5; export const land = d => Math.floor((Math.max(1, d) - 1) / STAY) % LANDS.length;
+export const blendOf = d => (d - 1) % STAY * .24;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''), mix = (a, b, k) => hex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * k));
 // 스테이지 d 의 색표. 먹 배경에서는 종이 위에 그 땅의 색을 엷게 푼다
 export function paint(T, d, ink) { const a = LANDS[land(d)], b = LANDS[(land(d) + 1) % LANDS.length], k = blendOf(d), pal = T.pal.slice(); for (let i = 0; i < 4; i++) { const c = mix(a.f[i], b.f[i], k); pal[6 + i] = ink ? mix(pal[6 + i], mix(c, '#ffffff', .35 + i * .1), .3) : c; } pal[10] = ink ? pal[10] : mix(a.s, b.s, k); const lift = c => ink ? mix(c, '#e9e4d6', .3) : c; return { T: { ...T, pal, bg: ink ? T.bg : mix(a.bg, b.bg, k) }, acc: [...a.A, ...a.B, ...b.A, ...b.B].map(lift) }; }

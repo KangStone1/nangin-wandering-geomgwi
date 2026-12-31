@@ -3,20 +3,26 @@ export const GRADE = [['일반', '#a4a7b0'], ['고급', '#46c05a'], ['희귀', '
 export const LEGEND = 4, BAG = 60;
 export const SLOT = [{ ko: '무기', stat: '공격' }, { ko: '머리', stat: '방어' }, { ko: '몸', stat: '생명' }, { ko: '신발', stat: '기력' }];
 const POW = [10, 18, 30, 46, 68, 95, 130];
-const NAME = [['무뎌진 칼', '다듬은 칼', '푸른 서리칼', '밤울음', '귀살도', '해를 벤 칼', '신을 벤 칼'], ['낡은 삿갓', '엮은 삿갓', '비구름 삿갓', '그늘 삿갓', '망령의 삿갓', '해무리 삿갓', '눈먼 신의 삿갓'], ['해진 도포', '누빈 도포', '달빛 도포', '밤안개 도포', '귀신의 도포', '새벽의 도포', '피에 젖은 가사'], ['해진 짚신', '엮은 짚신', '물결 나막신', '그림자 버선', '도깨비 나막신', '구름 밟는 신', '재가 된 짚신']];
-// 무기의 종류: 0 일본도 1 톱날 검 2 쌍검. 번호 끝의 -1, -2 로 구분한다(서버 규칙은 그대로 쓴다)
-const ARM = [['이 빠진 톱칼', '거친 톱칼', '푸른 송곳니', '밤을 긁는 칼', '귀신 이빨', '해를 씹은 칼', '신을 뜯은 칼'], ['낡은 쌍칼', '다듬은 쌍칼', '서리 쌍칼', '밤나비', '도깨비 쌍칼', '해와 달', '신을 가른 쌍칼']];
-export const kindOf = it => it.s ? 0 : /-1$/.test(it.i) ? 1 : /-2$/.test(it.i) ? 2 : 0, shape = it => it.s || !kindOf(it) ? it.s : 3 + kindOf(it);
-export const nameOf = it => kindOf(it) ? ARM[kindOf(it) - 1][it.g] : NAME[it.s][it.g];
-let n = 0; export function make(g, s = Math.floor(Math.random() * 4), k = 0) { return { i: Date.now().toString(36) + (n++ % 1296).toString(36) + Math.floor(Math.random() * 46656).toString(36) + (s === 0 && k ? '-' + k : ''), s, g, p: Math.max(1, Math.round(POW[g] * (.88 + Math.random() * .24))) }; }
+const NAME = [null, ['낡은 삿갓', '엮은 삿갓', '비구름 삿갓', '그늘 삿갓', '망령의 삿갓', '해무리 삿갓', '눈먼 신의 삿갓'], ['해진 도포', '누빈 도포', '달빛 도포', '밤안개 도포', '귀신의 도포', '새벽의 도포', '피에 젖은 가사'], ['해진 짚신', '엮은 짚신', '물결 나막신', '그림자 버선', '도깨비 나막신', '구름 밟는 신', '재가 된 짚신']];
+// 무기는 갈래(0 도, 1 귀검, 2 쌍검)마다 세 종류: 0 고른 것, 1 가볍고 빠른 것, 2 무겁고 긴 것(쌍도만은 카타나와 같은 길이와 빠르기). 번호 끝에 적는다: 없음·-0a·-0c, -1·-1a·-1c, -2·-2a·-2c
+export const TYPE = [['환도', '카타나', '태도'], ['혈검', '요검', '귀도'], ['쌍검', '쌍단검', '쌍도']], FEEL = [['손에 익은 칼', '얇고 빠르다', '땅에 끌릴 만큼 길다'], ['피를 더 빨아들인다', '뱀처럼 빠르다', '무겁고, 심한 출혈을 일으킨다'], ['곧고 고르다', '짧지만 가장 빠르다', '휘어 베고 빠르다']];
+// heft 는 공격력에 더하는 %, as 는 공격속도. 빠르기와 세기를 곱하면 셋이 거의 같다. 흡혈은 준 피해의 %, bl 은 벨 때 출혈이 날 확률
+const FORM = [[{}, { heft: -10, as: 24 }, { heft: 14, as: -24 }], [{}, { heft: -10, as: 24 }, { heft: 12, as: -26 }], [{}, { heft: -15, as: 38 }, { heft: -10, as: 24 }]];
+const PRE = [['무뎌진', '다듬은', '푸른 서리', '밤울음', '귀살', '해를 벤', '신을 벤'], ['이 빠진', '거친', '푸른 송곳니', '밤을 긁는', '귀신 이빨', '해를 씹은', '신을 뜯은'], ['낡은', '벼린', '서리', '밤나비', '도깨비', '해와 달', '신을 가른']];
+const tail = it => /-([012])([ac]?)$/.exec(it.i);
+export const kindOf = it => it.s ? 0 : +(tail(it)?.[1] || 0), formOf = it => it.s ? 0 : { a: 1, c: 2 }[tail(it)?.[2]] || 0;
+// 그림 한 장에서 몇째 줄인가
+export const shape = it => it.s || [[0, 7, 8], [4, 9, 10], [5, 11, 12]][kindOf(it)][formOf(it)];
+export const nameOf = it => it.s ? NAME[it.s][it.g] : `${PRE[kindOf(it)][it.g]} ${TYPE[kindOf(it)][formOf(it)]}`;
+let n = 0; export function make(g, s = Math.floor(Math.random() * 4), k = 0, f = 0) { return { i: Date.now().toString(36) + (n++ % 1296).toString(36) + Math.floor(Math.random() * 46656).toString(36) + (s === 0 && (k || f) ? '-' + k + ['', 'a', 'c'][f] : ''), s, g, p: Math.max(1, Math.round(POW[g] * (.88 + Math.random() * .24))) }; }
 export const valid = it => it && typeof it === 'object' && typeof it.i === 'string' && it.i.length < 30 && SLOT[it.s] && GRADE[it.g] && Number.isFinite(it.p) && it.p > 0 && it.p <= POW[it.g] * 1.13;
 // 깊은 스테이지일수록 높은 등급의 무게가 가파르게 는다 (50스테이지까지)
-const ODDS = { box: [55, 27, 12, 4.6, 1.15, .2, .05], gold: [18, 36, 27, 14, 4, .8, .2], boss: [0, 36, 37, 18.5, 6.8, 1.4, .3] };
+const ODDS = { box: [72, 23, 4.6, .35, .03, .003, .0003], gold: [40, 42, 16, 1.8, .1, .01, .001], boss: [0, 68, 28, 3.8, .16, .016, .0016] };
 export const FIRST = 16; // 전설 이상은 이 스테이지부터 나온다
 export function roll(kind, depth = 1) { const g = draw(kind, depth); return g >= LEGEND && depth < FIRST ? (kind === 'boss' ? 1 : 0) : g; }
 function draw(kind, depth) { const w = ODDS[kind].map((v, i) => v * (1 + .03 * Math.min(49, depth - 1)) ** i); let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 7; i++) if ((x -= w[i]) < 0) return i; return kind === 'boss' ? 1 : 0; }
-// 무기는 열에 여섯이 지금 쓰는 종류로 나온다
-const arm = (it, own) => it.s ? it : make(it.g, 0, Math.random() < .6 ? own : (own + 1 + Math.floor(Math.random() * 2)) % 3);
+// 무기는 열에 여섯이 지금 쓰는 갈래로 나온다. 갈래 안의 세 종류는 고르게
+const arm = (it, own) => it.s ? it : make(it.g, 0, Math.random() < .6 ? own : (own + 1 + Math.floor(Math.random() * 2)) % 3, Math.floor(Math.random() * 3));
 // 한 스테이지에 장비는 하나에서 둘. 보석상자에 늘 하나, 나머지 상자 가운데 많아야 하나에 하나 더. spent 는 이 스테이지의 상자에서 이미 나왔는가
 const GIFT = { box: .1, gold: .5, boss: 1 };
 export const loot = (kind, depth, own = 0, spent = false) => kind !== 'boss' && spent || Math.random() >= GIFT[kind] ? [] : [arm(make(roll(kind, depth)), own)];
@@ -28,9 +34,9 @@ export const gain = (kind, depth = 1) => ({ foe: 5, run: 5, big: 20, boss: 100, 
 // 숙련이 오르면 칼자국에 등급 색이 번진다: 12단계 끝자락, 21단계 절반, 30단계 전부
 export const aura = lv => lv >= 30 ? 3 : lv >= 21 ? 2 : lv >= 12 ? 1 : 0;
 // 능력치 이름과 단위. 기력 회복만 %, 나머지는 수치
-export const TERM = { atk: '공격력', def: '방어력', hp: '체력', regen: '체력 재생', ki: '기력 회복', mv: '이동속도', as: '공격속도', steal: '흡혈', kill: '처치 시 체력', php: '패링 시 체력', pki: '패링 시 기력', spend: '기술 기력 소모', boss: '보스 상대 공격력', ap: '공격력', cut: '피해 감소', crit: '치명타 확률', cd: '치명타 데미지', asp: '공격속도', msp: '이동속도' };
+export const TERM = { atk: '공격력', def: '방어력', hp: '체력', regen: '체력 재생', ki: '기력 회복', mv: '이동속도', as: '공격속도', steal: '흡혈', bl: '출혈 확률', kill: '처치 시 체력', php: '패링 시 체력', pki: '패링 시 기력', spend: '기술 기력 소모', boss: '보스 상대 공격력', ap: '공격력', cut: '피해 감소', crit: '치명타 확률', cd: '치명타 데미지', asp: '공격속도', msp: '이동속도' };
 // 공격력은 A 한 번의 평균 피해, 방어력은 맞을 때마다 덜어 내는 피해다. 맨몸의 공격력이 17, 속도 200 이 기본 빠르기
-export const ATK = 17, BARE = { atk: 17, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, kill: 0, php: 0, pki: 0, spend: 0, boss: 0, ap: 0, cut: 0, crit: 0, cd: 0, asp: 0, msp: 0 };
+export const ATK = 17, BARE = { atk: 17, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, bl: 0, kill: 0, php: 0, pki: 0, spend: 0, boss: 0, ap: 0, cut: 0, crit: 0, cd: 0, asp: 0, msp: 0, heft: 0 };
 export const CRIT = 150; // 치명타 데미지의 기본(%)
 // 장비 하나가 주는 것. 무기 공격력, 머리 방어력, 몸 체력과 재생, 신발 기력 회복과 이동속도. 톱칼은 흡혈. 영웅 이상은 가끔 부가 옵션 하나가 더 붙는다
 // 번호에서 뽑는 0~99. 같은 장비는 늘 같은 값이라 저장할 것이 늘지 않는다
@@ -39,18 +45,18 @@ const luck = s => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt
 // [최소, 최대] 는 영웅·전설·신화·불경 순. PCTS 는 % 로 적는 것
 const COUNT = [1, 4, 5, 6], FEW = [[1, 2], [2, 3], [3, 4], [4, 5]], SPAN = { ap: [[1, 5], [1, 10], [1, 11], [1, 12]], cut: [[1, 5], [1, 10], [1, 11], [1, 12]], crit: [[1, 4], [2, 6], [2, 7], [2, 8]], cd: [[3, 6], [5, 10], [6, 12], [8, 15]], asp: [[2, 6], [3, 9], [3, 12], [4, 15]], msp: [[1, 3], [2, 5], [2, 6], [3, 8]],
   boss: FEW, spend: FEW, kill: FEW, php: [[2, 3], [3, 5], [4, 6], [6, 8]], pki: [[5, 7], [7, 10], [9, 12], [12, 15]] };
-const PCTS = ['ki', 'ap', 'cut', 'crit', 'cd', 'asp', 'msp'], mix = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ h >>> 16) >>> 0; };
+const PCTS = ['ki', 'steal', 'bl', 'ap', 'cut', 'crit', 'cd', 'asp', 'msp'], mix = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ h >>> 16) >>> 0; };
 export function extras(it) { const g = it.g - 3; if (g < 0 || !g && luck(it.i) >= 30) return []; return Object.keys(SPAN).map(k => [mix(k + it.i), k]).sort((a, b) => a[0] - b[0]).slice(0, COUNT[g]).map(([, k]) => { const [a, b] = SPAN[k][g]; return [k, a + mix(it.i + k) % (b - a + 1)]; }); }
-function main(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), h = v => Math.round(v * hone(lv) * 10) / 10, o = [{ atk: h(r(p * .117)) }, { def: h(Math.ceil(p / 20 + p * p / 640)) }, { hp: h(r(p / 2.6)), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: h(r(p / 2)), mv: r(p / 5) }][it.s]; if (kindOf(it) === 1) o.steal = [1, 1, 2, 2, 3, 4, 5][it.g]; return o; }
+function main(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), h = v => Math.round(v * hone(lv) * 10) / 10, o = [{ atk: h(r(p * .117)) }, { def: h(Math.ceil(p / 20 + p * p / 640)) }, { hp: h(r(p / 2.6)), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: h(r(p / 2)), mv: r(p / 5) }][it.s]; if (!it.s) Object.assign(o, FORM[kindOf(it)][formOf(it)]); if (kindOf(it) === 1) { const v = (formOf(it) ? [2, 2, 3, 3, 5, 6, 8] : [4, 5, 7, 8, 10, 12, 14])[it.g]; if (v) o.steal = v; o.bl = (formOf(it) === 2 ? [12, 14, 16, 18, 20, 22, 25] : [5, 6, 7, 8, 9, 10, 12])[it.g]; } return o; }
 export const gives = (it, lv = 0) => ({ ...main(it, lv), ...Object.fromEntries(extras(it)) });
 // 고를 때의 값어치: 으뜸 능력에 부가 옵션을 조금 얹는다
 export const worth = (it, lv = 0) => { const e = extras(it); return Object.values(main(it, lv))[0] * (1 + .05 * e.length + e.reduce((a, [k, v]) => a + (['ap', 'asp', 'crit'].includes(k) ? v / 100 : 0), 0)); };
 export const add = (o, v) => { const s = { ...o }; for (const k in v) s[k] = Math.round((s[k] + v[k]) * 10) / 10; return s; };
 // lv 는 부위 순서로 네 단계
 export const power = (worn, lv = []) => worn.filter(Boolean).reduce((o, it) => add(o, gives(it, lv[it.s] || 0)), BARE);
-export const unit = k => PCTS.includes(k) ? '%' : '', sign = k => k === 'cut' || k === 'spend' ? '-' : '+', show = (k, v) => `${TERM[k]} ${sign(k)}${v}${unit(k)}`, effect = (it, lv = 0, all = true) => Object.entries(all ? gives(it, lv) : main(it, lv)).map(([k, v]) => show(k, v)).join(' · ');
+export const unit = k => PCTS.includes(k) ? '%' : '', sign = k => k === 'cut' || k === 'spend' ? '-' : '+', show = (k, v) => `${TERM[k]} ${v < 0 ? '' : sign(k)}${v}${unit(k)}`, effect = (it, lv = 0, all = true) => Object.entries(all ? gives(it, lv) : main(it, lv)).filter(([k]) => TERM[k]).map(([k, v]) => show(k, v)).join(' · ');
 // 장비의 % 를 모두 더해 실제 수치에 한 번에 곱한다
-export const settle = p => { const r = (v, k) => Math.round(v * (100 + k)) / 100, one = v => Math.round(v * 10) / 10; return { ...p, atk: one(r(p.atk, p.ap)), as: one(r(p.as, p.asp)), mv: one(r(p.mv, p.msp)) }; };
+export const settle = p => { const r = (v, k) => Math.round(v * (100 + k)) / 100, one = v => Math.round(v * 10) / 10; return { ...p, atk: one(r(p.atk, p.ap + p.heft)), as: one(r(p.as, p.asp)), mv: one(r(p.mv, p.msp)) }; };
 // 받는 피해: 방어력만큼 덜어 내고, 적어도 1
 export const soak = (n, def) => Math.max(1, Math.round(n - def));
 // 걸 수 있는 것: 능력치가 높은 순서로 셋 안에 들고, 전설 이상인 것
