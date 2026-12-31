@@ -141,3 +141,11 @@ body{--l:max(20px,var(--sl));--r:max(20px,var(--sr));--b:calc(var(--sb)*.5)}
 
 .ki.ex{margin-top:3px;height:9px}.life:has(.ex:not([hidden]))~#cmds{margin-top:11px}.ki.ex[hidden]{display:none}.ki.ex i{background:#ff4a36}.ki.ex.full i{background:#ffcc2a}
 .slots .caps{gap:2px;max-width:100%}.slots .caps i{min-width:0;width:18px;padding:0}
+.pickd .opts{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,auto);gap:0 14px;margin:4px 0 0;padding:4px 5px 0 0;border-top:3px solid #272a3c;justify-content:start;font:700 12px/1.6 G11;color:var(--g)}@media(max-width:760px) and (orientation:portrait){.pickd .opts{grid-template-columns:repeat(2,auto)}}
+@media(max-width:760px) and (orientation:portrait){.sum{grid-template-columns:repeat(2,1fr)}}
+.god>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.god h3{margin:14px 0 0;font:700 14px/1.4 G14;color:#c5c8cc}.god button{flex:1 1 auto;min-height:44px;padding:0 12px;background:#14151f}.god button[aria-pressed=true]{color:var(--ink);background:var(--paper)}.god input{flex:1 1 90px;min-width:0;min-height:44px;font-size:16px}
+.god input{border:0;border-radius:0;background:#272a3c;color:var(--paper);padding:0 12px;-webkit-user-select:text;user-select:text}
+#new .honed:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:6px}#new .hone{padding:4px 8px;font:700 12px/1.5 G11}#new .hone .xp{height:6px;margin:3px 0 2px}
+/* 고른 장비의 설명이 길면 가방 칸을 줄여 모두 보이게 */
+@media(max-height:500px) and (orientation:landscape){#panel .kit:has(~#info .hone){height:calc(calc(var(--vh)*100) - 200px)}#panel .kit:has(~#info .opts){height:calc(calc(var(--vh)*100) - 226px)}}
+@media(max-width:760px) and (orientation:portrait){#panel .kit:has(~#info .hone){height:calc(min(calc(var(--vh)*56),470px) - 190px)}#panel .kit:has(~#info .opts){height:calc(min(calc(var(--vh)*56),470px) - 236px)}}

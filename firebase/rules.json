@@ -1,6 +1,9 @@
 {
   "rules": {
     "nangin": {
+      "admin": {
+        ".read": "auth != null && data.val() === root.child('nangin/user').child(auth.uid).child('name').val()"
+      },
       "user": {
         "$u": {
           ".read": "auth != null",
