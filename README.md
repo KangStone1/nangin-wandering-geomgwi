@@ -38,6 +38,10 @@
 ## 철귀
 베기는 패링할 수 있고, 패링하면 자세가 깎입니다. 붉은 원(내려찍기·도약)은 구르기로 벗어나고, 돌진은 기둥에 부딪히게 하면 4초 기절합니다. 생명력 절반에서 2단계: 더 빨라지고, 내려찍으면 충격파가 퍼지고, 망자를 부릅니다.
 
+다섯 스테이지마다 나찰이 나옵니다. 철귀의 네 가지에 회오리, 칼바람, 칼비, 그림자 베기, 땅울림, 칼 감옥을 더해 열 가지 수를 섞어 씁니다.
+
+땅은 열세 가지(폐허·대숲·단풍숲·갈대늪·무덤·버려진 마을·눈밭·얼음굴·광산·황무지·용암굴·피의 신사·저승)이고, 다섯 스테이지마다 다음 땅으로 서서히 넘어갑니다(`src/world.js`). 땅마다 몬스터도 다릅니다(`src/kin.js`). 보스를 깨면 투기장 맞은편 문이 열리고, 나갔다 오면 마지막 스테이지에서, 쓰러지면 한 스테이지 뒤에서 이어집니다.
+
 ## 사용한 자료
 - 모션과 기본 몸: [Universal Animation Library](https://opengameart.org/content/universal-animation-library), [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2), Quaternius (CC0)
 - 도트 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1). 제목 글씨: [East Sea Dokdo](https://fonts.google.com/specimen/East+Sea+Dokdo) (SIL OFL 1.1)를 도트로 바꿔 사용

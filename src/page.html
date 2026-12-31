@@ -15,7 +15,7 @@
 <div id="hud" hidden>
 <div class="life"><b><span id="an">낭인</span><span id="lvn"></span><span class="pip" id="pa"></span></b><div class="bar" role="img" aria-label="체력"><i id="hp"></i></div><div class="ki" role="img" aria-label="기력"><i id="ki"></i></div></div><ul id="cmds" aria-label="장착한 커맨드"></ul><p id="kills"></p><p id="fps"></p>
 <div id="boss" hidden><b><span id="bn"></span><span class="pip" id="pb"></span></b><div class="bar" role="img" aria-label="상대 체력"><i id="bh"></i><i id="bp"></i></div></div>
-<div id="drill" hidden></div><p id="say" aria-live="polite"></p><button id="pause" class="box" aria-label="멈춤"></button><button id="swap" class="box" hidden>숙련</button>
+<div id="drill" hidden></div><p id="say" aria-live="polite"></p><button id="pause" class="box" aria-label="멈춤"></button><button id="gb" class="box ig" aria-label="가방"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="1" width="4" height="1"/><rect x="5" y="2" width="1" height="3"/><rect x="10" y="2" width="1" height="3"/><rect x="3" y="4" width="10" height="1"/><rect x="2" y="5" width="12" height="9"/><rect x="3" y="14" width="10" height="1"/><rect x="2" y="8" width="12" height="1" class="k"/><rect x="7" y="7" width="2" height="3"/><rect x="7" y="8" width="2" height="1" class="k"/></svg></button><button id="gc" class="box ig" aria-label="캐릭터"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="2" height="1"/><rect x="5" y="2" width="6" height="1"/><rect x="3" y="3" width="10" height="1"/><rect x="1" y="4" width="14" height="1"/><rect x="6" y="6" width="4" height="3"/><rect x="4" y="10" width="8" height="1"/><rect x="3" y="11" width="10" height="4"/></svg></button><button id="swap" class="box" hidden>숙련</button>
 <p id="key">이동 WASD · A는 J · B는 K · 패링 L · 구르기 스페이스</p>
 <div id="joy" aria-label="이동"><i></i></div>
 <div id="atk"><button data-act="G">패링</button><button data-act="B" class="big b">B</button><button data-act="R">구르기</button><button data-act="A" class="big" id="main">A</button></div>
@@ -23,10 +23,11 @@
 <div id="pick" class="veil" hidden><div class="in"><header><h2 id="pt"></h2><button id="pickx" class="box">돌아가기</button></header><div id="modes">
 <button class="mode box" data-mode="pve"><img class="art" alt="" id="apve"><div><b>PVE</b><em>던전 · 대련 · 허수아비</em></div></button>
 <button class="mode box" data-mode="pvp"><img class="art" alt="" id="apvp"><div><b>PVP</b><em>공개 방 · 친구</em></div></button></div>
-<div id="ve" class="vs three" hidden><button class="mode box" id="ed0"><div><b>던전</b><span>장비를 얻는다</span></div></button><button class="mode box" id="ed1"><div><b>대련</b><span>같은 장비로 1대1</span></div></button><button class="mode box" id="ed2"><div><b>허수아비</b><span>콤보 연습</span></div></button></div>
+<div id="ve" class="vs three" hidden><button class="mode box" id="ed0"><div><b>던전</b><span>1스테이지부터</span></div></button><button class="mode box" id="ed1"><div><b>대련</b><span>같은 장비로 1대1</span></div></button><button class="mode box" id="ed2"><div><b>허수아비</b><span>콤보 연습</span></div></button></div>
 <div id="vs" class="vs" hidden><button class="mode box" id="vr"><div><b>공개 방</b><span>누구나 1대1</span></div></button><button class="mode box" id="vf"><div><b>친구</b><span>도전장 보내기</span></div></button></div>
 <div id="rooms" class="box" hidden><div class="row"><button id="r0" class="pri">방 열기</button><button id="r1">장비를 건 방 열기</button></div><div id="rl"></div></div></div></div>
 <p id="toast" role="status"></p>
+<div id="pop" class="veil" hidden></div>
 <div id="call" class="veil" hidden><div class="card box"><h2 id="ct"></h2><p id="cd"></p><div class="row"><button id="cy" class="pri">받아들이기</button><button id="cn">거절</button></div></div></div>
 <div id="bet" class="veil" hidden><div class="card box"><h2 id="bt"></h2><p id="bd"></p><div id="bl"></div><div class="row"><button id="b0">걸지 않기</button><button id="bx">그만두기</button></div></div></div>
 <div id="skv" class="veil" hidden><div class="card box"><header><h2>숙련</h2><button id="skx" class="pri">닫기</button></header><div id="skb"></div></div></div>

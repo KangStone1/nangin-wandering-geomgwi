@@ -9,7 +9,7 @@ export const CMDS = [
   { id: 'twin', path: 'B', need: 12, seq: 'BA', ko: '제비 베기', cost: 14, say: '무거운 칼 뒤에 빠른 두 번.' },
   { id: 'wave', path: 'B', need: 40, seq: 'BB', ko: '초승달', cost: 24, say: '검기를 날려 멀리 있는 적을 벤다.' },
   { id: 'iai', path: 'G', need: 0, seq: 'GB', ko: '발도 일섬', cost: 30, say: '칼을 거두었다가 한 번에 뽑는다.' },
-  { id: 'riposte', path: 'G', need: 5, seq: 'GA', ko: '되받아 베기', cost: 10, say: '패링에 성공한 직후라면 피해가 두 배.' },
+  { id: 'riposte', path: 'G', need: 5, seq: 'GA', ko: '되받아 베기', cost: 10, say: '패링에 성공한 직후라면 치명타.' },
   { id: 'slip', path: 'R', need: 5, seq: 'RA', ko: '구름 베기', cost: 10, say: '구르기를 끊고 미끄러지듯 벤다.' },
   { id: 'fall', path: 'R', need: 15, seq: 'RB', ko: '낙월', cost: 28, say: '뛰어올라 내려찍어 둘레를 흔든다.' },
   // 전직 기술. hp 는 함께 쓰는 생명

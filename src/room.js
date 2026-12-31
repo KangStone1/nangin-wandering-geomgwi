@@ -5,9 +5,9 @@ export const RING = 6;
 export class Ring { constructor(R) { const b = new Build(), n = 22, r = RING + .5; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, a2 = (i + 1) / n * Math.PI * 2, x = Math.sin(a) * r, z = Math.cos(a) * r, mx = (x + Math.sin(a2) * r) / 2, mz = (z + Math.cos(a2) * r) / 2, h = .62 + (i * 7 % 5) * .05; b.box(1, x, h / 2, z, .13, h, .13, a); b.box(6, mx, .47, mz, 2 * r * Math.sin(Math.PI / n), .05, .05, (a + a2) / 2); if (i % 2) b.box(3, mx, .3, mz, .15, .3, .015, (a + a2) / 2, 0, false); } this.m = R.mesh(b.geo(), 'room', {}); this.m.visible = false; } show(v) { this.m.visible = v; } }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export class Build { // 상자와 원기둥을 한 메시로 모은다. k: 재질 번호
-  constructor() { this.p = []; this.n = []; this.u = []; this.r = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.r = []; this.i = []; this.w = 0; /* 1 이면 다음 땅의 것 */ }
   add(g, k, m, metric) { g = g.index ? g.toNonIndexed() : g; const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; if (metric === 'own') { for (let i = 0; i < P.count; i++) { const ax = Math.abs(N.getX(i)) > .7, up = Math.abs(N.getY(i)) > .7; U.setXY(i, (ax ? P.getZ(i) : P.getX(i)) + (m.elements[12] - m.elements[14]) * .77, 1 - (up ? P.getZ(i) : P.getY(i) + m.elements[13])); } metric = false; } if (m) g.applyMatrix4(m); // own: 돌린 상자는 제 방향대로 무늬를 입힌다
-    for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); this.r.push(k, 0, 0); if (metric) { const ax = Math.abs(N.getX(i)) > .7; this.u.push(ax ? P.getZ(i) : P.getX(i), Math.abs(N.getY(i)) > .7 ? P.getZ(i) : P.getY(i)); } else this.u.push(U.getX(i), 1 - U.getY(i)); } return this; }
+    for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); this.r.push(k, this.w, 0); if (metric) { const ax = Math.abs(N.getX(i)) > .7; this.u.push(ax ? P.getZ(i) : P.getX(i), Math.abs(N.getY(i)) > .7 ? P.getZ(i) : P.getY(i)); } else this.u.push(U.getX(i), 1 - U.getY(i)); } return this; }
   box(k, x, y, z, w, h, d, ry = 0, rz = 0, metric = true) { const m = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), V(1, 1, 1)); return this.add(new THREE.BoxGeometry(w, h, d), k, m, metric); }
   cyl(k, x, y, z, r0, r1, h, s = 12) { const m = new THREE.Matrix4().makeTranslation(x, y, z); return this.add(new THREE.CylinderGeometry(r1, r0, h, s), k, m, false); }
   geo() { const g = new THREE.BufferGeometry(); for (const [n, a, c] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.u, 2], ['rest', this.r, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, c)); return g; }
@@ -42,9 +42,9 @@ export class Room {
 }
 // 바닥 예고와 충격파
 export class Marks {
-  constructor(R) { this.pool = Array.from({ length: 14 }, () => { const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), rest = new THREE.BufferAttribute(new Float32Array(12), 3); g.setAttribute('rest', rest); const m = R.mesh(g, 'mark', { bias: .03 }); m.visible = false; return { m, rest, on: false }; }); }
+  constructor(R) { this.pool = Array.from({ length: 28 }, () => { const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), rest = new THREE.BufferAttribute(new Float32Array(12), 3); g.setAttribute('rest', rest); const m = R.mesh(g, 'mark', { bias: .03 }); m.visible = false; return { m, rest, on: false }; }); }
   // kind 0 원 1 길 2 충격파 3 갈라짐
-  add(kind, x, z, w, h, life, o = {}) { const q = this.pool.find(q => !q.on) || this.pool[13]; Object.assign(q, { on: true, kind, life, age: 0, red: 0, grow: true, cb: null, ...o }); q.m.position.set(x, kind === 3 ? .006 : .01, z); q.m.scale.set(w, 1, h); q.m.rotation.y = o.yaw || 0; q.m.visible = true; return q; }
+  add(kind, x, z, w, h, life, o = {}) { const q = this.pool.find(q => !q.on) || this.pool[27]; Object.assign(q, { on: true, kind, life, age: 0, red: 0, grow: true, cb: null, ...o }); q.m.position.set(x, kind === 3 ? .006 : .01, z); q.m.scale.set(w, 1, h); q.m.rotation.y = o.yaw || 0; q.m.visible = true; return q; }
   clear() { for (const q of this.pool) { q.on = false; q.m.visible = false; } }
   step(dt) { for (const q of this.pool) if (q.on && (q.age += dt) >= q.life) { q.on = false; q.m.visible = false; } }
   flush() { for (const q of this.pool) if (q.on) { const k = q.age / q.life; for (let i = 0; i < 4; i++) q.rest.setXYZ(i, q.kind === 2 ? 1 - (1 - k) ** 2 : k, q.kind, q.red); q.rest.needsUpdate = true; if (q.kind === 3 && k > .85) q.m.visible = Math.floor(q.age * 20) % 2 === 0; } }

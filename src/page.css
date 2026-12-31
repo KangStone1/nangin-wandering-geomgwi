@@ -131,3 +131,10 @@ body{--l:max(20px,var(--sl));--r:max(20px,var(--sr));--b:calc(var(--sb)*.5)}
 
 @media(max-height:500px) and (orientation:landscape){#panel .kit{height:calc(calc(var(--vh)*100) - 178px)}}
 #panel .hone{padding:4px 10px;font:700 12px/1.5 G11}#panel .hone .xp{height:6px;margin:3px 0 2px}
+
+.ig{position:absolute;width:44px;height:44px;padding:0;right:20px;top:calc(72px + var(--t))}#gc{top:calc(126px + var(--t))}.ig svg{display:block;width:24px;height:24px;margin:auto;fill:var(--paper)}.ig .k{fill:#0a0b12}.ig.dot::after{content:'';position:absolute;right:-5px;top:-5px;width:13px;height:13px;background:#ff4a36}
+#pop #panel{position:relative;inset:auto;width:min(440px,100%);max-height:100%;margin:0}
+@media(max-height:500px) and (orientation:landscape){.ig{right:var(--r);top:66px}#gc{top:118px}}
+#drill{right:76px}@media(max-width:760px) and (orientation:portrait){#kills{right:76px;top:calc(30px + var(--t))}}@media(max-height:500px) and (orientation:landscape){#drill{right:calc(var(--r) + 58px)}}
+@media(max-width:760px) and (orientation:portrait){.bossing #boss{right:76px!important}}
+.bagv .top button{margin-left:6px}.bagv .top button.on2{background:var(--paper)}.tile u.up{background:#46c05a;color:#0a0b12}#bl small{color:var(--dim)}

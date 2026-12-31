@@ -12,7 +12,9 @@ let n = 0; export function make(g, s = Math.floor(Math.random() * 4), k = 0) { r
 export const valid = it => it && typeof it === 'object' && typeof it.i === 'string' && it.i.length < 30 && SLOT[it.s] && GRADE[it.g] && Number.isFinite(it.p) && it.p > 0 && it.p <= POW[it.g] * 1.13;
 // 깊은 스테이지일수록 높은 등급의 무게가 가파르게 는다 (50스테이지까지)
 const ODDS = { box: [55, 27, 12, 4.6, 1.15, .2, .05], gold: [18, 36, 27, 14, 4, .8, .2], boss: [0, 36, 37, 18.5, 6.8, 1.4, .3] };
-export function roll(kind, depth = 1) { const w = ODDS[kind].map((v, i) => v * (1 + .03 * Math.min(49, depth - 1)) ** i); let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 7; i++) if ((x -= w[i]) < 0) return i; return kind === 'boss' ? 1 : 0; }
+export const FIRST = 16; // 전설 이상은 이 스테이지부터 나온다
+export function roll(kind, depth = 1) { const g = draw(kind, depth); return g >= LEGEND && depth < FIRST ? (kind === 'boss' ? 1 : 0) : g; }
+function draw(kind, depth) { const w = ODDS[kind].map((v, i) => v * (1 + .03 * Math.min(49, depth - 1)) ** i); let x = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < 7; i++) if ((x -= w[i]) < 0) return i; return kind === 'boss' ? 1 : 0; }
 // 무기는 열에 여섯이 지금 쓰는 종류로 나온다
 const arm = (it, own) => it.s ? it : make(it.g, 0, Math.random() < .6 ? own : (own + 1 + Math.floor(Math.random() * 2)) % 3);
 export function loot(kind, depth, own = 0) { const c = kind === 'boss' ? 3 + (Math.random() < .4 ? 1 : 0) : kind === 'gold' ? 2 : 1 + (Math.random() < .35 ? 1 : 0); return Array.from({ length: c }, () => arm(make(roll(kind, depth)), own)); }
@@ -27,8 +29,10 @@ export const aura = lv => lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
 export const TERM = { atk: '공격력', def: '방어력', hp: '체력', regen: '체력 재생', ki: '기력 회복', mv: '이동속도', as: '공격속도', steal: '흡혈', kill: '처치 시 체력' };
 // 맨몸: 공격력 100 이 기본 피해, 속도 200 이 기본 빠르기
 export const BARE = { atk: 100, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, kill: 0 };
-// 장비 하나가 주는 것. 무기 공격력, 머리 방어력, 몸 체력과 재생, 신발 기력 회복과 이동속도. 톱칼은 흡혈, 그 밖의 영웅 이상은 처치 시 체력
-export function gives(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), o = [{ atk: r(p * hone(lv) / 1.5) }, { def: r(p / 2.2) }, { hp: r(p / 2.6), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: r(p / 2), mv: r(p / 5) }][it.s]; if (kindOf(it) === 1) o.steal = [1, 1, 2, 2, 3, 4, 5][it.g]; else if (it.g > 2) o.kill = [1, 2, 3, 5][it.g - 3]; return o; }
+// 장비 하나가 주는 것. 무기 공격력, 머리 방어력, 몸 체력과 재생, 신발 기력 회복과 이동속도. 톱칼은 흡혈, 그 밖의 영웅 이상은 열에 셋이 처치 시 체력
+// 번호에서 뽑는 0~99. 같은 장비는 늘 같은 값이라 저장할 것이 늘지 않는다
+const luck = s => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return ((h ^ h >>> 15) >>> 0) % 100; };
+export function gives(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), o = [{ atk: r(p * hone(lv) / 1.5) }, { def: r(p / 2.2) }, { hp: r(p / 2.6), regen: Math.max(.1, Math.round(p / 4) / 10) }, { ki: r(p / 2), mv: r(p / 5) }][it.s]; if (kindOf(it) === 1) o.steal = [1, 1, 2, 2, 3, 4, 5][it.g]; else if (it.g > 2 && luck(it.i) < 30) o.kill = [1, 2, 3, 5][it.g - 3]; return o; }
 export const add = (o, v) => { const s = { ...o }; for (const k in v) s[k] = Math.round((s[k] + v[k]) * 10) / 10; return s; };
 export const power = (worn, lv = 0) => worn.filter(Boolean).reduce((o, it) => add(o, gives(it, it.s ? 0 : lv)), BARE);
 export const show = (k, v) => `${TERM[k]} +${v}${k === 'ki' ? '%' : ''}`, effect = (it, lv = 0) => Object.entries(gives(it, lv)).map(([k, v]) => show(k, v)).join(' · ');
