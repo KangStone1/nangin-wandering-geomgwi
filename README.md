@@ -1,6 +1,6 @@
 # 낭인: 방랑하는 검귀
 
-**플레이:** https://kangstone1.github.io/nangin-wandering-geomgwi/ (GitHub Pages를 켠 뒤)
+**플레이:** https://kangstone1.github.io/nangin-wandering-geomgwi/
 
 ![홈 화면](out/home.png)
 
