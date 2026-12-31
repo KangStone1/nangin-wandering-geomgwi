@@ -1,11 +1,11 @@
 // 2차 전직의 차림: 몸에 덧대는 것. 재질은 kin.js 와 같다(0 먹 1 회색 2 흰색 3 붉은색)
 import * as THREE from 'three'; import { Build } from './room.js'; import { B } from './rig.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), g = (b, geo, k, x, y, z, rx = 0, ry = 0, rz = 0) => b.add(geo, k, new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1)), false);
-const bx = (b, k, x, y, z, w, h, d, rx, ry, rz) => g(b, new THREE.BoxGeometry(w, h, d), k, x, y, z, rx, ry, rz), cone = (b, k, x, y, z, r, h, rx = 0, rz = 0, n = 5) => g(b, new THREE.ConeGeometry(r, h, n), k, x, y, z, rx, 0, rz);
+const V = (x, y, z) => new THREE.Vector3(x, y, z); export const g = (b, geo, k, x, y, z, rx = 0, ry = 0, rz = 0) => b.add(geo, k, new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1)), false);
+export const bx = (b, k, x, y, z, w, h, d, rx, ry, rz) => g(b, new THREE.BoxGeometry(w, h, d), k, x, y, z, rx, ry, rz), cone = (b, k, x, y, z, r, h, rx = 0, rz = 0, n = 5) => g(b, new THREE.ConeGeometry(r, h, n), k, x, y, z, rx, 0, rz);
 // 굽은 판: 팔이나 몸을 감싸는 갑옷 조각
-const shell = (b, k, x, y, z, r, h, a0, a1, r2 = r) => { const q = new THREE.CylinderGeometry(r, r2, h, a1 - a0 > 4 ? 14 : 7, 1, true, a0, a1 - a0); g(b, q, k, x, y, z); };
+export const shell = (b, k, x, y, z, r, h, a0, a1, r2 = r) => { const q = new THREE.CylinderGeometry(r, r2, h, a1 - a0 > 4 ? 14 : 7, 1, true, a0, a1 - a0); g(b, q, k, x, y, z); };
 // 팔 위를 덮는 휜 판(팔은 옆으로 뻗은 자세가 기준)
-const sode = (b, k, s, x, r, w) => g(b, new THREE.CylinderGeometry(r, r, w, 9, 1, true, 0, 3.14), k, s * x, 1.43, -.012, 0, 0, Math.PI / 2);
+export const sode = (b, k, s, x, r, w) => g(b, new THREE.CylinderGeometry(r, r, w, 9, 1, true, 0, 3.14), k, s * x, 1.43, -.012, 0, 0, Math.PI / 2);
 const MAKE = {
   // 무사: 어깨 갑옷, 가슴 갑옷, 허리 드리개, 삿갓 앞의 초승달
   1: () => { const sh = s => { const b = new Build(); for (let i = 0; i < 5; i++) { sode(b, i === 4 ? 2 : i % 2 ? 1 : 0, s, .165 + i * .052, .125 + i * .009, .05); if (i < 4) sode(b, 3, s, .194 + i * .052, .131 + i * .009, .012); } return b; };

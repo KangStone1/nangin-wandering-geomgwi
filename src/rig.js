@@ -16,7 +16,7 @@ export const CLIPS = {};
   } }
 const Q1 = new Quaternion(), Q2 = new Quaternion(), V1 = new Vector3(), V2 = new Vector3();
 export class Pose {
-  constructor() { this.D = BONES.map(() => new Quaternion()); this.p = BONES.map(b => b.t.clone()); this.hip = new Vector3(); this.S = 1; }
+  constructor() { this.D = BONES.map(() => new Quaternion()); this.p = BONES.map(b => b.t.clone()); this.hip = new Vector3(); this.S = this.wide = 1; }
   sample(name, t, loop) {
     const c = CLIPS[name]; if (!c) throw new Error('clip ' + name);
     if (loop) t = ((t % c.dur) + c.dur) % c.dur; else t = Math.min(Math.max(t, 0), c.dur);
@@ -30,7 +30,7 @@ export class Pose {
   // 왼팔을 o 의 오른팔을 거울에 비춘 모양으로(몸통 기준). 두 칼을 함께 휘두를 때 쓴다
   mirrorArm(o, k) { const c = B.spine_03, inv = o.D[c].clone().invert(); for (const i of KIDS[B.clavicle_r]) { Q1.copy(inv).multiply(o.D[i]); Q1.set(Q1.x, -Q1.y, -Q1.z, Q1.w).premultiply(this.D[c]); this.D[B[BONES[i].n.replace(/_r$/, '_l')]].slerp(Q1, k); } return this; }
   fk() { this.p[0].set(0, 0, 0);
-    for (let i = 1; i < NB; i++) { const b = BONES[i]; if (i === B.pelvis) this.p[i].copy(this.hip); else this.p[i].copy(b.t).sub(BONES[b.parent].t).multiplyScalar(this.S).applyQuaternion(this.D[b.parent]).add(this.p[b.parent]); } return this; }
+    for (let i = 1; i < NB; i++) { const b = BONES[i]; if (i === B.pelvis) this.p[i].copy(this.hip); else this.p[i].copy(b.t).sub(BONES[b.parent].t).multiplyScalar(i === B.upperarm_l || i === B.upperarm_r ? this.S * this.wide : this.S).applyQuaternion(this.D[b.parent]).add(this.p[b.parent]); } return this; }
   place(q, pos) { this.hip.multiplyScalar(this.S).applyQuaternion(q).add(pos); for (let i = 0; i < NB; i++) { this.D[i].premultiply(q); } return this.fk(); }
   // 두 마디 역운동학. hint: 팔꿈치가 향할 방향(월드)
   ik(side, target, w, handQ, hint) {

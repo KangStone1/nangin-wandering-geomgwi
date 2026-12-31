@@ -31,7 +31,27 @@ export const CMDS = [
   { id: 'fiend', job: 8, path: 'B', need: 0, seq: 'BBB', ko: '혈귀 강림', cost: 24 },
   { id: 'moon', job: 8, path: 'G', need: 0, seq: 'GBB', ko: '피의 달', cost: 40, hp: 25 },
   { id: 'rain', job: 9, path: 'A', need: 0, seq: 'AAAB', ko: '만검', cost: 60 },
-  { id: 'cage', job: 9, path: 'G', need: 0, seq: 'GB', ko: '검의 감옥', cost: 36 } ];
+  { id: 'cage', job: 9, path: 'G', need: 0, seq: 'GB', ko: '검의 감옥', cost: 36 },
+  // 야만전사
+  { id: 'chop', job: 11, path: 'A', need: 0, seq: 'AAB', ko: '장작 패기', cost: 28 },
+  { id: 'hurl', job: 11, path: 'B', need: 0, seq: 'BB', ko: '도끼 던지기', cost: 22 },
+  { id: 'reap', job: 12, path: 'A', need: 0, seq: 'AB', ko: '반달 베기', cost: 20 },
+  { id: 'impale', job: 12, path: 'B', need: 0, seq: 'BB', ko: '꿰뚫기', cost: 22 },
+  { id: 'bash', job: 13, path: 'G', need: 0, seq: 'GA', ko: '방패 치기', cost: 12 },
+  { id: 'lash', job: 13, path: 'A', need: 0, seq: 'AAB', ko: '도리깨질', cost: 28 },
+  { id: 'mill', job: 14, path: 'A', need: 0, seq: 'AB', ko: '도끼 풍차', cost: 30 },
+  { id: 'crash', job: 14, path: 'B', need: 0, seq: '>B', ko: '들이받기', cost: 20 },
+  { id: 'heave', job: 15, path: 'B', need: 0, seq: 'BA', ko: '올려치기', cost: 20 },
+  { id: 'brace', job: 15, path: 'G', need: 0, seq: 'GB', ko: '버텨 베기', cost: 32 },
+  { id: 'rush', job: 16, path: 'B', need: 0, seq: '>B', ko: '방패 돌진', cost: 22 },
+  { id: 'orbit', job: 16, path: 'A', need: 0, seq: 'AB', ko: '철추 돌리기', cost: 30 },
+  { id: 'quake', job: 17, path: 'G', need: 0, seq: 'GBB', ko: '대지 가르기', cost: 50 },
+  { id: 'warcry', job: 17, path: 'B', need: 0, seq: 'BBB', ko: '전쟁의 함성', cost: 70 },
+  { id: 'split', job: 18, path: 'G', need: 0, seq: 'GBB', ko: '산 가르기', cost: 55 },
+  { id: 'tempest', job: 18, path: 'A', need: 0, seq: 'AAAB', ko: '패왕무', cost: 60 },
+  { id: 'judge', job: 19, path: 'G', need: 0, seq: 'GBB', ko: '심판', cost: 50 },
+  { id: 'bless', job: 19, path: 'B', need: 0, seq: 'BBB', ko: '빛의 방패', cost: 70 },
+];
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
 const plain = id => CMD[id].seq.replace('>', '');
