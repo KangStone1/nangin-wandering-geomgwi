@@ -1,0 +1,29 @@
+낭인: 방랑하는 검귀
+Copyright (c) 2026-2027 KangStone1. All rights reserved.
+
+이 저장소의 코드, 캐릭터와 그림, 동작, 글, 화면 구성의 권리는 저작권자에게 있습니다.
+저작권자의 허락 없이 아래의 일을 할 수 없습니다.
+
+- 전부 또는 일부를 복사하거나 고쳐서 다시 배포하는 일
+- 다른 게임, 앱, 상품에 쓰는 일
+- 팔거나 돈을 버는 데 쓰는 일
+
+공개된 주소에서 게임을 하는 것, 그리고 GitHub 이용약관이 허용하는 범위에서
+저장소를 보는 것은 괜찮습니다.
+
+아래의 외부 자료는 이 문구의 대상이 아니며, 각자의 라이선스를 따릅니다.
+자세한 출처는 README.md 의 "사용한 자료"와 music/README.md 에 있습니다.
+
+- 기본 동작과 몸: Quaternius, Universal Animation Library 1, 2 (CC0)
+- 글꼴: Galmuri, East Sea Dokdo (SIL OFL 1.1)
+- three.js (MIT), Firebase JavaScript SDK (Apache-2.0)
+- 효과음 원본: music/README.md 에 적힌 각 라이선스
+
+----------------------------------------------------------------------
+
+English summary: All rights reserved. The code, art, characters, motion work
+and text in this repository may not be copied, modified, redistributed, used in
+other products or sold without permission from the copyright holder. Playing the
+game at its public address, and viewing the repository as allowed by the GitHub
+Terms of Service, is fine. Third-party materials listed above remain under their
+own licenses.
