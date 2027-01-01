@@ -17,7 +17,7 @@ export class Rival {
   hurt(dmg, dir, power, G) { dmg = Math.round(dmg * SCALE * (this.stun > 0 ? 1.4 : 1)); this.hp = Math.max(0, this.hp - dmg); this.flash.value = 1; this.flashT = .05; this.tell = null; this.react = null; this.push.addScaledVector(dir, power > 3 ? 3.4 : 1.7); const N = this.N; N.yaw = Math.atan2(-dir.x, -dir.z);
     if (this.hp <= 0) { this.dead = true; N.play('death', { blend: .1 }); } else if (power > 5) { this.inv = 0; this.stun = 0; N.play('down', { blend: .06 }); this.hits = 0; } else { N.play('hurt', { blend: .05 }); if (++this.hits > 2) { this.inv = .7; this.hits = 0; this.react = { k: 'roll', t: .12 }; this.quick = 1; } } this.cool = .35; return dmg; }
   break(n, G) { this.poise -= n * 2; this.stage = 0; this.cool = .8; this.push.addScaledVector(this.pos.clone().sub(G.P).setY(0).normalize(), 2); if (this.poise <= 0) { this.poise = 100; this.stun = 1.5; this.N.play('hurt', { blend: .08 }); G.word('빈틈', this.pose.p[B.Head]); } }
-  go(k) { const N = this.N; if (!(N.state.draw >= .9) && k !== 'roll' && k !== 'block') play('draw'); if (k === 'roll') play('roll'); N.play(k, { blend: k === 'roll' ? .07 : .1 }); this.aimT = k === 'iai' ? .8 : .32; this.stage = k === 'combo' ? 1 + (Math.random() < .7 ? 1 : 0) + (Math.random() < .5 ? 1 : 0) : 1; }
+  go(k) { const N = this.N; if (k === 'roll') { if (this.rollT > 0) k = 'block'; else this.rollT = 2; } if (!(N.state.draw >= .9) && k !== 'roll' && k !== 'block') play('draw'); if (k === 'roll') play('roll'); N.play(k, { blend: k === 'roll' ? .07 : .1 }); this.aimT = k === 'iai' ? .8 : .32; this.stage = k === 'combo' ? 1 + (Math.random() < .7 ? 1 : 0) + (Math.random() < .5 ? 1 : 0) : 1; }
   step(dt, G) { const N = this.N, d = G.P.clone().sub(this.pos).setY(0), D = d.length(), to = Math.atan2(d.x, d.z), turn = r => { N.yaw += Math.max(-r * dt, Math.min(r * dt, wrap(to - N.yaw))); }, free = G.st === 'boss' && G.hp > 0;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0; this.inv -= dt; this.cool -= dt; if (this.stun > 0) this.stun -= dt;
     if (!this.dead) {
@@ -34,7 +34,7 @@ export class Rival {
     }
     if (this.push.lengthSq() > 1e-4) { N.base.addScaledVector(this.push, dt); this.push.multiplyScalar(1 - 6 * dt); }
     if (!this.dead && D < .85 && D > .01 && !['roll', 'dash'].includes(N.name) && !['roll', 'dash'].includes(G.N.name)) N.base.addScaledVector(d, -(.85 - D) / D * .3);
-    N.step(dt * pace(N)); this.sync(); this.ring();
+    this.rollT = (this.rollT || 0) - dt; N.step(dt * pace(N)); this.sync(); this.ring();
     // 칼이 닿았는지
     if (!this.dead && N.live && !N.mv.loop && !N.mv.hidden) { if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.hitP !== N.swing && free) { const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.2), off = Math.abs(wrap(to - N.yaw)); if (G.near(o, q) < .36 || (D < 1.8 + LONG && off < (N.name === 'dash' ? 1.8 : .9))) { this.hitP = N.swing; const k = N.name === 'combo' && N.t > 1.1 ? 'combo3' : N.name; G.struck(this, DMG[k] || 7, d.normalize(), k === 'iai', true); } } }
   }
