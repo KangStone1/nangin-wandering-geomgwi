@@ -89,19 +89,40 @@ export const CMDS = [
   { id: 'comet', job: 38, path: 'B', need: 0, seq: 'BBB', ko: '유성각', cost: 50 },
   { id: 'heaven', job: 39, path: 'G', need: 0, seq: 'GBB', ko: '천지장', cost: 55 },
   { id: 'mandala', job: 39, path: 'B', need: 0, seq: 'BBB', ko: '만다라장', cost: 60 },
+  // 무희
+  { id: 'fling', job: 41, path: 'A', need: 0, seq: 'AAB', ko: '부채 던지기', cost: 24 },
+  { id: 'pirou', job: 41, path: 'B', need: 0, seq: 'BB', ko: '빙글 베기', cost: 24 },
+  { id: 'twist', job: 42, path: 'A', need: 0, seq: 'AAB', ko: '회오리', cost: 26 },
+  { id: 'puff', job: 42, path: 'B', need: 0, seq: 'BB', ko: '돌풍', cost: 20 },
+  { id: 'shower', job: 43, path: 'A', need: 0, seq: 'AAB', ko: '꽃보라', cost: 26 },
+  { id: 'flit', job: 43, path: 'R', need: 0, seq: 'RA', ko: '나비걸음', cost: 20 },
+  { id: 'twine', job: 44, path: 'A', need: 0, seq: 'AB', ko: '쌍부채 난무', cost: 30 },
+  { id: 'graze', job: 44, path: 'B', need: 0, seq: '>B', ko: '스쳐 베기', cost: 22 },
+  { id: 'soar', job: 45, path: 'G', need: 0, seq: 'GB', ko: '바람타기', cost: 32 },
+  { id: 'sickle', job: 45, path: 'A', need: 0, seq: 'AB', ko: '낫바람', cost: 30 },
+  { id: 'jail', job: 46, path: 'G', need: 0, seq: 'GB', ko: '꽃잎 감옥', cost: 34 },
+  { id: 'charm', job: 46, path: 'B', need: 0, seq: 'BB', ko: '홀리기', cost: 28 },
+  { id: 'ignite', job: 47, path: 'G', need: 0, seq: 'GBB', ko: '불꽃 내려찍기', cost: 55 },
+  { id: 'wheel', job: 47, path: 'B', need: 0, seq: 'BBB', ko: '불바퀴', cost: 60 },
+  { id: 'typhoon', job: 48, path: 'G', need: 0, seq: 'GBB', ko: '태풍의 눈', cost: 60 },
+  { id: 'gales', job: 48, path: 'B', need: 0, seq: 'BBB', ko: '천 갈래 바람', cost: 60 },
+  { id: 'bloom', job: 49, path: 'G', need: 0, seq: 'GBB', ko: '만개', cost: 55 },
+  { id: 'rainy', job: 49, path: 'B', need: 0, seq: 'BBB', ko: '꽃비', cost: 60 },
 ];
 // 궁사가 쓰는 공통 커맨드의 이름. 투척 갈래에서는 쏘기가 던지기로 바뀐다
 const SHOOT = { whirl: '둘레 쏘기', shadow: '세 발 쏘기', dance: '마구 쏘기', dash: '미끄러져 쏘기', twin: '두 발 쏘기', wave: '꿰뚫어 쏘기', iai: '노려 쏘기', riposte: '맞받아 쏘기', slip: '구르며 쏘기', fall: '뛰어올라 쏘기' };
 // 무인은 갈래마다 부르는 이름이 다르다: 주먹, 발차기, 기공
 const SPAR = { whirl: ['등주먹 돌리기', '회오리 차기', '둘레 장풍'], shadow: ['파고들기', '꿰뚫어 차기', '물러나 치기'], dance: ['주먹 난무', '발 난무', '기탄 난무'], dash: ['팔꿈치 치기', '뛰어 차기', '밀어 치기'], twin: ['좌우 치기', '좌우 차기', '두 손 기탄'], wave: ['권풍', '각풍', '관통 기탄'], iai: ['모아 치기', '모아 차기', '모은 기탄'], riposte: ['맞받아 치기', '맞받아 차기', '맞받아 밀기'], slip: ['숙여 올려치기', '숙여 쓸기', '구르며 기탄'], fall: ['내려 꽂기', '내리 밟기', '내려 누르기'] };
+// 무희가 부르는 이름
+const DANCE = { whirl: '맴돌기', shadow: '스치는 소매', dance: '부채 난무', dash: '미끄러져 펴기', twin: '좌우로 펴기', wave: '초승 바람', iai: '접었다 펴기', riposte: '맞받아 펴기', slip: '구르며 쓸기', fall: '내려앉기' };
 // 야만전사가 부르는 이름
 const ROAR = { whirl: '휩쓸기', shadow: '들소 돌격', dance: '미친 듯이 찍기', dash: '돌진 올려치기', twin: '되돌려 치기', wave: '바람 가르기', iai: '힘 모아 찍기', riposte: '맞받아 올려치기', slip: '구르며 후리기', fall: '뛰어 찍기' };
 // 이 직업이 부르는 이름
-export const called = (c, job) => { if (job < 20) return job > 9 && ROAR[c.id] || c.ko; if (job > 29) return SPAR[c.id]?.[job % 10 ? (job % 10 - 1) % 3 : 0] || c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
+export const called = (c, job) => { if (job < 20) return job > 9 && ROAR[c.id] || c.ko; if (job > 39) return DANCE[c.id] || c.ko; if (job > 29) return SPAR[c.id]?.[job % 10 ? (job % 10 - 1) % 3 : 0] || c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 이음 기술: 커맨드를 맞힌 뒤 A 나 B 를 누르면 한 번 이어진다. 이름은 갈래 차례(낭인, 검객…기공사)
-export const LINKS = { A: { id: 'linkA', cost: 6, ko: ['이어 베기', '돌아 베기', '할퀴기', '나비 베기', '되찍기', '칼끝 밀기', '턱 올려치기', '물러나며 세 발', '세 발 긁기', '부채 던지기', '이어 치기', '맞돌려 차기', '세 기탄'] }, B: { id: 'linkB', cost: 12, ko: ['내려 가르기', '가로지르기', '피보라', '교차 낙하', '통나무 베기', '땅 쪼개기', '철추 낙하', '꿰는 화살', '터지는 화살', '내리꽂기', '땅 꺼뜨리기', '초승 내려차기', '태극포'] } };
-export const ULTS = ['무명난무', '무심일도', '백귀야행', '만천화우', '피바람', '천지개벽', '천둥 망치', '유성우', '일제 포격', '천 개의 비도', '파천황권', '승룡선풍', '천수관음'];
+export const LINKS = { A: { id: 'linkA', cost: 6, ko: ['이어 베기', '돌아 베기', '할퀴기', '나비 베기', '되찍기', '칼끝 밀기', '턱 올려치기', '물러나며 세 발', '세 발 긁기', '부채 던지기', '이어 치기', '맞돌려 차기', '세 기탄', '되돌아 펴기', '두 갈래 바람', '꽃잎 뿌리기'] }, B: { id: 'linkB', cost: 12, ko: ['내려 가르기', '가로지르기', '피보라', '교차 낙하', '통나무 베기', '땅 쪼개기', '철추 낙하', '꿰는 화살', '터지는 화살', '내리꽂기', '땅 꺼뜨리기', '초승 내려차기', '태극포', '불씨 내리기', '큰 바람', '꽃 터뜨리기'] } };
+export const ULTS = ['무명난무', '무심일도', '백귀야행', '만천화우', '피바람', '천지개벽', '천둥 망치', '유성우', '일제 포격', '천 개의 비도', '파천황권', '승룡선풍', '천수관음', '불꽃 춤', '큰 회오리', '벚꽃 폭풍'];
 // 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
 const plain = id => CMD[id].seq.replace('>', '');
 export const live = (hist, build) => { const h = hist.join(''); return build.some(id => plain(id).startsWith(h)); };

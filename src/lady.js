@@ -25,4 +25,4 @@ export const PAINT = `float lady(float sh,float s1){ float ax=abs(vR.x), sd=sign
   if(abs(e.y-.0305+max(0.,e.x-.008)*.28)<.0034-max(0.,e.x)*.05&&e.x>-.02&&e.x<.025) tone=uMake.w>100.?158.:3.;
   return tone; }`;
 // 화장: 캐릭터마다 이 한 줄만 바꾼다
-export const MAKE = { base: [156, 154, 160, 157], white: [76, 154, 160, 2] };
+export const MAKE = { base: [156, 154, 160, 157], white: [76, 154, 160, 2], black: [156, 154, 160, 0] };

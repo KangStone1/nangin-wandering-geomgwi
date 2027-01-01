@@ -88,13 +88,24 @@
 
 몸, 무기, 차림은 `src/fighter.js`, 치는 자세와 동작은 `src/strikes.js` 에 있습니다. 치기 하나는 손과 발이 닿을 자리, 골반의 틀어짐을 적은 열쇠 자세 두세 개이고 나머지는 역운동학으로 잇습니다.
 
+## 무희
+부채로 춤추듯 베는 여자 캐릭터. 이동속도가 8 빠르고 체력이 10 적습니다.
+
+| 길 | 1차 | 2차 | 3차 | 무기 (고른 것 / 가벼운 것 / 무거운 것) |
+|---|---|---|---|---|
+| 쇠부채 | 철선무희: 부채 던지기 `A A B`, 빙글 베기 `B B` | 홍선: 쌍부채 난무 `A B`, 스쳐 베기 `이동 B` | 염무희: 불꽃 내려찍기 `패 B B`, 불바퀴 `B B B` | 철선 / 비수선 / 대철선 |
+| 바람 | 풍무희: 회오리 `A A B`, 돌풍 `B B` | 풍월: 바람타기 `패 B`, 낫바람 `A B` | 풍신: 태풍의 눈 `패 B B`, 천 갈래 바람 `B B B` | 우선 / 단선 / 파초선 |
+| 꽃잎 | 도화: 꽃보라 `A A B`, 나비걸음 `구르기 A` | 호접: 꽃잎 감옥 `패 B`, 홀리기 `B B` | 천화: 만개 `패 B B`, 꽃비 `B B B` | 화선 / 견선 / 만개선 |
+
+몸, 부채, 옷은 `src/dancer.js`, 동작은 `src/dance.js`, 회오리와 꽃잎과 불길은 `src/petals.js` 에 있습니다.
+
 ## 사용한 자료
 - 음악과 타격음: [곡과 만든 사람](music/README.md)
 - 모션과 기본 몸: [Universal Animation Library](https://opengameart.org/content/universal-animation-library), [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2), Quaternius (CC0)
 - 도트 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1). 제목 글씨: [East Sea Dokdo](https://fonts.google.com/specimen/East+Sea+Dokdo) (SIL OFL 1.1)를 도트로 바꿔 사용
 - [three.js](https://threejs.org) (MIT)
 
-### 2차 전직 (레벨 30)
+### 2차 전직 (레벨 20)
 
 | 전직 | 자동 효과 | 커맨드 |
 |---|---|---|
@@ -104,7 +115,7 @@
 
 1차의 효과와 기술은 그대로 이어집니다. 수치는 `src/jobs.js`, `src/commands.js`, `src/game.js` 의 `POW`, 차림은 `src/garb.js` 에 있습니다.
 
-### 3차 전직 (레벨 45)
+### 3차 전직 (레벨 30)
 
 | 전직 | 자동 효과 | 커맨드 |
 | --- | --- | --- |

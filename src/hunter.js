@@ -41,10 +41,10 @@ export function cloths() { const ell = (rx, rz, a) => V(Math.sin(a) * rx, 0, Mat
 // 차림. 재질: 0 먹 1 회색 2 흰색 3 붉은색 4 금 34 살 35 가죽 36 초록 37 남색
 const LE = 35, GR = 36, NA = 37, N = () => new Build(), pair = f => [f(1), f(-1)];
 // 머리: 가운데에서 갈라 옆으로 넘긴 앞머리, 이마가 비치는 잔머리, 귀 앞으로 흘린 옆머리, 낮게 묶은 뒷머리. 40 은 짙은 갈색(머리카락)
-const HAIR = 40, strand = (h, k, L, r, n = 1) => { const c = new THREE.CatmullRomCurve3(L.map(([x, y, z]) => V(x * n, y, z * n))).getPoints(11).map(p => [p.x, p.y, p.z]); for (const s of [-1, 1]) horn(h, k, k, s, c, r); };
+export const HAIR = 40, strand = (h, k, L, r, n = 1) => { const c = new THREE.CatmullRomCurve3(L.map(([x, y, z]) => V(x * n, y, z * n))).getPoints(11).map(p => [p.x, p.y, p.z]); for (const s of [-1, 1]) horn(h, k, k, s, c, r); };
 const locks = (h, k = HAIR) => { strand(h, k, [[.08, 1.74, .03], [.093, 1.68, .038], [.092, 1.62, .05], [.08, 1.55, .07]], .012); };
 // n < 1 이면 모자 아래로 드러나는 몫만
-const bangs = (h, k = HAIR, n = 1) => { const hat = n < 1, cut = L => hat ? L.slice(1) : L; locks(h, k);
+export const bangs = (h, k = HAIR, n = 1) => { const hat = n < 1, cut = L => hat ? L.slice(1) : L; locks(h, k);
   strand(h, k, cut([[.004, 1.822, .035], [.02, 1.79, .078], [.05, 1.752, .1], [.075, 1.712, .084], [.09, 1.665, .056]]), .02, n); strand(h, k, cut([[.018, 1.826, .005], [.05, 1.79, .06], [.076, 1.745, .072], [.09, 1.69, .046], [.094, 1.63, .036]]), .024, n); strand(h, k, cut([[.035, 1.818, -.02], [.072, 1.783, .025], [.092, 1.735, .03], [.092, 1.67, .012], [.084, 1.61, .01]]), .026, n);
   strand(h, k, [[.004, 1.79, .1], [.014, 1.762, .108], [.027, 1.735, .108], [.036, 1.712, .106]], .006, n); };
 const hair = (h, k = HAIR, n = .95) => { g(h, new THREE.SphereGeometry(.104, 20, 14, 0, 6.283, 0, 1.85), k, 0, 1.752, -.012); g(h, new THREE.SphereGeometry(.07, 10, 8), k, 0, 1.7, -.055); g(h, new THREE.TorusGeometry(.024, .012, 5, 8), 3, .03, 1.655, -.12, .5); bangs(h, k, n); };

@@ -211,8 +211,37 @@ void main(){
     else { bool cape=vR.x>.5; float k=fract(vUv.x*(cape?7.:10.)); if(cape){ tone=back?(hi?(uBig<5.5?75.:uBig<6.5?9.:148.):main<1.?127.:main):body; float n=ns(vec2(vUv.x*14.,uBig)); if(uBig>6.5&&hi?vUv.y>.58+.42*n:uBig>5.5?vUv.y>.84+.24*n:vUv.y>.95+.08*n) discard; if(!back&&vUv.y>.78&&vUv.y<.82&&uBig<6.5) tone=trim; if(uBig<5.5&&hi&&vUv.y>.9) tone=75.+s1; if(uBig<6.5&&uBig>5.5&&hi&&!back&&ns(vec2(vUv.x*11.,vUv.y*3.))>.68) tone=9.; }
       else { tone=back?(main<1.?127.:main):body; if(vUv.y>.9) tone=trim; if(uBig>6.5&&vUv.y>.74+.3*ns(vec2(vUv.x*17.,3.))) discard; }
       if(k<.1&&!back) tone=tone>138.5?max(main,tone-1.):max(0.,tone-1.); } }
+  // 무희: 여민 저고리, 긴 치마, 넓은 소매. C 는 저고리·겉치마·속치마, T 는 깃과 테두리. 163 분홍 166 보라
+  if(uBig>10.5&&(id==3||id==6||id==10||id==16||id==17)){ float ax=abs(vR.x), sh=s1+s2, w=uBig-11.; bool fr=vR.z>-.02;
+    float R=uRank; bool w1=w>.5&&w<1.5, w2=w>1.5&&w<2.5, w3=w>2.5;
+    // 겉, 겉치마, 속치마 / 테두리. 갈래와 차수마다 다르다
+    vec3 C=w<.5?vec3(3.,163.,3.):w1?(R<1.5?vec3(9.,0.,9.):R<2.5?vec3(9.,3.,9.):vec3(0.,9.,0.)):w2?(R<1.5?vec3(3.,148.,3.):R<2.5?vec3(121.,3.,121.):vec3(3.,121.,3.)):(R<1.5?vec3(163.,166.,163.):R<2.5?vec3(166.,163.,166.):vec3(163.,3.,163.)); float T=w<.5?9.:w1?75.:w2?(R<1.5?148.:75.):R<2.5?3.:75.;
+    bool bareArm=w2&&R>1.5, bareTop=w2&&R>1.5;
+    #define DL(c) ((c)>8.5&&(c)<9.5?(s1>.5?9.:11.):(c)>70.&&(c)<80.?75.+s1+s2*.5:(c)<1.?min(2.,sh*.8):(c)+sh)
+    // 비단 무늬: 붉은 바탕(3차는 먹색)에 금빛 넝쿨과 푸른 꽃
+    // q 는 미터. 큰 모란과 푸른 잎이 한 줄기로 흘러내리고, 나머지는 민비단이다
+    #define SILK(q) { float gd=R>2.5?min(2.,sh*.9):(s1>.5?9.:11.); tone=gd; vec2 u=(q); float st=abs(u.x-.055*sin(u.y*9.+1.)), sp=smoothstep(.13,.05,st); for(int k=0;k<2;k++){ float fk=float(k); vec2 g=vec2((u.x+.5*fk*.16)/.16,(u.y+fk*.075)/.15); vec2 c=floor(g), e=(fract(g)-.5-(vec2(h2(c+fk),h2(c+9.))-.5)*.25)*.155; float on=step(R>2.5?.62:.5,sp+h2(c+4.+fk)*.45), d=length(e), an=atan(e.y,e.x), fr2=.046*(1.+.16*cos(5.*an)); if(on>.5){ if(d<.013) tone=75.; else if(d<fr2) tone=R>2.5?(d<.027?163.+s1:9.):(d<.027?163.+s1:(s1>.5?5.:163.)); else if(d<.078&&cos(3.*an+c.x*2.+c.y)>.45&&tone==gd) tone=s1>.5?146.:145.; } } }
+    #define GOLD (75.+s1+s2*.5)
+    if(w1&&id==3){ tone=sh>.5?152.:151.;
+      if(vR.y>1.02&&(ax<.24||vR.y>1.2&&ax<.345)){ if(vR.y<1.565&&(ax>.1||vR.y<1.565)) SILK(vR.xy); if(ax>.325) tone=GOLD; if(vR.y>1.545&&vR.y<1.565&&ax<.09) tone=GOLD; if(vR.y>1.488&&vR.y<1.5&&ax<.09) tone=GOLD; if(vR.z>-.0&&vR.y<1.5&&vR.x>-.006&&ax<.2&&abs(vR.y-(1.49-vR.x*vR.x*5.5-vR.x*.55))<.0095) tone=GOLD; }
+      else if(vR.y<=1.02&&vR.y>.7) SILK(vR.xy) else if(vR.y<.07) tone=vR.y<.018?GOLD:DL(9.); else if(vR.y<1.02&&abs(vR.y-.13)<.011) tone=GOLD;
+      if(ax>.66&&ax<.69&&vR.y>1.2) tone=GOLD; }
+    else if(w1&&id==6&&vR.x>6.5){ SILK(vec2((vUv.x-.5)*(vR.x<7.5?.95:.45),vUv.y*(vR.x<7.5?.32:R<1.5?.74:R<2.5?.58:.46))) if(back) tone=R>2.5?0.:11.; float hm=(1.-vUv.y)*(vR.x<7.5?.32:R<1.5?.74:R<2.5?.58:.46), sc=.03+.008*abs(sin(vUv.x*22.)); if(hm<sc) tone=R>2.5?min(2.,sh*.9):(s1>.5?9.:11.); if(abs(hm-sc)<.0095||vR.x>7.5&&(vUv.x<.045||vUv.x>.955)) tone=GOLD; }
+    else if(id==3){ tone=sh>.5?152.:151.;
+      if(vR.y>1.02&&ax<.24){ float v=(vR.y-1.37)*.62, d=ax-v; if(vR.y<1.495||ax>.1) tone=DL(C.x); if(fr&&vR.y>1.37&&d<0.){ tone=vR.y<1.44?4.+min(1.,sh):(sh>.5?152.:151.); } if(fr&&vR.y>1.355&&abs(d)<.013||!fr&&vR.y>1.47&&ax<.1&&vR.y<1.5) tone=DL(T); else if(fr&&vR.y<=1.37&&vR.y>1.2&&abs(vR.x-.02+(1.37-vR.y)*.25)<.006) tone=max(0.,DL(C.x)-1.); if(bareTop&&vR.y>1.40) tone=sh>.5?152.:151.; }
+      else if(ax>=.24&&vR.y>1.2){ if(!bareArm&&ax<.7) tone=DL(C.x); if(bareArm){ if(w1&&ax>.48&&ax<.7) tone=ax<.5||ax>.68?75.+s1+s2*.5:min(2.,sh); if(w2&&(abs(ax-.36)<.014||abs(ax-.66)<.014)) tone=75.+s1+s2*.5; } }
+      else if(vR.y<=1.02){ tone=vR.y<.1?DL(T):DL(C.z); if(w1){ tone=min(2.,sh*.9); if(vR.y<(R<1.5?.2:R<2.5?.36:.46)) tone=vR.y>(R<1.5?.175:R<2.5?.335:.435)?75.+s1+s2*.5:DL(9.); } if(w2){ tone=vR.y>.68?DL(C.z):vR.y<.05?75.+s1:(sh>.5?152.:151.); if(abs(vR.y-.13)<.013) tone=75.+s1+s2*.5; } } }
+    else if(id==17){ if(w1) discard; tone=DL(T); }
+    else if(id==10){ float k=vR.x; tone=k<.5?2.+s2+s1:k<1.5?4.+s1:k<2.5?142.+sh:k<3.5?75.+sh:k<4.5?min(2.,sh):k<5.5?(w<.5?163.:w<1.5?142.:w<2.5?148.:163.)+min(2.,.5+sh):(s1>.5?9.:11.); }
+    else { float k=vR.x; if(k<.5){ tone=DL(C.z); if(fract(vUv.x*16.)<.12) tone=C.z>8.5&&C.z<9.5?11.:max(C.z,tone-1.); if(vUv.y>.93) tone=DL(T); }
+      else if(k<1.5){ tone=back?(C.y<1.?0.:C.y):DL(C.y); if(fract(vUv.x*12.)<.1&&!back) tone=C.y<1.?0.:max(C.y,tone-1.); if(vUv.y>.92||vUv.x<.025||vUv.x>.975) tone=DL(T); else if(vUv.y>.6&&vUv.y<.88&&ns(vec2(vUv.x*30.,vUv.y*13.))>.77) tone=w<1.5&&w>.5?75.+s1:5.; }
+      else if(k<2.5){ if(vUv.y>.9+.14*ns(vec2(vUv.x*19.,2.))) discard; tone=min(2.,sh*.8); if(ns(vec2(vUv.x*26.,vUv.y*1.5))>.7) tone=max(0.,tone-1.); }
+      else if(k<3.5){ tone=back?(w<.5?163.:w1?(C.x<1.?11.:0.):w<2.5?148.:R>2.5?164.:166.):DL(C.x); if(vUv.y>.9) tone=DL(T); else if(vUv.y>.8&&vUv.y<.84) tone=DL(T); }
+      else if(k<4.5) tone=w<.5?163.+sh:w<1.5?75.+sh*.7:w<2.5?(R<1.5?148.:121.)+sh:163.+sh;
+      else if(k<5.5){ tone=R<2.5?DL(163.):DL(3.); if(vUv.y>.86) tone=75.+s1+s2*.5; else if(vUv.y>.4&&ns(vec2(vUv.x*26.,vUv.y*9.))>.74) tone=R<2.5?5.:164.+s1; }
+      else { tone=back?163.:DL(3.); if(vUv.y>.95||vUv.x<.03||vUv.x>.97) tone=75.+s1+s2*.5; else if(ns(vec2(vUv.x*24.,vUv.y*20.))>.76+.16*(1.-vUv.y)) tone=164.+s1; } } }
   // 무인: 도복. uBig 8 주먹 9 발차기 10 기공. main 겉옷 pant 바지 trim 깃과 띠
-  if(uBig>7.5&&(id==3||id==6||id==10||id==16||id==17)){ float ax=abs(vR.x), sh=s1+s2; bool fr=vR.z>-.02, f1=uBig<8.5, f2=uBig<9.5; float R=uRank;
+  if(uBig>7.5&&uBig<10.5&&(id==3||id==6||id==10||id==16||id==17)){ float ax=abs(vR.x), sh=s1+s2; bool fr=vR.z>-.02, f1=uBig<8.5, f2=uBig<9.5; float R=uRank;
     vec3 C=R<.5?vec3(3.,3.,0.):f1?(R<1.5?vec3(9.,0.,0.):R<2.5?vec3(0.,1.,9.):vec3(0.,0.,75.)):f2?(R<1.5?vec3(148.,3.,2.):R<2.5?vec3(148.,0.,2.):vec3(145.,3.,75.)):(R<1.5?vec3(124.,2.,9.):R<2.5?vec3(0.,1.,9.):vec3(3.,3.,75.));
     #define CL(c) ((c)>8.5&&(c)<9.5?(s1>.5?9.:11.):(c)>70.&&(c)<80.?75.+s1+s2*.5:(c)<1.?min(2.,sh*.8):(c)+sh)
     if(id==3){ tone=139.+sh;
@@ -258,7 +287,7 @@ vec4 cell(ivec2 c){ return texelFetch(t,c,0); }
 const vec3 GR[8]=vec3[8](vec3(.64,.65,.69),vec3(.27,.75,.35),vec3(.25,.55,1.),vec3(.66,.39,1.),vec3(1.,.55,.18),vec3(1.,.78,.08),vec3(1.,.14,.22),vec3(.96,.97,1.));
 const vec3 WAY[9]=vec3[9](vec3(.10,.27,.45),vec3(.27,.60,.84),vec3(.56,.85,.98),vec3(.60,.38,.08),vec3(.94,.70,.15),vec3(1.,.89,.46),vec3(.24,.05,.08),vec3(.50,.08,.11),vec3(.78,.15,.14));
 // 야만전사의 살, 쇠, 피. 셋씩 어두운 것부터
-const vec3 SKIN[23]=vec3[23](vec3(.36,.19,.14),vec3(.64,.38,.27),vec3(.88,.62,.46),vec3(.17,.12,.11),vec3(.35,.24,.18),vec3(.56,.41,.29),vec3(.16,.2,.17),vec3(.28,.36,.29),vec3(.45,.55,.41),vec3(.12,.16,.3),vec3(.24,.33,.58),vec3(.48,.62,.88),vec3(.86,.63,.55),vec3(.98,.84,.75),vec3(.982,.818,.735),vec3(.935,.7,.635),vec3(.85,.56,.51),vec3(.45,.27,.19),vec3(.13,.095,.1),vec3(.24,.17,.165),vec3(.37,.27,.25),vec3(.95,.8,.715),vec3(1.,.93,.87));
+const vec3 SKIN[30]=vec3[30](vec3(.36,.19,.14),vec3(.64,.38,.27),vec3(.88,.62,.46),vec3(.17,.12,.11),vec3(.35,.24,.18),vec3(.56,.41,.29),vec3(.16,.2,.17),vec3(.28,.36,.29),vec3(.45,.55,.41),vec3(.12,.16,.3),vec3(.24,.33,.58),vec3(.48,.62,.88),vec3(.86,.63,.55),vec3(.98,.84,.75),vec3(.982,.818,.735),vec3(.935,.7,.635),vec3(.85,.56,.51),vec3(.45,.27,.19),vec3(.13,.095,.1),vec3(.24,.17,.165),vec3(.37,.27,.25),vec3(.95,.8,.715),vec3(1.,.93,.87),vec3(.5,.2,.3),vec3(.74,.34,.45),vec3(.94,.56,.64),vec3(1.,.79,.82),vec3(.27,.17,.4),vec3(.47,.32,.66),vec3(.72,.57,.9));
 vec3 ch(float t){ if(t>138.5) return SKIN[int(t-138.5)]; if(t>129.5) return uDye[int(t-129.5)]; if(t>120.5) return WAY[int(t-120.5)]; if(t>99.5) return uAcc[int(t-99.5)]; if(t>73.5) return t<74.5?vec3(.33,.19,.1):t<75.5?vec3(.62,.38,.13):t<76.5?vec3(.87,.62,.2):vec3(1.,.88,.55); if(t>39.5){ float b=t>59.5?60.:t>49.5?50.:40.; vec3 c=GR[int(clamp(t-b,0.,6.)+.5)]; return b>55.?c*.5:b>45.?mix(c,vec3(1.),.32):c; } return t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:t>8.5?pal[11]:pal[int(clamp(t,0.,5.)+.5)]; }
 bool solid(float id){ return id>2.5&&id!=13.&&id!=15.&&id!=24.&&id!=30.&&id!=31.&&id!=63.; }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 m=cell(c); vec4 nb[4]; nb[0]=cell(c+ivec2(1,0)); nb[1]=cell(c+ivec2(-1,0)); nb[2]=cell(c+ivec2(0,1)); nb[3]=cell(c+ivec2(0,-1));

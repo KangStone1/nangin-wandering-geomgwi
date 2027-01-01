@@ -1,17 +1,6 @@
 # 음악과 소리의 출처
 
-봄, 여름, 가을은 AI 작곡 도구로 만들었고, 나머지는 [OpenGameArt](https://opengameart.org) 에서 가져왔습니다. 곡은 일부를 잘라 끊기지 않게 이어 붙이고 크기를 맞추었습니다.
-
-| 쓰는 곳 | 곡 | 만든 사람 | 라이선스 |
-| --- | --- | --- | --- |
-| 홈 | [Kawarayu](https://opengameart.org/content/kawarayu) | Yubatake | CC BY 4.0 |
-| 폐허, 허수아비 | [The Shogun](https://opengameart.org/content/the-shogun-ali) | Ali Hamieh | OGA-BY 3.0 |
-| 봄 | 이 게임을 위해 만든 곡 | [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) 로 직접 만듦 | MIT (도구) |
-| 여름 | 이 게임을 위해 만든 곡 | [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) 로 직접 만듦 | MIT (도구) |
-| 가을 | 이 게임을 위해 만든 곡 | [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) 로 직접 만듦 | MIT (도구) |
-| 겨울 | [Self Discipline](https://opengameart.org/content/self-discipline) | Tsorthan Grove | CC0 |
-| 보스, 대련 | [Samurai](https://opengameart.org/content/samurai) | TAD | CC BY 4.0 |
-| 10번째마다 보스 | [Blackmoor Ninjas](https://opengameart.org/content/blackmoor-ninjas-battle-theme) | Matthew Pablo ([matthewpablo.com](http://www.matthewpablo.com)) | CC BY 3.0 |
+배경음악은 모두 이 게임을 위해 [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5)(MIT)로 만들었습니다. 고토와 샤쿠하치가 이끄는 한 벌의 곡이고, 일부를 잘라 끊기지 않게 이어 붙이고 크기를 맞추었습니다. 홈, 폐허(허수아비), 봄, 여름, 가을, 겨울, 보스(대련), 큰 보스에 한 곡씩 씁니다.
 
 때리고 맞는 소리(`src/ui/hits.mp3`)는 아래 녹음을 겹쳐 만들었습니다.
 
