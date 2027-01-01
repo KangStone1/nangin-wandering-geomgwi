@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { pace, MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { MADE } from './jobs.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r2 = v => Math.round(v * 100) / 100, num = v => typeof v === 'number' && isFinite(v);
 export class Remote extends Rival {
-  spawn(x, z, yaw) { super.spawn(x, z, yaw); this.goal = V(x, 0, z); this.fix = V(0, 0, 0); this.goalYaw = yaw; this.mute = false; this.shots = []; this.drops = []; this.did = {}; this.bst = this.sst = -1; this.swung = -1; this.N.swing0 = this.N.swing; this.twice = false; }
+  spawn(x, z, yaw) { super.spawn(x, z, yaw); this.goal = V(x, 0, z); this.fix = V(0, 0, 0); this.goalYaw = yaw; this.mute = false; this.shots = []; this.flies = []; this.drops = []; this.fst = -1; this.did = {}; this.bst = this.sst = -1; this.swung = -1; this.N.swing0 = this.N.swing; this.twice = false; }
   // 내 칼이 상대 몸에 닿아 보일 때: 느낌만 먼저 주고, 피해는 저쪽 답을 기다린다
   touch(G, dir, at, heavy) { if (this.dead || this.evade() || this.N.name === 'block') return; G.fx.slash(at.clone().setY(Math.max(.7, Math.min(1.3, at.y))), dir, heavy ? 3 : 1.5, false); G.stop = Math.max(G.stop, heavy ? .05 : .025); G.shake(heavy ? 3 : 1.5, .14); play(heavy ? 'heavy' : 'hit'); }
   break() {}
@@ -21,7 +21,7 @@ export class Remote extends Rival {
     const p = V(G.P.x, 0, G.P.z), d = p.clone().sub(this.pos), D = d.length(), thru = n => ['roll', 'dash', 'fall'].includes(n.name) || n.mv.pass;
     if (!this.dead && G.hp > 0 && D < .85 && D > .01 && !thru(N) && !thru(G.N)) G.N.base.addScaledVector(d, (.85 - D) / D * .2);
     if (!this.dead) this.cut(G, live, d, D);
-    G.arts(dt, N, this, live && !this.mute ? [G.me()] : [], (key, dir, at) => G.hitBy(this, key, dir, at)); }
+    G.arts(dt, N, this, live && !this.mute ? [G.me()] : [], (key, dir, at, f, q) => G.hitBy(this, key, dir, at, q)); }
   cut(G, live, d, D) { const N = this.N, m = N.mv; if (!N.live || m.loop || m.hidden || m.nocut || (m.art && N.t < .06) || N.t < N.wind || N.t > (m.free ?? 9) + .12) return; if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.mute || !live || this.hitP === N.swing) return;
     const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG + (m.far || 0) || !(G.near(o, q) <= .42 || (D < 1.9 + LONG + (m.far || 0) && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
     G.hitBy(this, N.name === 'combo' && N.t > (m.beats?.[1] ?? 1.1) ? 'combo3' : N.name === 'dance' && N.t > 1.6 ? 'danceF' : N.name === 'petal' && N.t > 1.05 ? 'petalF' : N.name, D > .02 ? d.clone().normalize() : V(0, 0, 1), G.pose.p[B.spine_02].clone()); }

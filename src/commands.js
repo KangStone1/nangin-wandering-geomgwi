@@ -51,7 +51,30 @@ export const CMDS = [
   { id: 'tempest', job: 18, path: 'A', need: 0, seq: 'AAAB', ko: '패왕무', cost: 60 },
   { id: 'judge', job: 19, path: 'G', need: 0, seq: 'GBB', ko: '심판', cost: 50 },
   { id: 'bless', job: 19, path: 'B', need: 0, seq: 'BBB', ko: '빛의 방패', cost: 70 },
+  // 궁사
+  { id: 'volley', job: 21, path: 'A', need: 0, seq: 'AAB', ko: '부챗살', cost: 26 },
+  { id: 'hop', job: 21, path: 'R', need: 0, seq: 'RA', ko: '물러나며 쏘기', cost: 16 },
+  { id: 'burst', job: 22, path: 'A', need: 0, seq: 'AAB', ko: '연발', cost: 26 },
+  { id: 'snare', job: 22, path: 'G', need: 0, seq: 'GB', ko: '곰덫', cost: 22 },
+  { id: 'spray', job: 23, path: 'A', need: 0, seq: 'AB', ko: '흩뿌리기', cost: 22 },
+  { id: 'vanish', job: 23, path: 'R', need: 0, seq: 'RA', ko: '연막', cost: 24 },
+  { id: 'heart', job: 24, path: 'B', need: 0, seq: 'BB', ko: '심장 꿰뚫기', cost: 32 },
+  { id: 'hail', job: 24, path: 'A', need: 0, seq: 'AAAB', ko: '화살비', cost: 50 },
+  { id: 'snipe', job: 25, path: 'B', need: 0, seq: 'BB', ko: '저격', cost: 36 },
+  { id: 'mine', job: 25, path: 'B', need: 0, seq: 'BA', ko: '폭발 화살', cost: 24 },
+  { id: 'stalk', job: 26, path: 'B', need: 0, seq: '>B', ko: '그림자 밟기', cost: 24 },
+  { id: 'venom', job: 26, path: 'B', need: 0, seq: 'BB', ko: '독 비수', cost: 22 },
+  { id: 'sun', job: 27, path: 'G', need: 0, seq: 'GBB', ko: '해 떨구기', cost: 55 },
+  { id: 'nine', job: 27, path: 'B', need: 0, seq: 'BBB', ko: '아홉 빛살', cost: 60 },
+  { id: 'ruin', job: 28, path: 'G', need: 0, seq: 'GBB', ko: '무너지는 하늘', cost: 55 },
+  { id: 'cannon', job: 28, path: 'B', need: 0, seq: 'BBB', ko: '포격', cost: 50 },
+  { id: 'gloom', job: 29, path: 'G', need: 0, seq: 'GBB', ko: '그믐밤', cost: 55 },
+  { id: 'legion', job: 29, path: 'B', need: 0, seq: 'BBB', ko: '그림자 군단', cost: 70 },
 ];
+// 궁사가 쓰는 공통 커맨드의 이름. 투척 갈래에서는 쏘기가 던지기로 바뀐다
+const SHOOT = { whirl: '둘레 쏘기', shadow: '세 발 쏘기', dance: '마구 쏘기', dash: '미끄러져 쏘기', twin: '두 발 쏘기', wave: '꿰뚫어 쏘기', iai: '노려 쏘기', riposte: '맞받아 쏘기', slip: '구르며 쏘기', fall: '뛰어올라 쏘기' };
+// 이 직업이 부르는 이름
+export const called = (c, job) => { if (job < 20) return c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
 const plain = id => CMD[id].seq.replace('>', '');

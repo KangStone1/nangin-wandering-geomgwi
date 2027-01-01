@@ -64,6 +64,17 @@
 
 몸, 무기, 방패, 차림은 `src/brute.js` 에 있습니다.
 
+## 궁사
+날씬한 여자 사냥꾼. 1000냥으로 해금합니다. 멀리서 쏘고, 붙으면 빠져나갑니다. 체력이 15 적고 이동속도가 10 빠릅니다. 기둥이나 담 뒤의 적은 겨누지 않습니다.
+
+| 길 | 1차 | 2차 | 3차 | 무기 (고른 것 / 가벼운 것 / 무거운 것) |
+|---|---|---|---|---|
+| 활 | 사냥꾼: 부챗살 `A A B`, 물러나며 쏘기 `구 A` | 명사수: 심장 꿰뚫기 `B B`, 화살비 `A A A B` | 신궁: 해 떨구기 `패 B B`, 아홉 빛살 `B B B` | 각궁 / 단궁 / 장궁 |
+| 석궁 | 석궁병: 연발 `A A B`, 곰덫 `패 B` | 저격수: 저격 `B B`, 폭발 화살 `B A` | 파천궁: 무너지는 하늘 `패 B B`, 포격 `B B B` | 쇠뇌 / 손쇠뇌 / 연노 |
+| 투척 | 척후: 흩뿌리기 `A B`, 연막 `구 A` | 암살자: 그림자 밟기 `이동 B`, 독 비수 `B B` | 그림자 군주: 그믐밤 `패 B B`, 그림자 군단 `B B B` | 비도 / 표창 / 사슬낫 |
+
+얼굴은 여자 캐릭터가 함께 쓰는 `src/lady.js` 입니다. 눈동자, 입술, 눈두덩, 머리 색은 그 안의 `MAKE` 한 줄로 바꿉니다. 몸, 무기, 차림은 `src/hunter.js`, 쏘는 동작은 `src/moves.js` 의 `AIM`, 날아가는 것은 `src/game.js` 의 `loose`·`fly` 에 있습니다.
+
 ## 사용한 자료
 - 음악과 타격음: [곡과 만든 사람](music/README.md)
 - 모션과 기본 몸: [Universal Animation Library](https://opengameart.org/content/universal-animation-library), [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2), Quaternius (CC0)

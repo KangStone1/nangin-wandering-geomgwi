@@ -255,7 +255,7 @@
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999 && newData.val() % 1 === 0"
           },
           "j": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 === 0"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 39 && newData.val() % 1 === 0"
           },
           "at": {
             ".validate": "newData.val() === now"

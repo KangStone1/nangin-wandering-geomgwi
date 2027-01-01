@@ -146,3 +146,52 @@ const ARCS = {
   split: { arc: arc([0, -.14, .2, .34, -.2, .6, .8, 1, 0, 0], ...smash(.34, .51, .63), ...hang(.95, 1.4)) },
   tempest: { cuts: [[.15, .35], [.36, .65], [.66, .95], [.96, 1.12]], arc: arc([0, -.14, .2, .34, -.2, .4, .9, 0, -1, 0], ...spin(.12, 1.08), ...smash(1.3, 1.36, 1.46), ...hang(1.75, 2.1)) } };
 for (const k in ARCS) Object.assign(MOVES[k], ARCS[k]);
+
+// ── 궁사 ──
+// 쏘는 때(fire)만 적어 두면 팔은 ronin.js 의 draw 가 그린다. 날아가는 것은 game.js 의 fly 가 맡는다.
+// fire: t 때, n 한꺼번에 나가는 수, fan 벌어진 각, key 피해 이름, v 빠르기, far 닿는 거리, pierce 꿰뚫음, home 적을 쫓음, boom 터지는 반지름, one 한 묶음이 같은 적을 한 번만, k 날아가는 것의 꼴, aim 흔들리는 각
+const shotSt = (fire, t, s) => { let a = 0; for (const f of fire) { if (t < f.t) break; a = f.t; } const nx = fire.find(f => f.t > t), u = nx ? (t - a) / (nx.t - a) : 0, past = a > 0 ? t - a : 9; s.reach = nx ? sm(.06, .35, u) : 0; s.pull = nx ? sm(.34, .8, u) : 0; s.load = nx ? bump(.1, .34, .62, .85, u) : 0; s.kick = a > 0 ? 1 - sm(.03, .2, past) : 0; s.spent = a > 0 && (nx ? past < Math.min(.16, (nx.t - a) * .5) : past < .2); };
+const shoot = (way, ko, o) => { const fire = o.fire, first = fire[0]?.t ?? .2, last = fire.at(-1)?.t ?? o.last ?? .3, end = o.end ?? last + .3; return { nocut: true, atk: true, reach: 9, hot: 0, free: last + .18, cx: last + .05, ...o, ko, fire, end, dur: end + .55, travel: new Vector3(0, 0, o.go ? o.go(9) : 0), pose(P, t, s) {
+    stand(P, t); const on = sm(0, .1, t) * (1 - sm(end, end + .35, t)); shotSt(fire, t, s); s.aim = t < end - .05 && fire.length ? 1 : 0; s.hat = .06;
+    if (way < 2) { scratch.sample('Sword_Attack', .3); P.blend(scratch, on * .75); if (fire.length) { const a = (way ? -.3 : -.98) * on; P.rotate(B.spine_01, euler(Yx, a * .5)); P.rotate(B.spine_03, euler(Yx, a * .5)); P.rotate(B.neck_01, euler(Yx, -a * .85)); P.rotate(B.spine_01, euler(X, -.1 * s.kick * on)); } }
+    else if (!fire.length) { scratch.sample('Sword_Regular_A', .1); P.blend(scratch, on * .7); }
+    else if (o.toss) { scratch.sample(...o.toss(t)); P.blend(scratch, on); }
+    else { let i = fire.findIndex(f => f.t > t - .1); if (i < 0) i = fire.length - 1; const f = fire[i], p = i ? fire[i - 1].t + .1 : 0, big = f.big, d = f.t - p; /* 오른손으로 번갈아 내던진다 */ if (big) scratch.sample('Sword_Attack', seg(t, p, .2, f.t - d * .3, .4, f.t + .02, .74, f.t + .3, .84)); else if (i % 2) scratch.sample('Sword_Regular_Combo', seg(t, p, .55, f.t - d * .35, .78, f.t + .03, 1.02, f.t + .3, 1.12)); else scratch.sample('Sword_Regular_Combo', seg(t, p, .05, f.t - d * .35, .22, f.t + .03, .48, f.t + .3, .56)); P.blend(scratch, on); }
+    scratch.hip.x = 0; P.hip.x *= 1 - on; P.hip.z += (-.05 - P.hip.z) * on; o.body?.(P, t, s); if (o.go) s.move.z = o.go(t); } }; };
+const jump = (t, a, b, h) => t > a && t < b ? h * Math.sin((t - a) / (b - a) * Math.PI) : 0, many = (n, a, d, o) => Array.from({ length: n }, (_, i) => ({ t: a + i * d, ...o }));
+const SHOTS = way => ({
+  combo: ['빠른 베기', { beats: [.46, .84], free: 1.32, cx: 1.18, fire: [{ t: .3, key: 'xcombo' }, { t: .68, key: 'xcombo' }, { t: 1.14, key: 'xcombo3', big: 1 }], go: t => .12 * sm(.02, .2, t) }],
+  cleave: ['강한 베기', { fire: [{ t: .58, key: 'xcleave', v: 26, big: 1 }] }],
+  dash: ['돌진 베기', { ghost: [.05, .32], fire: [{ t: .42, key: 'xdash' }], go: t => 2.5 * sm(.02, .34, t), body(P, t, s) { P.hip.y -= .2 * bump(0, .12, .3, .48, t); s.dust = t < .34 ? 2 : 0; } }],
+  whirl: ['회오리 베기', { fire: [{ t: .44, n: 9, fan: 5.585, key: 'xwhirl', far: 6 }], body(P, t, s) { s.yaw = s.face = -Math.PI * 2 * sm(.12, .56, t); s.dust = t < .5 ? 1 : 0; } }],
+  shadow: ['잔영참', { ghost: [.02, .26], fire: [{ t: .36, n: 3, fan: .22, key: 'xshadow', v: 24 }], go: t => -1.5 * sm(.02, .26, t), body(P, t, s) { s.dust = t < .3 ? 1.5 : 0; s.fade = 1 - .5 * bump(.04, .1, .18, .28, t); } }],
+  dance: ['귀검난무', { fire: [...many(8, .22, .15, { key: 'xdance', aim: .07 }), { t: 1.66, key: 'xdanceF', v: 26, big: 1 }] }],
+  twin: ['제비 베기', { fire: [{ t: .26, key: 'xtwin' }, { t: .46, key: 'xtwin' }] }],
+  wave: ['초승달', { fire: [{ t: .44, key: 'xwave', pierce: 1, v: 26, far: 11, big: 1 }] }],
+  iai: ['발도', { hot: 0, hard: .9, reach: 11, fire: [{ t: .95, key: 'xiai', v: 36, far: 13, pierce: 1, k: way < 2 ? 6 : undefined, big: 1 }] }],
+  riposte: ['되받아 베기', { fire: [{ t: .24, key: 'xriposte', v: 28 }] }],
+  slip: ['구름 베기', { ghost: [0, .26], fire: [{ t: .32, key: 'xslip' }], go: t => 1.5 * sm(0, .28, t), body(P, t, s) { P.hip.y -= .24 * bump(0, .1, .26, .44, t); s.dust = t < .3 ? 1.5 : 0; } }],
+  fall: ['낙월', { ghost: [.06, .5], fire: [{ t: .44, n: 5, fan: .5, key: 'xfall', one: 1, v: 22, big: 1 }], end: .95, go: t => .8 * sm(.06, .6, t), body(P, t, s) { s.move.y = jump(t, .08, .74, 1.5); s.el = -.35 * bump(.2, .35, .5, .7, t); s.dust = t > .72 && t < .84 ? 2 : 0; } }],
+  volley: ['부챗살', { fire: [{ t: .4, n: 7, fan: .95, key: 'xvolley', one: 1, big: 1 }] }],
+  hop: ['물러나며 쏘기', { ghost: [0, .36], fire: [{ t: .3, key: 'xhop' }, { t: .48, key: 'xhop' }], go: t => -2.5 * sm(.02, .38, t), body(P, t, s) { s.move.y = jump(t, .02, .4, .5); s.dust = t < .1 || t > .38 && t < .5 ? 2 : 0; } }],
+  burst: ['연발', { fire: many(6, .24, .1, { key: 'xburst', aim: .05, v: 24 }) }],
+  snare: ['곰덫', { last: .28, fire: [], trap: .28, body(P, t, s) { P.hip.y -= .34 * bump(.02, .2, .34, .5, t); P.rotate(B.spine_01, euler(X, .55 * bump(.02, .2, .34, .5, t))); } }],
+  spray: ['흩뿌리기', { fire: [{ t: .28, n: 6, fan: 1.0, key: 'xspray', one: 1, far: 6, big: 1 }] }],
+  vanish: ['연막', { last: .2, free: .42, fire: [], ghost: [0, .6], smoke: .1, go: t => -2.4 * sm(.1, .4, t), body(P, t, s) { s.move.y = jump(t, .08, .42, .45); s.fade = 1 - .8 * bump(.08, .16, .5, .8, t); s.dust = t < .2 ? 3 : 0; } }],
+  heart: ['심장 꿰뚫기', { hard: .8, reach: 11, fire: [{ t: .74, key: 'xheart', v: 34, far: 12, pierce: 1, k: 6, big: 1 }] }],
+  hail: ['화살비', { hail: { t: .42, n: 16, r: 2.1 }, fire: [{ t: .42, n: 3, fan: .3, sky: 1, key: 'xhail' }], body(P, t, s) { s.el = 1.5 * bump(.05, .2, .5, .65, t); P.rotate(B.spine_01, euler(X, -.25 * bump(.05, .2, .5, .65, t))); } }],
+  snipe: ['저격', { hard: .9, reach: 13, fire: [{ t: .82, key: 'xsnipe', v: 46, far: 16, pierce: 1, k: 6, big: 1 }], body(P, t, s) { P.hip.y -= .28 * bump(0, .25, .9, 1.1, t); } }],
+  mine: ['폭발 화살', { fire: [{ t: .38, key: 'xmine', fuse: .45, boom: 1.8, red: 1 }] }],
+  stalk: ['그림자 밟기', { ghost: [0, .42], stalk: .16, fire: [{ t: .36, key: 'xstalk', v: 24, big: 1 }], body(P, t, s) { s.fade = 1 - .95 * bump(.02, .1, .2, .32, t); s.dust = t < .25 ? 2 : 0; } }],
+  venom: ['독 비수', { fire: [{ t: .34, key: 'xvenom', poison: 1, v: 22 }] }],
+  sun: ['해 떨구기', { hard: 1, sun: { t: .62, r: 2.5, lag: .55 }, fire: [{ t: .62, sky: 1, k: 5, key: 'xsun' }], body(P, t, s) { s.el = 1.6 * bump(.1, .35, .72, .9, t); P.rotate(B.spine_01, euler(X, -.25 * bump(.1, .35, .72, .9, t))); } }],
+  nine: ['아홉 빛살', { hard: 1, fire: many(9, .3, .1, { key: 'xnine', k: 5, home: 1, aim: .9, v: 15 }) }],
+  ruin: ['무너지는 하늘', { hard: 1, ruin: { t: .6, n: 5, r: 1.5 }, fire: [{ t: .6, sky: 1, k: 6, key: 'xruin' }], body(P, t, s) { s.el = 1.2 * bump(.1, .3, .7, .9, t); } }],
+  cannon: ['포격', { hard: .9, fire: [{ t: .66, key: 'xcannon', k: 6, v: 22, far: 11, boom: 2.4, big: 1 }], go: t => -.9 * sm(.66, .82, t), body(P, t, s) { s.dust = t > .66 && t < .8 ? 3 : 0; } }],
+  gloom: ['그믐밤', { ghost: [.1, .7], last: .5, gloom: { t: .36, r: 5.5, n: 3 }, fire: [], body(P, t, s) { P.hip.y -= .25 * bump(.05, .25, .5, .75, t); s.fade = 1 - .7 * bump(.1, .25, .5, .7, t); s.dust = t < .5 ? 2 : 0; } }],
+  legion: ['그림자 군단', { last: .4, hard: .7, legion: .34, fire: [], body(P, t, s) { P.rotate(B.spine_01, euler(X, .3 * bump(0, .2, .28, .36, t) - .3 * bump(.32, .42, .6, .8, t))); s.dust = t > .3 && t < .5 ? 3 : 0; } }],
+});
+export const AIM = [0, 1, 2].map(way => Object.fromEntries(Object.entries(SHOTS(way)).map(([k, [ko, o]]) => [k, shoot(way, ko, o)])));
+// 쏘다 멈추면 팔만 천천히 내린다
+const lower = { hidden: true, hot: 0, free: .04, dur: .5, ease: .2, travel: new Vector3(0, 0, 0), pose(P, t) { stand(P, t); } };
+for (const A of AIM) { A.outA = A.outB = lower; } for (const k in AIM[0]) if (!MOVES[k]) MOVES[k] = { ko: AIM[0][k].ko, atk: true, nocut: true, dur: AIM[0][k].dur, free: AIM[0][k].free, reach: 9, travel: new Vector3(0, 0, 0), pose: MOVES.idle.pose };
