@@ -31,12 +31,14 @@ function draw(kind, depth) { const w = ODDS[kind].map((v, i) => v * (1 + .03 * M
 const arm = (it, own) => it.s ? it : make(it.g, 0, Math.random() < .6 ? own : own - own % 3 + (own + 1 + Math.floor(Math.random() * 2)) % 3, Math.floor(Math.random() * 3));
 // 한 스테이지에 장비는 하나에서 둘. 보석상자에 늘 하나, 나머지 상자 가운데 많아야 하나에 하나 더. spent 는 이 스테이지의 상자에서 이미 나왔는가
 const GIFT = { box: .1, gold: .5, boss: 1 };
+// 보통 적도 아주 드물게 장비를 떨어뜨린다. 무리의 강한 놈은 조금 더
+export const DROP = { foe: .003, run: .003, big: .008, elite: .02 }, FELL = [40.79, 35, 18, 5, 1, .2, .01], /* 적이 떨어뜨린 장비의 등급(%) */ drop = (kind, depth, own = 0) => { if (Math.random() >= DROP[kind]) return null; let x = Math.random() * 100, g = FELL.findIndex(v => (x -= v) < 0); if (g < 0 || g >= LEGEND && depth < FIRST) g = 0; return arm(make(g), own); };
 export const loot = (kind, depth, own = 0, spent = false) => kind !== 'boss' && spent || Math.random() >= GIFT[kind] ? [] : [arm(make(roll(kind, depth)), own)];
 // 장비 숙련: 네 부위 모두, 장비 하나마다 따로다. 입고 싸울수록 쌓이고, 서른 단계까지 한 단계에 1%씩 으뜸 능력(공격력, 방어력, 체력, 기력 회복)이 는다. 끝까지 올려도 바로 위 등급의 새 무기보다는 약하게(등급 사이가 가장 좁은 곳이 1.37배) 맞춘다
 // 망자 하나가 5. 깊은 스테이지의 적일수록 더 준다. MASTER 는 각 단계에 닿는 데 필요한 누적치
 export const MASTER = Array.from({ length: 30 }, (_, i) => 24 * (i + 1) ** 2), STEP = .01;
 export const hone = lv => 1 + STEP * lv, wkey = it => ('ksd'[kindOf(it)] || '-') + it.g, levelOf = x => MASTER.filter(v => x >= v).length;
-export const gain = (kind, depth = 1) => ({ foe: 5, run: 5, big: 20, boss: 100, duel: 30 })[kind] * (1 + .1 * (Math.min(60, depth) - 1));
+export const gain = (kind, depth = 1) => ({ foe: 5, run: 5, big: 20, boss: 100, goal: 100, duel: 30 })[kind] * (1 + .1 * (Math.min(60, depth) - 1));
 // 숙련이 오르면 칼자국에 등급 색이 번진다: 12단계 끝자락, 21단계 절반, 30단계 전부
 export const aura = lv => lv >= 30 ? 3 : lv >= 21 ? 2 : lv >= 12 ? 1 : 0;
 // 능력치 이름과 단위. 기력 회복만 %, 나머지는 수치

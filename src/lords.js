@@ -100,7 +100,8 @@ const LORDS = [
 const hex = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
 export const HOSTS = LORDS.map(l => l.ko);
 // 스테이지의 보스: 다섯째마다 나찰, 나머지는 철귀와 열 마리가 차례로
-export const hostOf = d => { if (d % 5 === 0) return [1, 0]; const n = (d - 1 - Math.floor(d / 5)) % (LORDS.length + 1); return n ? [2, n - 1] : [0, 0]; };
+// 다섯 스테이지마다 보스. 열째마다 나찰이고, 그 사이는 차례로 돌아온다
+export const hostOf = d => { if (d % 10 === 0) return [1, 0]; const n = Math.floor(d / 10) % (LORDS.length + 1); return n ? [2, n - 1] : [0, 0]; };
 export class Lord extends Rakshasa {
   constructor(R) { super(R, { look: 2 }); this.sets = []; this.later = []; this.nul = { break() { } }; this.nul.pos = this.pos; this.be(0); }
   // 탈과 무기를 갈아입는다. 처음 쓸 때 한 번만 만든다

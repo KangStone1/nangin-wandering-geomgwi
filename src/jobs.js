@@ -40,7 +40,7 @@ export const need = l => NEED[Math.min(MAX, l)], level = x => { let l = 1; while
 export const carry = x => Math.max(x, need(Math.min(MAX, 1 + Math.floor(Math.sqrt(x / 17) * 2 / 3 + 1e-9))));
 const deep = (d, k) => 1 + k * (Math.min(60, d) - 1);
 // 맵이 작아 한 스테이지의 적이 적은 만큼 하나하나가 많이 준다
-export const exp = (kind, d = 1) => Math.round(({ foe: 8, run: 6, big: 26, boss: 120, duel: 30 })[kind] * deep(d, .15));
+export const exp = (kind, d = 1) => Math.round(({ foe: 8, run: 6, big: 26, boss: 120, goal: 120, duel: 30 })[kind] * deep(d, .15));
 // 엽전은 상자에서만 나온다
 export const coins = (kind, d = 1) => Math.max(1, Math.round(({ box: 5, gold: 7, boss: 15 })[kind] * deep(d, .05)));
 export const PRICE = [2, 4, 10, 30, 100, 300, 800];

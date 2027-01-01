@@ -40,8 +40,10 @@ const shields = []; export const shield = rank => shields[rank] ??= (() => { con
 export const flyer = () => { const b = new Build(); rod(b, 2, -.45, .5, .026); rod(b, 4, .3, .52, .034); bit(b, .4, 1, { reach: .3, tall: .24 }); return b.geo().translate(0, 0, -.2); };
 // 싸우지 않을 때 드는 자세. g 허리에서 본 손, d 날이 뻗는 쪽, e 날이 선 쪽, both 두 손, floor 끝이 땅에 닿는다. [선 자세, 움직일 때]
 const SHOULDER = { g: [-.3, .36, .2], d: [-.1, .56, -.82], e: [-.1, .82, .56] };
-export const HOLD = [null, [SHOULDER, SHOULDER], [{ g: [-.02, .2, .36], d: [0, -1, .06], e: [1, 0, 0], both: 1, floor: 1 }, SHOULDER], [{ g: [-.42, .0, .2], d: [-.3, .28, .9], e: [0, 1, -.3] }, { g: [-.42, .06, .12], d: [-.4, .2, .85], e: [0, 1, -.3] }]];
-export const DRAG = { g: [-.38, -.06, -.14], d: [-.35, -.4, -.9], e: [-.3, .8, -.3], floor: 1 };
+const DRAG = { g: [-.38, -.06, -.14], d: [-.35, -.4, -.9], e: [-.3, .8, -.3], floor: 1 }; // 칼끝을 땅에 끈다
+export const HOLD = [null, [SHOULDER, SHOULDER], [DRAG, DRAG], [{ g: [-.42, .0, .2], d: [-.3, .28, .9], e: [0, 1, -.3] }, { g: [-.42, .06, .12], d: [-.4, .2, .85], e: [0, 1, -.3] }]];
+// 대검을 등에 멘 자리: 손잡이는 오른 어깨 위, 칼끝은 왼쪽 아래. 등뼈에 붙어 함께 움직인다
+export const BACK = { o: [-.25, 1.6, -.25], d: [.56, -.82, -.1], e: [-.82, -.56, 0] };
 // 허리에 묶은 자락과 등에 두르는 망토
 export function cloths() { const ell = (rx, rz, a) => V(Math.sin(a) * rx, 0, Math.cos(a) * rz);
   const skirt = new Cloth({ rows: 10, cols: 21, closed: false, drag: .05, grav: 8, scale: SIZE, colliders: ['pel', 'thighl', 'thighr', 'calfl', 'calfr'], pad: .05, bend: .35, point: (u, t) => { const a = mix(1.0, 2 * Math.PI - 1.0, u), f = 1 + .08 * t * Math.cos(u * 9 * Math.PI * 2); return V(0, mix(1.03, .46, t), -.015).add(ell(mix(.225, .33, t) * f, mix(.19, .31, t) * f, a)); }, bind: () => [[B.pelvis, 1]], stiff: t => t === 0 ? 1 : t < .12 ? .3 : mix(.03, .003, sm(.1, .8, t)) });

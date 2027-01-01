@@ -136,11 +136,13 @@ void main(){
   else if(uId==44){ float r=fract(vUv.y*5.); if(vUv.y>.3&&fract(vUv.x*7.)<.06) discard; tone=r<.2?0.:1.+s1+(r>.75?1.:0.); if(vUv.y>.95) tone=4.; if(abs(fract(vUv.x*7.)-.53)<.07) tone=r<.55?9.:0.; if(back) tone=0.; }
   else if(uId==45){ float t=ns(vec2(vUv.x*13.,1.))*.35+ns(vec2(vUv.x*37.,4.))*.15; if(vUv.y>.62+t) discard; if(vUv.y>.4&&ns(vUv*vec2(17.,9.))>.84) discard; tone=back?11.+s1:s1*1.; }
   else if(uId==46){ tone=2.+s1+s2; if(vUv.x>.55&&vUv.x<.95) tone=5.; if(vUv.y<.02) tone=0.; if(uRage>.5&&ns(vec2(vUv.y*26.,vUv.x*5.))>.68) tone=9.; }
-  else if(uId==31){                          // 바닥 예고: vR.x 진행, vR.y 모양(0 원, 1 길, 2 충격파, 3 금)
+  else if(uId==31){                          // 바닥 예고: vR.x 진행, vR.y 모양(0 원, 1 길, 2 충격파, 3 금, 4 웅덩이, 5 버틸 자리, 6 안개)
     if(uRoom>.5&&(abs(vW.x-uBox.x)>uBox.z||abs(vW.z-uBox.y)>uBox.w)) discard; vec2 q=vUv*2.-1.; float r=length(q); vec2 g=floor(gl_FragCoord.xy/4.); float hatch=mod(g.x+g.y,4.);
     if(vR.y<.5){ if(r>1.) discard; if(r<.94&&!(r<vR.x&&hatch<1.5)&&!(abs(r-vR.x)<.03)) discard; tone=29.; }
     else if(vR.y<1.5){ bool ed=abs(q.x)>.9||abs(q.y)>.985; if(!ed&&!(vUv.y<vR.x&&hatch<1.5)) discard; tone=29.; }
     else if(vR.y<2.5){ if(abs(r-vR.x*.94)>.05*(1.2-vR.x)+.012) discard; tone=vR.z>.5?29.:25.; }
+    else if(vR.y>5.5){ float e=max(abs(q.x),abs(q.y))+.22*ns(vW.xz*.55+uTime*.1); float m=ns(vW.xz*.42+vec2(uTime*.35,-uTime*.22))*.62+ns(vW.xz*1.5-uTime*.4)*.38; float c=m*.9+vR.z*.62-smoothstep(.86,1.08,e); float y=(mod(g.x,2.)*2.+mod(g.y+g.x,2.))*.25; if(c<.55+y*.42) discard; tone=m>.64?29.:m>.42?11.:9.; } // 붉은 안개
+    else if(vR.y>4.5){ if(r>1.) discard; bool tick=abs(fract(atan(q.y,q.x)*1.9099)-.5)<.12&&r>.82; if(r<.95&&!tick&&!(r<vR.x&&hatch<1.5)&&!(abs(r-vR.x)<.03)) discard; tone=77.; } // 버틸 자리
     else if(vR.y>3.5){ float e=r+.35*ns(q*3.+floor(vR.z)); if(e>1.02||vR.x>.88&&mod(g.x+g.y,2.)<.5) discard; tone=e>.9?234.:ns(q*4.+vec2(uTime*.5,-uTime*.3))>.6?235.:ns(q*7.-uTime*.4)>.5?234.:233.; if(tone<233.5&&hatch<.5) discard; }
     else { float a=atan(q.y,q.x)+.5*ns(q*5.)-.25; float k=abs(fract(a*1.432+.3)-.5); if(r>.95*(.6+.4*h1(floor(a*1.432+.3)))||k>(1.-r)*.085+.012/max(r,.12)*.35) discard; tone=20.; } }
   else if(uId==30){                          // 사당: vR.x 재질, vUv 는 미터 단위
