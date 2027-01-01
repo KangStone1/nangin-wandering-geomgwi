@@ -28,7 +28,7 @@ const deep = (d, k) => 1 + k * (Math.min(60, d) - 1);
 export const exp = (kind, d = 1) => Math.round(({ foe: 6, run: 5, big: 22, boss: 120, duel: 30 })[kind] * deep(d, .15));
 // 엽전은 상자에서만 나온다
 export const coins = (kind, d = 1) => Math.max(1, Math.round(({ box: 5, gold: 7, boss: 15 })[kind] * deep(d, .05)));
-export const PRICE = [4, 10, 30, 90, 300, 900, 2500];
+export const PRICE = [2, 4, 10, 30, 100, 300, 800];
 // 능력치 한 점의 몫 [이름, 칸에 적는 말, 오르는 것]. 맨몸에도 1초에 체력 1 이 찬다
 export const STAT = [['힘', '공격력', { atk: 1.5 }], ['체력', '체력', { hp: 6 }], ['기력', '회복', { ki: 3 }], ['민첩', '공속', { as: 3 }]];
 export const boost = (p, s, hero = 0) => STAT.reduce((o, [, , v], i) => add(o, Object.fromEntries(Object.entries(v).map(([k, n]) => [k, n * s[i]]))), add(add(p, { regen: 1 }), BODY[hero]));
