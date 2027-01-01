@@ -1,5 +1,5 @@
 // 동작표: 모션 클립을 섞고 시간을 비틀어 낭인의 동작을 만든다. 모두 칼을 꽂은 자세에서 시작해 꽂은 자세로 끝난다.
-import { Vector3 } from 'three';
+import { Vector3, Quaternion, Matrix4 } from 'three';
 import { CLIPS, Pose, B, euler } from './rig.js';
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const bump = (a, b, c, d, t) => sm(a, b, t) * (1 - sm(c, d, t));
@@ -27,7 +27,7 @@ export const MOVES = {
     stand(P, t); const low = sm(0, .4, t); scratch.sample('Crouch_Idle_Loop', t * .5, true); P.blend(scratch, low * .8); P.rotate(B.spine_01, euler(X, low * .12)); s.rgrip = sm(.05, .32, t); s.lhand = 1 - sm(1.0, 1.1, t); s.hat = .12 + .1 * low;
     const g = t - .95; if (g > 0) { scratch.sample('Sword_Regular_A', .05 + g * 1.05); if (g > .36) { const h = g - .36; if (h > .42) scratch.sample('Sword_Regular_A_Rec', h - .42); s.hat = .1; } P.blend(scratch, sm(0, .1, g)); s.dust = g < .45 ? 1 : 0; }
     draw(s, t, 1.08); if (t > 1.3) noto(s, t, 2.3); if (t > 2.65) { scratch.copy(P); stand(P, t); P.hip.add(this.travel); scratch.blend(P, sm(2.65, 3.2, t)); P.copy(scratch); } } },
-  combo: { ko: '빠른 베기', hot: 0.32, free: 1.7, dur: 4.1, travel: end('Sword_Regular_Combo'), pose(P, t, s) {
+  combo: { ko: '빠른 베기', hot: 0.32, from: .17, pulses: [.59, 1.1], free: 1.7, dur: 4.1, travel: end('Sword_Regular_Combo'), pose(P, t, s) {
     stand(P, t); s.rgrip = sm(0, .16, t); s.lhand = 1 - sm(.1, .25, t); const c = t - .12; if (c > 0) { scratch.sample('Sword_Regular_Combo', c); P.blend(scratch, sm(0, .12, c)); } s.dust = bump(.2, .25, 1.7, 1.8, t) * .5;
     draw(s, t, .2); if (t > 1) noto(s, t, 2.75); if (t > 2.6) { scratch.copy(P); stand(P, t); P.hip.add(this.travel); scratch.blend(P, sm(2.6, 3.2, t)); P.copy(scratch); } } },
   cleave: { ko: '강한 베기', hot: .38, free: .88, dur: 2.6, travel: new Vector3(0, 0, 0), pose(P, t, s) { t *= 1.32;
@@ -75,7 +75,7 @@ export const MOVES = {
   moon: art('피의 달', { free: .86, end: 1, reach: 6.5, nocut: true, moon: { t: .3, r: 2.5 }, cut(P, t, s) { P.sample('Sword_Attack', seg(t, 0, .1, .22, .34, .66, .38, .78, .74, 1.2, .9)); P.rotate(B.spine_01, euler(X, -.22 * bump(.1, .3, .6, .75, t))); s.two = bump(.08, .2, .9, 1.05, t); s.hat = 0; } }),
   rain: art('만검', { free: .92, end: 1.05, reach: 7, nocut: true, rain: { t: .3, n: 9, r: 6.5 }, cut(P, t, s) { P.sample('Sword_Attack', seg(t, 0, .1, .2, .34, .46, .38, .6, .74, 1.1, .9)); P.hip.y += .05 * bump(.1, .3, .5, .6, t); s.dust = t > .56 && t < .7 ? 2 : 0; } }),
   cage: art('검의 감옥', { free: .74, end: .9, reach: 7, nocut: true, cage: { t: .22, fuse: .62, r: 1.7 }, cut(P, t, s) { P.sample('Sword_Regular_B', seg(t, 0, .04, .18, .1, .34, .5, .8, .56)); s.dust = t > .2 && t < .3 ? 2 : 0; } }),
-  cross: art('교차 베기', { free: .72, end: .84, wide: 1.7, reach: 3.8, lag: 0, go: t => 1.2 * sm(.1, .36, t), cut(P, t, s) { P.sample('Sword_Regular_A', seg(t, 0, .02, .16, .06, .36, .4, .9, .46)); P.rotate(B.spine_01, euler(X, .2 * bump(.1, .25, .4, .7, t))); s.dust = t > .1 && t < .4 ? 1 : 0; } }),
+  cross: art('교차 베기', { free: .72, end: .84, wide: 1.7, reach: 3.8, lag: 0, pulses: [.25], go: t => 1.2 * sm(.1, .36, t), cut(P, t, s) { P.sample('Sword_Regular_A', seg(t, 0, .02, .16, .06, .36, .4, .9, .46)); P.rotate(B.spine_01, euler(X, .2 * bump(.1, .25, .4, .7, t))); s.dust = t > .1 && t < .4 ? 1 : 0; } }),
   // 야만전사. hard 까지는 쓰러지지 않는다, hurl 던진 무기, from 부터 베인다(메고 있던 무기를 내리는 동안은 치지 않는다), light 하늘에서 떨어지는 빛, shut 방패를 앞에 세운다
   chop: art('장작 패기', { from: 0.26, free: 1.0, end: 1.12, wide: 1.2, reach: 3.6, pulses: [.56], go: t => .7 * sm(.05, .3, t) + .7 * sm(.5, .74, t), cut(P, t, s) { P.sample('Sword_Attack', seg(t, 0, .1, .16, .36, .24, .42, .36, .8, .44, .82, .62, .36, .7, .42, .82, .8, 1.3, .9)); P.rotate(B.spine_01, euler(X, .2 * (bump(.24, .36, .44, .56, t) + bump(.7, .82, .95, 1.15, t)))); s.dust = t > .3 && t < .4 || t > .76 && t < .88 ? 2 : 0; } }),
   hurl: art('도끼 던지기', { free: .72, end: 1, reach: 8, nocut: true, hurl: .3, go: t => .4 * sm(.12, .32, t), cut(P, t, s) { P.sample('Sword_Regular_A', seg(t, 0, .02, .2, .08, .34, .42, .9, .46)); P.rotate(B.spine_01, euler(X, -.2 * bump(0, .18, .24, .34, t) + .2 * bump(.26, .36, .5, .8, t))); } }),
@@ -99,3 +99,49 @@ export const MOVES = {
 for (const k of ['chop', 'hurl', 'mill', 'crash', 'quake', 'warcry', 'reap', 'impale', 'heave', 'brace', 'split', 'tempest', 'bash', 'lash', 'rush', 'orbit', 'judge', 'bless', 'rift', 'petal', 'fiend', 'rend', 'moon', 'rain', 'cage', 'sever', 'counter', 'gale', 'wraith', 'flash', 'mirror', 'triple', 'flow', 'saw', 'gore', 'flurry', 'cross', 'combo', 'cleave', 'iai', 'dash', 'whirl', 'shadow', 'dance', 'twin', 'wave', 'riposte', 'slip', 'fall']) MOVES[k].atk = true; Object.assign(MOVES.iai, { reach: 6, cx: 1.24 }); Object.assign(MOVES.dash, { reach: 6, wide: 2.4, cx: .7, ghost: [.15, .75] });
 // 후딜레이: 마지막 칼이 지나가면 곧 다음 행동으로 넘어갈 수 있다
 for (const m of Object.values(MOVES)) if (m.art) { const last = Math.max(0, ...(m.pulses || []), ...['burst', 'cleft', 'path', 'grasp', 'rift', 'moon', 'rain', 'cage', 'light'].map(k => m[k]?.t || 0), m.shot || 0, m.hurl || 0, m.cry || 0, m.bless || 0, m.fiend || 0); m.free = m.cx = Math.min(m.free, Math.max(last + .17, m.free * .8)); }
+
+// ── 무거운 무기 ──
+// 두 손으로 쥔 무기가 지나는 길을 직접 그린다. 팔은 뼈대가 따라온다.
+// 열쇠: [때, 손 x y z(골반에서, 왼쪽이 +x), 날 끝 방향 x y z, 도는 축 x y z, 빠르기]. 축을 기준으로 날이 앞서 나간다
+// 빠르기: s 천천히 들었다 멈춤, a 점점 빠르게, l 고르게, d 점점 느리게
+const EASE = { s: u => u * u * (3 - 2 * u), a: u => u * u, l: u => u, d: u => 1 - (1 - u) ** 2.4 };
+function arc(...K) { let n = null; const L = K.map(k => { const N = k.slice(7).filter(x => typeof x === 'number'); if (N.length) n = new Vector3(...N).normalize(); const d = new Vector3(k[4], k[5], k[6]).normalize(), e = n.clone().cross(d).normalize(), x = e.clone().cross(d); return { t: k[0], g: new Vector3(k[1], k[2], k[3]), q: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, e, d)), f: EASE[k.at(-1)] || EASE.s }; });
+  return t => { let i = 0; while (i < L.length - 2 && t >= L[i + 1].t) i++; const a = L[i], b = L[i + 1], u = b.f(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)))), q = a.q.clone().slerp(b.q, u); return { g: a.g.clone().lerp(b.g, u), d: new Vector3(0, 0, 1).applyQuaternion(q), e: new Vector3(0, 1, 0).applyQuaternion(q) }; }; }
+const Yx = new Vector3(0, 1, 0), twist = (P, a, lean = 0) => { P.rotate(B.spine_01, euler(Yx, a * .5)); P.rotate(B.spine_03, euler(Yx, a * .5)); if (lean) P.rotate(B.spine_01, euler(X, lean)); };
+const LEGS = 'Sword_Attack';
+// 머리 위로 들어 올려 땅까지 내려찍는 길. a 든 때, b 내려치기 시작, c 땅에 닿는 때
+const smash = (a, b, c) => [[a, -.02, .7, -.02, .05, .3, -.95, 1, 0, 0, 's'], [b, -.02, .74, -.04, 0, .2, -.98, 'l'], [b + (c - b) * .55, 0, .62, .3, 0, .85, .5, 'a'], [c, 0, -.1, .46, 0, -.62, .78, 'l']];
+const heavy = (ko, o) => Object.assign(art(ko, o), { atk: true });
+// 공격과 기술의 바탕 빠르기. 1 보다 작으면 모두가 그만큼 느긋하게 휘두르고, 느려진 만큼 한 방이 세다
+export const TEMPO = .85, pace = N => N.mv.atk || N.mv.hidden && N.name.startsWith('out') ? TEMPO : 1;
+export const HEAVY = {
+  // 세 번: 오른쪽 위에서 비껴 내리고, 몸을 되감아 가로로 쓸고, 머리 위에서 내려찍는다
+  combo: heavy('빠른 베기', { hot: .2, free: 1.84, end: 1.98, wide: 1.5, far: .1, pow: 1.1, beats: [.56, 1.08], cuts: [[.28, .47], [.8, .99], [1.45, 1.64]], thud: [1.58], go: t => .45 * sm(.2, .42, t) + .45 * sm(.72, .94, t) + .5 * sm(1.38, 1.58, t),
+    arc: arc([0, -.14, .18, .34, -.3, .5, .8, .45, .86, 0], [.22, -.27, .4, -.02, -.5, .5, -.7, 's'], [.28, -.28, .42, -.05, -.42, .5, -.76, 'l'], [.34, -.2, .36, .26, -.85, .45, .25, 'a'], [.39, 0, .2, .42, .05, 0, 1, 'l'], [.45, .2, .06, .3, .85, -.4, .3, 'l'], [.56, .26, .08, .1, .72, -.32, -.6, 'd'],
+      [.74, .28, .14, .02, .6, -.2, -.78, -.12, -.99, .05, 's'], [.8, .28, .15, .03, .68, -.2, -.7, 'l'], [.86, .2, .17, .28, .95, -.08, .3, 'a'], [.9, 0, .2, .43, 0, .05, 1, 'l'], [.96, -.2, .26, .3, -.92, .22, .3, 'l'], [1.08, -.25, .34, .12, -.7, .4, -.6, 'd'], [1.24, -.16, .6, .1, -.45, .88, -.2, 1, 0, 0, 's'], ...smash(1.4, 1.46, 1.58), [1.8, 0, -.1, .45, 0, -.62, .78, 'l'], [2, -.1, .05, .36, -.15, .1, 1, 's']),
+    cut(P, t, s) { P.sample(LEGS, seg(t, 0, .1, .24, .34, .42, .72, .58, .7, .78, .5, .94, .78, 1.1, .6, 1.42, .36, 1.58, .8, 1.86, .84, 2, .9)); twist(P, seg(t, 0, 0, .24, -.6, .3, -.62, .45, .45, .58, .6, .78, .68, .95, -.45, 1.1, -.5, 1.42, 0, 2, 0), seg(t, 0, 0, .26, -.08, .42, .16, .78, .12, .95, .1, 1.42, -.26, 1.58, .34, 1.84, .3, 2, 0)); P.hip.y -= .05 * bump(.3, .42, .7, .8, t) + .12 * bump(1.5, 1.58, 1.84, 1.98, t); s.dust = t > .32 && t < .46 || t > .84 && t < .98 ? 1.2 : t > 1.56 && t < 1.68 ? 3 : 0; s.hat = .08; } }),
+  // 몸까지 한 바퀴 돌려 크게 쓸어 낸다
+  cleave: heavy('강한 베기', { hot: .3, free: 1.0, end: 1.14, wide: 9, far: .25, pow: 1.14, cuts: [[.46, .78]], go: t => .5 * sm(.4, .7, t),
+    arc: arc([0, -.14, .18, .34, -.3, .4, .86, .12, .99, 0], [.34, -.3, .12, -.1, -.45, -.02, -.9, 's'], [.44, -.3, .12, -.12, -.35, -.05, -.94, 'l'], [.52, -.2, .18, .28, -.9, .05, .4, 'a'], [.58, 0, .22, .44, .1, .02, 1, 'l'], [.74, .1, .22, .42, .4, .05, .9, 'l'], [.9, .26, .22, .16, .9, .12, -.3, 'd'], [1.14, .1, .2, .34, .3, .4, .86, 's']),
+    cut(P, t, s) { P.sample(LEGS, seg(t, 0, .1, .36, .36, .46, .38, .6, .74, .78, .7, 1, .8, 1.2, .9)); twist(P, seg(t, 0, 0, .36, -.85, .46, -.9, .62, .4, .8, .6, 1.14, 0), seg(t, 0, 0, .4, .12, .6, .14, 1.14, 0)); s.yaw = Math.PI * 2 * sm(.47, .84, t); P.hip.y -= .12 * bump(.15, .4, .7, .95, t); s.dust = t > .46 && t < .82 ? 2 : 0; s.hat = .04; } }),
+  // 뒤로 끌며 달려들어 아래에서 퍼 올린다
+  dash: heavy('돌진 베기', { hot: .2, free: .9, end: 1.04, wide: 1.3, far: .2, pow: 1.12, cuts: [[.36, .56]], go: t => 2.5 * sm(.04, .44, t),
+    arc: arc([0, -.2, .1, .2, -.3, .1, .9, -1, 0, 0], [.14, -.3, .0, -.08, -.3, -.3, -.9, 's'], [.34, -.3, .0, -.1, -.24, -.34, -.91, 'l'], [.41, -.2, -.1, .16, -.1, -.96, .2, 'a'], [.46, -.04, .02, .42, .02, -.3, .95, 'l'], [.52, .04, .34, .42, .08, .6, .8, 'l'], [.64, .08, .62, .16, .2, .95, -.3, 'd'], [.84, .06, .6, .14, .2, .95, -.2, 'l'], [1.04, -.1, .2, .34, -.2, .5, .85, 's']),
+    cut(P, t, s) { if (t < .34) P.sample('Sprint_Loop', (t * 1.5) % .66); else P.sample(LEGS, seg(t, .34, .72, .5, .5, .8, .4, 1.1, .5)); twist(P, seg(t, 0, 0, .16, -.6, .36, -.65, .54, .35, .84, .3, 1.04, 0), seg(t, 0, .1, .16, .34, .38, .36, .56, -.2, .84, -.16, 1.04, 0)); P.hip.y -= .1 * bump(.05, .16, .4, .5, t); s.dust = t < .5 ? 2 : 0; s.hat = 0; } }) };
+// 연타를 멈추면 무기의 무게를 받아 내며 선다
+const ebb = { hidden: true, hot: 0, free: .16, dur: 1.7, ease: .34, travel: new Vector3(0, 0, 0), pose(P, t, s) { stand(P, t); s.draw = 1; P.hip.y -= .07 * bump(0, .1, .2, .5, t); noto(s, t, .5); } };
+HEAVY.outA = ebb; HEAVY.outB = ebb;
+// 야만전사의 기술도 두 손으로 쥔 무기가 길을 그린다
+const hang = (c, e) => [[c + .1, 0, -.1, .45, 0, -.62, .78, 'l'], [e, -.1, .08, .36, -.15, .2, 1, 's']], spin = (a, b) => [[a, -.04, .2, .44, -.1, .04, 1, 0, -1, 0, 's'], [b, -.04, .2, .44, -.1, .04, 1, 'l']];
+const ARCS = {
+  chop: { cuts: [[.25, .42], [.72, .9]], thud: [.36, .84], arc: arc([0, -.14, .2, .34, -.2, .6, .8, 1, 0, 0], ...smash(.2, .25, .36), [.46, 0, -.08, .45, 0, -.55, .83, 'l'], ...smash(.66, .72, .84), ...hang(.84, 1.3)) },
+  mill: { cuts: [[.12, .29], [.3, .51], [.52, .73], [.74, 1.06]], arc: arc([0, -.14, .2, .34, -.2, .4, .9, 0, -1, 0], ...spin(.1, 1.02), [1.24, -.24, .3, .2, -.7, .4, .3, 'd']) },
+  quake: { arc: arc([0, -.14, .1, .34, -.2, .3, .9, 1, 0, 0], ...smash(.3, .6, .74), ...hang(1.0, 1.5)) },
+  warcry: { arc: arc([0, -.14, .1, .34, -.3, .3, .9, 1, 0, 0], [.28, 0, .0, .34, -.9, -.1, .3, 's'], [.4, 0, .78, .1, -.95, .25, .1, 'a'], [.84, 0, .78, .1, -.95, .25, .1, 'l'], [1.1, -.12, .2, .34, -.3, .5, .8, 's']) },
+  reap: { cuts: [[.25, .47]], arc: arc([0, -.14, .18, .34, -.3, .4, .86, .15, .98, 0], [.2, -.29, .22, -.08, -.5, .1, -.85, 's'], [.25, -.3, .22, -.1, -.42, .08, -.9, 'l'], [.31, -.2, .22, .26, -.92, .1, .3, 'a'], [.36, 0, .2, .44, .05, .02, 1, 'l'], [.42, .2, .16, .3, .94, -.1, .25, 'l'], [.56, .27, .16, .08, .7, -.1, -.7, 'd'], [.9, .05, .18, .34, .2, .4, .86, 's']) },
+  impale: { arc: arc([0, -.14, .2, .3, -.1, .1, 1, 0, 1, 0], [.14, -.24, .2, -.12, .02, .02, 1, 's'], [.18, -.25, .2, -.14, .02, .02, 1, 'l'], [.28, -.03, .3, .56, 0, 0, 1, 'a'], [.52, -.03, .3, .54, 0, 0, 1, 'l'], [.86, -.14, .18, .34, -.2, .4, .9, 's']) },
+  heave: { cuts: [[.21, .42]], arc: arc([0, -.2, .1, .2, -.3, .1, .9, -1, 0, 0], [.16, -.28, .0, -.06, -.25, -.4, -.88, 's'], [.2, -.28, .0, -.08, -.2, -.45, -.87, 'l'], [.26, -.16, -.1, .2, -.08, -.96, .25, 'a'], [.31, -.02, .05, .44, .02, -.25, .96, 'l'], [.37, .04, .4, .4, .08, .7, .7, 'l'], [.5, .06, .68, .12, .15, .9, -.42, 'd'], [.95, -.12, .2, .34, -.2, .5, .85, 's']) },
+  brace: { cuts: [[.58, .8]], arc: arc([0, -.14, .18, .34, -.3, .4, .86, .15, .98, 0], [.3, -.3, .14, -.1, -.45, -.02, -.9, 's'], [.57, -.31, .14, -.12, -.35, -.05, -.94, 's'], [.64, -.2, .2, .28, -.92, .1, .3, 'a'], [.69, 0, .2, .45, .05, .02, 1, 'l'], [.76, .2, .18, .3, .94, 0, .25, 'l'], [.9, .27, .24, .06, .7, .2, -.7, 'd'], [1.25, .05, .18, .34, .2, .4, .86, 's']) },
+  split: { arc: arc([0, -.14, .2, .34, -.2, .6, .8, 1, 0, 0], ...smash(.34, .51, .63), ...hang(.95, 1.4)) },
+  tempest: { cuts: [[.15, .35], [.36, .65], [.66, .95], [.96, 1.12]], arc: arc([0, -.14, .2, .34, -.2, .4, .9, 0, -1, 0], ...spin(.12, 1.08), ...smash(1.3, 1.36, 1.46), ...hang(1.75, 2.1)) } };
+for (const k in ARCS) Object.assign(MOVES[k], ARCS[k]);

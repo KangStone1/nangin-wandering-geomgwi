@@ -1,7 +1,7 @@
 // 온라인 상대: 저쪽이 보낸 동작을 그대로 따라 하는 몸.
 // 맞았는지는 언제나 맞는 사람의 화면에서 정한다. 내가 보고 막았으면 막은 것이다.
 import { Vector3 } from 'three';
-import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { MADE } from './jobs.js'; import { play } from './sfx.js';
+import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { pace, MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { MADE } from './jobs.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r2 = v => Math.round(v * 100) / 100, num = v => typeof v === 'number' && isFinite(v);
 export class Remote extends Rival {
   spawn(x, z, yaw) { super.spawn(x, z, yaw); this.goal = V(x, 0, z); this.fix = V(0, 0, 0); this.goalYaw = yaw; this.mute = false; this.shots = []; this.drops = []; this.did = {}; this.bst = this.sst = -1; this.swung = -1; this.N.swing0 = this.N.swing; this.twice = false; }
@@ -15,7 +15,7 @@ export class Remote extends Rival {
   }
   step(dt, G) { const N = this.N, live = G.st === 'boss' && G.hp > 0;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
-    const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; N.step(dt); this.sync();
+    const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; N.step(dt * pace(N)); this.sync();
     // 저쪽 자리도 같은 걸음만큼 나아갔다고 보고, 남은 어긋남만 부드럽게 좁힌다(fix 는 다음 자세부터 드러난다)
     this.goal.x += this.pos.x - x; this.goal.z += this.pos.z - z; const g = Math.hypot(this.goal.x, this.goal.z); if (g > this.lim) this.goal.multiplyScalar(this.lim / g); this.fix.copy(this.goal).sub(this.pos); if (this.fix.length() < 2.5) this.fix.multiplyScalar(1 - Math.exp(-11 * dt)); N.base.add(this.fix); N.yaw += wrap(this.goalYaw - N.yaw) * (1 - Math.exp(-18 * dt));
     const p = V(G.P.x, 0, G.P.z), d = p.clone().sub(this.pos), D = d.length(), thru = n => ['roll', 'dash', 'fall'].includes(n.name) || n.mv.pass;
@@ -24,7 +24,7 @@ export class Remote extends Rival {
     G.arts(dt, N, this, live && !this.mute ? [G.me()] : [], (key, dir, at) => G.hitBy(this, key, dir, at)); }
   cut(G, live, d, D) { const N = this.N, m = N.mv; if (!N.live || m.loop || m.hidden || m.nocut || (m.art && N.t < .06) || N.t < N.wind || N.t > (m.free ?? 9) + .12) return; if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.mute || !live || this.hitP === N.swing) return;
     const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG + (m.far || 0) || !(G.near(o, q) <= .42 || (D < 1.9 + LONG + (m.far || 0) && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
-    G.hitBy(this, N.name === 'combo' && N.t > 1.1 ? 'combo3' : N.name === 'dance' && N.t > 1.6 ? 'danceF' : N.name === 'petal' && N.t > 1.05 ? 'petalF' : N.name, D > .02 ? d.clone().normalize() : V(0, 0, 1), G.pose.p[B.spine_02].clone()); }
+    G.hitBy(this, N.name === 'combo' && N.t > (m.beats?.[1] ?? 1.1) ? 'combo3' : N.name === 'dance' && N.t > 1.6 ? 'danceF' : N.name === 'petal' && N.t > 1.05 ? 'petalF' : N.name, D > .02 ? d.clone().normalize() : V(0, 0, 1), G.pose.p[B.spine_02].clone()); }
 }
 export { SCALE, r2 };
 // 한 판 전체의 규칙. 방을 연 쪽(host)이 승패를 정하고, 둘 다 같은 말을 듣는다

@@ -5,10 +5,13 @@ export const SLOT = [{ ko: '무기', stat: '공격' }, { ko: '머리', stat: '�
 const POW = [10, 18, 30, 46, 68, 95, 130];
 const NAME = [null, ['낡은 삿갓', '엮은 삿갓', '비구름 삿갓', '그늘 삿갓', '망령의 삿갓', '해무리 삿갓', '눈먼 신의 삿갓'], ['해진 도포', '누빈 도포', '달빛 도포', '밤안개 도포', '귀신의 도포', '새벽의 도포', '피에 젖은 가사'], ['해진 짚신', '엮은 짚신', '물결 나막신', '그림자 버선', '도깨비 나막신', '구름 밟는 신', '재가 된 짚신']];
 // 무기는 갈래(0 도, 1 귀검, 2 쌍검)마다 세 종류: 0 고른 것, 1 가볍고 빠른 것, 2 무겁고 긴 것(쌍도만은 카타나와 같은 길이와 빠르기). 번호 끝에 적는다: 없음·-0a·-0c, -1·-1a·-1c, -2·-2a·-2c
-export const TYPE = [['환도', '카타나', '태도'], ['혈검', '요검', '귀도'], ['쌍검', '쌍단검', '쌍도'], ['큰도끼', '손도끼', '양날도끼'], ['대검', '장검', '참마검'], ['도리깨', '편곤', '철구']], FEEL = [['손에 익은 칼', '얇고 빠르다', '땅에 끌릴 만큼 길다'], ['피를 더 빨아들인다', '뱀처럼 빠르다', '무겁고, 심한 출혈을 일으킨다'], ['곧고 고르다', '짧지만 가장 빠르다', '휘어 베고 빠르다'], ['찍으면 피가 난다', '한 손에 들고 빠르다', '무겁고, 심한 출혈을 일으킨다'], ['넓고 묵직하다', '좁고 빠르다', '땅에 끌릴 만큼 길고 무겁다'], ['방패와 함께 든다', '짧고 빠르게 친다', '사슬이 길고 무겁다']];
-// heft 는 공격력에 더하는 %, as 는 공격속도. 빠르기와 세기를 곱하면 셋이 거의 같다. 흡혈은 준 피해의 %, bl 은 벨 때 출혈이 날 확률
-const FORM = [[{}, { heft: -10, as: 24 }, { heft: 14, as: -24 }], [{}, { heft: -10, as: 24 }, { heft: 12, as: -26 }], [{}, { heft: -15, as: 38 }, { heft: -10, as: 24 }], [{ heft: 12, as: -16 }, { heft: -4, as: 14 }, { heft: 24, as: -40 }], [{ heft: 16, as: -22 }, { heft: 2, as: 4 }, { heft: 30, as: -46 }], [{ heft: 2, as: -8 }, { heft: -8, as: 18 }, { heft: 16, as: -32 }]];
+export const TYPE = [['환도', '카타나', '태도'], ['혈검', '요검', '귀도'], ['쌍검', '쌍단검', '쌍도'], ['큰도끼', '손도끼', '양날도끼'], ['대검', '장검', '참마검'], ['도리깨', '편곤', '철구']];
+// 무게. 가벼우면 빠르고 약하게, 무거우면 느리고 세게. 빠르기와 세기는 모두 여기서 나온다
+const WEIGHT = [[5, 3, 9], [5, 3, 10], [5, 2, 3], [12, 6, 17], [14, 8, 20], [11, 7, 16]], swift = w => w < 5 ? 8 * (5 - w) : -2.4 * (w - 5), FORM = WEIGHT.map(L => L.map(w => ({ wt: w, slow: swift(w), heft: Math.round((10000 / (100 + swift(w)) - 100 + Math.max(0, w - 5) * .5) * 10) / 10 })));
+// slow 는 공격속도에, heft 는 공격력에 곱하는 %. 흡혈은 준 피해의 %, bl 은 벨 때 출혈이 날 확률
 const PRE = [['무뎌진', '다듬은', '푸른 서리', '밤울음', '귀살', '해를 벤', '신을 벤'], ['이 빠진', '거친', '푸른 송곳니', '밤을 긁는', '귀신 이빨', '해를 씹은', '신을 뜯은'], ['낡은', '벼린', '서리', '밤나비', '도깨비', '해와 달', '신을 가른'], ['녹슨', '벼린', '서릿발', '피에 젖은', '용살', '해를 찍은', '신을 쪼갠'], ['무딘', '두꺼운', '강철', '맹수의', '거인의', '새벽을 여는', '신을 벤'], ['나무', '쇠테', '서리', '망루의', '성벽의', '빛나는', '신을 부순']];
+export const paceOf = it => Math.round(200 * (1 + swift(weightOf(it)) / 100));
+export const weightOf = it => it.s ? 0 : WEIGHT[kindOf(it)][formOf(it)];
 const tail = it => /-([0-5])([ac]?)$/.exec(it.i);
 export const kindOf = it => it.s ? 0 : +(tail(it)?.[1] || 0), formOf = it => it.s ? 0 : { a: 1, c: 2 }[tail(it)?.[2]] || 0;
 // 그림 한 장에서 몇째 줄인가
@@ -36,7 +39,7 @@ export const aura = lv => lv >= 30 ? 3 : lv >= 21 ? 2 : lv >= 12 ? 1 : 0;
 // 능력치 이름과 단위. 기력 회복만 %, 나머지는 수치
 export const TERM = { atk: '공격력', def: '방어력', hp: '체력', regen: '체력 재생', ki: '기력 회복', mv: '이동속도', as: '공격속도', steal: '흡혈', bl: '출혈 확률', kill: '처치 시 체력', php: '패링 시 체력', pki: '패링 시 기력', spend: '기술 기력 소모', boss: '보스 상대 공격력', ap: '공격력', cut: '피해 감소', crit: '치명타 확률', cd: '치명타 데미지', asp: '공격속도', msp: '이동속도' };
 // 공격력은 A 한 번의 평균 피해, 방어력은 맞을 때마다 덜어 내는 피해다. 맨몸의 공격력이 17, 속도 200 이 기본 빠르기
-export const ATK = 17, BARE = { atk: 17, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, bl: 0, kill: 0, php: 0, pki: 0, spend: 0, boss: 0, ap: 0, cut: 0, crit: 0, cd: 0, asp: 0, msp: 0, heft: 0 };
+export const ATK = 17, BARE = { atk: 17, def: 0, hp: 100, regen: 0, ki: 0, mv: 200, as: 200, steal: 0, bl: 0, kill: 0, php: 0, pki: 0, spend: 0, boss: 0, ap: 0, cut: 0, crit: 0, cd: 0, asp: 0, msp: 0, heft: 0, slow: 0, wt: 0 };
 export const CRIT = 150; // 치명타 데미지의 기본(%)
 // 장비 하나가 주는 것. 무기 공격력, 머리 방어력, 몸 체력과 재생, 신발 기력 회복과 이동속도. 톱칼은 흡혈. 영웅 이상은 가끔 부가 옵션 하나가 더 붙는다
 // 번호에서 뽑는 0~99. 같은 장비는 늘 같은 값이라 저장할 것이 늘지 않는다
@@ -56,7 +59,7 @@ export const add = (o, v) => { const s = { ...o }; for (const k in v) s[k] = Mat
 export const power = (worn, lv = []) => worn.filter(Boolean).reduce((o, it) => add(o, gives(it, lv[it.s] || 0)), BARE);
 export const unit = k => PCTS.includes(k) ? '%' : '', sign = k => k === 'cut' || k === 'spend' ? '-' : '+', show = (k, v) => `${TERM[k]} ${v < 0 ? '' : sign(k)}${v}${unit(k)}`, effect = (it, lv = 0, all = true) => Object.entries(all ? gives(it, lv) : main(it, lv)).filter(([k]) => TERM[k]).map(([k, v]) => show(k, v)).join(' · ');
 // 장비의 % 를 모두 더해 실제 수치에 한 번에 곱한다
-export const settle = p => { const r = (v, k) => Math.round(v * (100 + k)) / 100, one = v => Math.round(v * 10) / 10; return { ...p, atk: one(r(p.atk, p.ap + p.heft)), as: one(r(p.as, p.asp)), mv: one(r(p.mv, p.msp)) }; };
+export const settle = p => { const r = (v, k) => Math.round(v * (100 + k)) / 100, one = v => Math.round(v * 10) / 10; return { ...p, atk: one(r(r(p.atk, p.ap), p.heft)), as: one(r(r(p.as, p.asp), p.slow)), mv: one(r(p.mv, p.msp)) }; };
 // 받는 피해: 방어력만큼 덜어 내고, 적어도 1
 export const soak = (n, def) => Math.max(1, Math.round(n - def));
 // 걸 수 있는 것: 능력치가 높은 순서로 셋 안에 들고, 전설 이상인 것

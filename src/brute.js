@@ -25,7 +25,7 @@ const FORGE = [
     { len: 1.06, make(b) { hiltOf(b, .28, .24); sword(b, 1.06, .062, { tip: .26 }); } },
     { len: 1.66, make(b) { hiltOf(b, .42, .34); sword(b, 1.66, .165, { teeth: 1, tip: .16, hook: 1 }); } }],
   [{ len: 1.0, shaft: .52, chain: .22, ball(b) { b.add(new THREE.SphereGeometry(.105, 10, 8), 4, null, false); spikes(b, .1, .075, 14); }, make(b) { grip(b, .52); } },
-    { len: .92, shaft: .5, chain: .12, ball(b) { rod(b, 2, -.05, .3, .03); for (const z of [-.05, .1, .26]) rod(b, 4, z, z + .05, .043); }, rod: 1, make(b) { grip(b, .5); } },
+    { len: 1.5, shaft: .94, chain: .12, ball(b) { rod(b, 2, -.05, .44, .032); for (const z of [-.05, .11, .27, .41]) rod(b, 4, z, z + .05, .046); }, rod: 1, make(b) { grip(b, .94); rod(b, 2, -.5, -.26, .025); rod(b, 4, -.54, -.5, .036); for (const z of [.3, .58]) rod(b, 4, z, z + .03, .031); } },
     { len: 1.2, shaft: .5, chain: .4, ball(b) { b.add(new THREE.IcosahedronGeometry(.17, 1), 4, null, false); b.add(new THREE.CylinderGeometry(.178, .178, .05, 12), 3, null, false); spikes(b, .165, .12, 18); }, make(b) { grip(b, .5, 1); } }]];
 function hiltOf(b, l, w) { rod(b, 5, -l, .02, .027); wraps(b, 4, -l + .02, -.02, 5, .031); b.add(new THREE.SphereGeometry(.045, 8, 6), 4, at(0, 0, -l - .02), false); b.box(4, 0, 0, .045, .07, w, .05, 0, 0, false); for (const s of [-1, 1]) b.box(3, 0, s * w * .5, .06, .078, .05, .08, 0, 0, false); }
 function grip(b, L, gold) { rod(b, 2, -.26, L, .025); wraps(b, 5, -.2, .1, 4, .03); rod(b, gold ? 3 : 4, L - .07, L + .02, .037); rod(b, gold ? 3 : 4, -.3, -.26, .036); }

@@ -1,6 +1,6 @@
 // 검은 낭인: 같은 몸, 같은 검술로 맞서는 상대. 사람처럼 간격을 재고, 막고, 구르고, 되받아친다.
 import { Vector3 } from 'three';
-import { Ronin, BLADE, LONG } from './ronin.js'; import { MOVES } from './moves.js'; import { B } from './rig.js'; import { play } from './sfx.js';
+import { Ronin, BLADE, LONG } from './ronin.js'; import { pace, MOVES } from './moves.js'; import { B } from './rig.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ATK = ['iai', 'combo', 'cleave', 'dash'];
 export const SCALE = .42; const DMG = { iai: 29, combo: 7, combo3: 13, cleave: 18, dash: 13 };
 export class Rival {
@@ -34,7 +34,7 @@ export class Rival {
     }
     if (this.push.lengthSq() > 1e-4) { N.base.addScaledVector(this.push, dt); this.push.multiplyScalar(1 - 6 * dt); }
     if (!this.dead && D < .85 && D > .01 && !['roll', 'dash'].includes(N.name) && !['roll', 'dash'].includes(G.N.name)) N.base.addScaledVector(d, -(.85 - D) / D * .3);
-    N.step(dt); this.sync(); this.ring();
+    N.step(dt * pace(N)); this.sync(); this.ring();
     // 칼이 닿았는지
     if (!this.dead && N.live && !N.mv.loop && !N.mv.hidden) { if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.hitP !== N.swing && free) { const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.2), off = Math.abs(wrap(to - N.yaw)); if (G.near(o, q) < .36 || (D < 1.8 + LONG && off < (N.name === 'dash' ? 1.8 : .9))) { this.hitP = N.swing; const k = N.name === 'combo' && N.t > 1.1 ? 'combo3' : N.name; G.struck(this, DMG[k] || 7, d.normalize(), k === 'iai', true); } } }
   }
