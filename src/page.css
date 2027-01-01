@@ -172,3 +172,16 @@ body{--l:max(20px,var(--sl));--r:max(20px,var(--sr));--b:calc(var(--sb)*.5)}
 .work{display:flex;gap:6px;margin-top:6px}.work .hone{flex:1;min-width:0;align-content:center}.work button{padding:0 12px;min-height:44px;font:700 14px/1.25 G14;white-space:nowrap}.work button small{display:block;font:700 12px/1.2 G11;color:inherit}.work button:disabled{opacity:.45}.work .on2{background:var(--paper);color:var(--ink)}.tile em,.slot em{position:absolute;right:2px;bottom:2px;padding:0 3px;font:700 12px/14px G11;background:#0a0b12;color:#ffcc2a}.slot em{top:2px;bottom:auto}
 @media(min-width:900px) and (min-height:501px){#panel .kit:has(~#info .hone){height:230px}#panel .kit:has(~#info .opts){height:200px}}
 #todo{transition:font-size .25s}#todo.big{font-size:20px}@media(max-width:760px) and (orientation:portrait){#todo.big{right:50%;transform:translateX(50%);top:calc(184px + var(--t))}}
+
+/* 튜토리얼 */
+#tut{position:absolute;left:50%;transform:translateX(-50%);top:calc(18px + var(--t));width:340px;padding:10px 14px 12px;text-align:center;pointer-events:auto}#tut h2{font:700 24px/1.4 G11}#tut p{font:14px/1.5 G14;color:#c5c8cc}
+#tut .dots{display:flex;gap:4px;justify-content:center;margin-bottom:6px}#tut .dots i{width:10px;height:4px;background:var(--edge)}#tut .dots i.on{background:var(--paper)}
+#tutx{position:absolute;right:82px;top:calc(18px + var(--t));height:46px;font-size:14px;padding:0 12px;color:#c5c8cc}#tut.cue h2{color:var(--red)}#tut.ok h2{color:#7ce8d8}
+#tut .opt{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#tut .opt.o-hero{grid-template-columns:repeat(5,1fr)}#tut .opt.o-job{grid-template-columns:repeat(4,1fr)}#tut .opt:not(:empty){margin-top:10px}#tut .opt button{padding:0 6px;background:#272a3c;font-size:14px}#tut .opt button[aria-pressed=true]{background:var(--paper);color:var(--ink)}#tut .opt .wide{grid-column:1/-1}#tut .opt .pri{background:var(--paper);color:var(--ink);box-shadow:none}
+body.tut #drill,body.tut #swap,body.tut #gb,body.tut #gc,body.tut #cmds,body.tut #key{display:none}
+body.tut.hero .life,body.tut.hero #joy,body.tut.hero #atk{visibility:hidden}body.tut.hero #tut{top:auto;bottom:calc(18px + var(--b));width:min(480px,calc(var(--vw)*100 - 32px))}
+.hint{animation:hint .8s steps(2) infinite}@keyframes hint{50%{box-shadow:0 0 0 5px #7ce8d8}}
+@media(max-width:760px) and (orientation:portrait){#tut{top:calc(88px + var(--t));width:calc(var(--vw)*100 - 32px)}#tut .opt button{padding:0 2px}}
+/* 낮은 화면에서는 고르는 창을 오른쪽에 세워 캐릭터를 가리지 않는다 */
+@media(max-height:500px) and (orientation:landscape){body.tut.hero #tut{left:auto;right:var(--r);transform:none;width:300px;bottom:calc(22px + var(--b))}body.tut.hero #tut .opt{grid-template-columns:repeat(2,1fr)}body.tut.hero #tut .opt button:nth-child(5){grid-column:1/-1}#tutx{right:calc(var(--r) + 62px)}}
+@media(prefers-reduced-motion:reduce){.hint{animation:none;box-shadow:0 0 0 5px #7ce8d8}}
