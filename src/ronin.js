@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Pose, BONES, B, MESH, basisQ, euler, skin } from './rig.js';
 import { Cloth } from './cloth.js';
-import { WALK, AIM, HEAVY, BRUTE, MOVES, noto } from './moves.js'; import { heroOf, route, rankOf } from './jobs.js'; import { garb } from './garb.js'; import * as BR from './brute.js'; import { face, MAKE } from './lady.js'; import * as HU from './hunter.js'; import * as FI from './fighter.js'; import { STYLE } from './strikes.js';
+import { CHAIN, WALK, AIM, HEAVY, BRUTE, MOVES, noto } from './moves.js'; import { heroOf, route, rankOf } from './jobs.js'; import { garb } from './garb.js'; import * as BR from './brute.js'; import { face, MAKE } from './lady.js'; import * as HU from './hunter.js'; import * as FI from './fighter.js'; import { STYLE } from './strikes.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
 // 단위 m. 날 석 자(91cm): 흔한 우치가타나(두 자 서 치, 약 70cm)보다 긴 장검. LONG 은 닿는 거리에 더하는 몫
 export const BLADE = .91, HILT = .31, LONG = BLADE - .78; const curve = (z, c = 1) => -.07 * c * (z / BLADE) * Math.abs(z / BLADE);
@@ -86,7 +86,8 @@ export class Ronin {
     if (this.hunt === 1) { const [n, bend, h, sag, set] = this.string, tip = z => s.o.clone().addScaledVector(s.d, z * h * (1 - .08 * (bend - 1))).addScaledVector(s.e, sag * bend); this.blade.matrix.scale(V(1, bend, 1 - .08 * (bend - 1))); line(A, tip(1), n); line(B2, tip(-1), n); this.nock.visible = on && set; if (set) { const d = s.o.clone().addScaledVector(s.e, .0).sub(n).normalize(), e = s.d.clone().addScaledVector(d, -s.d.dot(d)).normalize(); this.nock.matrix.copy(this.frame(n.clone().addScaledVector(d, .36), d, e).m); } }
     else { const [w, z, y] = this.ends, set = this.string[4], x = s.e.clone().cross(s.d), nut = s.o.clone().addScaledVector(s.d, set ? .07 : z + .02).addScaledVector(s.e, y + .02), tip = k => s.o.clone().addScaledVector(s.d, z).addScaledVector(s.e, y).addScaledVector(x, k * w); line(A, tip(1), nut); line(B2, tip(-1), nut); this.nock.visible = on && set; if (set) this.nock.matrix.copy(this.frame(s.o.clone().addScaledVector(s.d, .28).addScaledVector(s.e, .045), s.d, s.e).m); } }
   // 지금 든 무기로 이 동작을 할 때의 표
-  moveOf(name) { return this.fist && STYLE[this.fist - 1][name] || this.hunt && AIM[this.hunt - 1][name] || this.hero && this.savage(name) || this.heavy && HEAVY[name] || MOVES[name]; }
+  chainOf() { const j = this.job || 0, h = heroOf(j); return j % 10 ? route(j) : h && 1 + 3 * h; }
+  moveOf(name) { if (CHAIN[name]) return CHAIN[name][this.chainOf()] || CHAIN[name][0]; return this.fist && STYLE[this.fist - 1][name] || this.hunt && AIM[this.hunt - 1][name] || this.hero && this.savage(name) || this.heavy && HEAVY[name] || MOVES[name]; }
   // 야만전사: 평타는 휘두를 때마다 벌이 바뀐다. 가벼운 무기는 평타만 한 손 칼처럼 쓴다
   savage(name) { const m = BRUTE[name]; if (!Array.isArray(m)) return m; if (this.form === 1 && this.hero > 1) return null; const L = m[this.hero - 1]; return L[(this.turns?.[name] || 0) % L.length]; }
   // 두 손으로 드는가, 무거운 무기의 동작을 쓰는가(2 두 손, 1 한 손 도리깨)

@@ -99,6 +99,9 @@ const ROAR = { whirl: '휩쓸기', shadow: '들소 돌격', dance: '미친 듯�
 // 이 직업이 부르는 이름
 export const called = (c, job) => { if (job < 20) return job > 9 && ROAR[c.id] || c.ko; if (job > 29) return SPAR[c.id]?.[job % 10 ? (job % 10 - 1) % 3 : 0] || c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
+// 이음 기술: 커맨드를 맞힌 뒤 A 나 B 를 누르면 한 번 이어진다. 이름은 갈래 차례(낭인, 검객…기공사)
+export const LINKS = { A: { id: 'linkA', cost: 6, ko: ['이어 베기', '돌아 베기', '할퀴기', '나비 베기', '되찍기', '칼끝 밀기', '턱 올려치기', '물러나며 세 발', '세 발 긁기', '부채 던지기', '이어 치기', '맞돌려 차기', '세 기탄'] }, B: { id: 'linkB', cost: 12, ko: ['내려 가르기', '가로지르기', '피보라', '교차 낙하', '통나무 베기', '땅 쪼개기', '철추 낙하', '꿰는 화살', '터지는 화살', '내리꽂기', '땅 꺼뜨리기', '초승 내려차기', '태극포'] } };
+export const ULTS = ['무명난무', '무심일도', '백귀야행', '만천화우', '피바람', '천지개벽', '천둥 망치', '유성우', '일제 포격', '천 개의 비도', '파천황권', '승룡선풍', '천수관음'];
 // 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
 const plain = id => CMD[id].seq.replace('>', '');
 export const live = (hist, build) => { const h = hist.join(''); return build.some(id => plain(id).startsWith(h)); };
