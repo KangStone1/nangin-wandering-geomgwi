@@ -1,5 +1,5 @@
 // 오늘의 목표: 날마다 셋. 채우면 그 자리에서 냥을 준다
-export const PAY = 20, GOALS = { kill: ['적 처치', 80], clear: ['스테이지 깨기', 5], boss: ['보스 처치', 1], chest: ['상자 열기', 4], parry: ['패링', 12], dodge: ['구르기로 피하기', 12], ult: ['궁극기 쓰기', 4], risk: ['위험한 길 깨기', 2], perk: ['부적 얻기', 5] };
+export const PAY = 20, GOALS = { kill: ['적 처치', 80], clear: ['스테이지 깨기', 5], boss: ['보스 처치', 1], chest: ['상자 열기', 4], parry: ['패링', 12], dodge: ['구르기로 피하기', 12], ult: ['궁극기 쓰기', 4], risk: ['위험한 길 깨기', 2], perk: ['부적 얻기', 1] };
 export const today = (t = new Date()) => t.getFullYear() * 1e4 + (t.getMonth() + 1) * 100 + t.getDate();
 // 같은 날이면 누구에게나 같은 셋
 export function goalsOf(d) { let s = d % 2147483646 + 1; const L = Object.keys(GOALS), rnd = () => (s = s * 48271 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) rnd(); for (let i = L.length - 1; i; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, 3); }

@@ -39,6 +39,11 @@ export const loot = (kind, depth, own = 0, spent = false) => kind !== 'boss' && 
 export const MASTER = Array.from({ length: 30 }, (_, i) => 24 * (i + 1) ** 2), STEP = .01;
 export const hone = lv => 1 + STEP * lv, wkey = it => ('ksd'[kindOf(it)] || '-') + it.g, levelOf = x => MASTER.filter(v => x >= v).length;
 export const gain = (kind, depth = 1) => ({ foe: 5, run: 5, big: 20, boss: 100, goal: 100, duel: 30 })[kind] * (1 + .1 * (Math.min(60, depth) - 1));
+// 강화: +10 까지. 실패는 없고 단계가 오를수록 비싸다. 값은 등급과 상관없어서 낮은 등급에 했다가 옮겨도 이득이 없다
+// UP 은 한 단계마다 으뜸 능력(공격력, 방어력, 체력, 기력 회복)에 더하는 수치. 등급 순서. 장비의 it.u 가 지금 단계
+export const TOP = 10, COST = [5, 10, 15, 25, 35, 50, 70, 95, 130, 165], UP = [[.2, .4, .6, .9, 1.2, 1.7, 2.3], [.1, .2, .3, .5, .7, 1, 1.4], [.3, .5, 1, 1.5, 2, 2.8, 3.8], [.2, .3, .5, .8, 1.2, 1.6, 2.2]], move = u => 5 * u;
+// 강화한 무기의 빛: +5 는 1, +10 은 2
+export const shine = it => (it?.u || 0) >= TOP ? 2 : (it?.u || 0) >= 5 ? 1 : 0;
 // 숙련이 오르면 칼자국에 등급 색이 번진다: 12단계 끝자락, 21단계 절반, 30단계 전부
 export const aura = lv => lv >= 30 ? 3 : lv >= 21 ? 2 : lv >= 12 ? 1 : 0;
 // 능력치 이름과 단위. 기력 회복만 %, 나머지는 수치
@@ -55,7 +60,7 @@ const COUNT = [1, 4, 5, 6], FEW = [[1, 2], [2, 3], [3, 4], [4, 5]], SPAN = { ap:
   boss: FEW, spend: FEW, kill: FEW, php: [[2, 3], [3, 5], [4, 6], [6, 8]], pki: [[5, 7], [7, 10], [9, 12], [12, 15]] };
 const PCTS = ['ki', 'steal', 'bl', 'ap', 'cut', 'crit', 'cd', 'asp', 'msp'], mix = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ h >>> 16) >>> 0; };
 export function extras(it) { const g = it.g - 3; if (g < 0 || !g && luck(it.i) >= 30) return []; return Object.keys(SPAN).map(k => [mix(k + it.i), k]).sort((a, b) => a[0] - b[0]).slice(0, COUNT[g]).map(([, k]) => { const [a, b] = SPAN[k][g]; return [k, a + mix(it.i + k) % (b - a + 1)]; }); }
-function main(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), h = v => Math.round(v * hone(lv) * 10) / 10, o = [{ atk: h(r(p * .5)) }, { def: h(r(p * .3)) }, { hp: h(r(p * .8)) }, { ki: h(r(p / 2)), mv: r(p / 5) }][it.s]; if (!it.s) Object.assign(o, FORM[kindOf(it)][formOf(it)]); if (kindOf(it) === 3) o.bl = (formOf(it) === 2 ? [10, 11, 12, 14, 16, 18, 20] : [4, 5, 5, 6, 7, 8, 10])[it.g]; if (kindOf(it) === 8) o.bl = (formOf(it) === 2 ? [10, 11, 12, 14, 16, 18, 20] : [4, 5, 5, 6, 7, 8, 10])[it.g]; if (kindOf(it) === 5) o.def = [2, 3, 5, 7, 10, 14, 19][it.g]; /* 방패 */ if (kindOf(it) === 1) { const v = (formOf(it) ? [2, 2, 3, 3, 5, 6, 8] : [4, 5, 7, 8, 10, 12, 14])[it.g]; if (v) o.steal = v; o.bl = (formOf(it) === 2 ? [12, 14, 16, 18, 20, 22, 25] : [5, 6, 7, 8, 9, 10, 12])[it.g]; } return o; }
+function main(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), h = v => Math.round((v * hone(lv) + (it.u || 0) * UP[it.s][it.g]) * 10) / 10, o = [{ atk: h(r(p * .5)) }, { def: h(r(p * .3)) }, { hp: h(r(p * .8)) }, { ki: h(r(p / 2)), mv: r(p / 5) }][it.s]; if (!it.s) Object.assign(o, FORM[kindOf(it)][formOf(it)]); if (kindOf(it) === 3) o.bl = (formOf(it) === 2 ? [10, 11, 12, 14, 16, 18, 20] : [4, 5, 5, 6, 7, 8, 10])[it.g]; if (kindOf(it) === 8) o.bl = (formOf(it) === 2 ? [10, 11, 12, 14, 16, 18, 20] : [4, 5, 5, 6, 7, 8, 10])[it.g]; if (kindOf(it) === 5) o.def = [2, 3, 5, 7, 10, 14, 19][it.g]; /* 방패 */ if (kindOf(it) === 1) { const v = (formOf(it) ? [2, 2, 3, 3, 5, 6, 8] : [4, 5, 7, 8, 10, 12, 14])[it.g]; if (v) o.steal = v; o.bl = (formOf(it) === 2 ? [12, 14, 16, 18, 20, 22, 25] : [5, 6, 7, 8, 9, 10, 12])[it.g]; } return o; }
 export const gives = (it, lv = 0) => ({ ...main(it, lv), ...Object.fromEntries(extras(it)) });
 // 고를 때의 값어치: 으뜸 능력에 부가 옵션을 조금 얹는다
 export const worth = (it, lv = 0) => { const e = extras(it); return Object.values(main(it, lv))[0] * (1 + .05 * e.length + e.reduce((a, [k, v]) => a + (['ap', 'asp', 'crit'].includes(k) ? v / 100 : 0), 0)); };
