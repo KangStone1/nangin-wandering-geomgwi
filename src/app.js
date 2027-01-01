@@ -210,6 +210,8 @@ $('#tf').onclick = () => { showFps = !showFps; flag('#tf', showFps); $('#fps').t
 const tut = $('#tut'), coarse = matchMedia('(pointer:coarse)').matches, newbie = () => !log.exp && !log.deep && !log.hero && !log.clear, seenTut = () => read('nangin_tut') === 1; let mineToo = false;
 const guide = new Guide(G, (s, cue, ok) => {
   const k = guide.keys(coarse), i = STEPS.indexOf(s), box = tut.querySelector('.opt'), p = tut.querySelector('p'), at = heroOf(log.job);
+  // 제 커맨드에서 돌진을 빼 둔 사람도 배울 수 있게, 배우는 동안은 처음의 커맨드를 쥔다. 기록(log.build)은 건드리지 않는다
+  const art = s.id === 'job' && CMDS.find(c => c.job && c.job === log.job); G.build = ['job', 'end'].includes(s.id) ? art ? [art.id, ...log.build.filter(i => CMD[i].seq !== art.seq)].slice(0, SLOTS) : log.build : [...START];
   document.body.classList.toggle('hero', s.id === 'hero'); tut.className = `box${cue ? ' cue' : ok ? ' ok' : ''}`;
   tut.querySelector('.dots').innerHTML = STEPS.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('');
   tut.querySelector('h2').textContent = cue ? '지금!' : ok ? '좋다' : s.ko; p.textContent = s.txt(k); box.className = 'opt o-' + s.id;
@@ -219,11 +221,11 @@ const guide = new Guide(G, (s, cue, ok) => {
   if (s.id === 'hero') box.innerHTML = ALL.map(h => btn(`data-h="${h}"`, JOBS[h * 10][0], h === at)).join('') + btn('data-go', `${josa(JOBS[at * 10][0], '으로', '로')} 시작`, undefined, 'wide pri');
   else if (s.id === 'job') box.innerHTML = [1, 2, 3].map(q => at * 10 + q).map(j => btn(`data-j="${j}"`, JOBS[j][0], j === log.job)).join('') + btn('data-go', '다음');
   else box.innerHTML = s.id === 'end' ? btn('data-end="1"', '던전으로', undefined, 'pri') + btn('data-end="0"', '홈으로') : '';
-  if (s.id === 'job') { const c = CMDS.find(c => c.job && c.job === log.job); if (c) p.innerHTML = `${caps(c)} ${called(c, log.job)}<br>${JOBS[log.job][3]}`; }
+  if (art) p.innerHTML = `${caps(art)} ${called(art, log.job)}<br>${JOBS[log.job][3]}`;
   $('#tutx').hidden = s.id === 'end' || !guide.on;
 });
 function teach() { if (gated) return; mineToo = newbie(); store('nangin_tut', 1); begin('dojo'); kindOf = 'maze'; document.body.classList.add('tut'); tut.hidden = false; guide.start(); N.yaw = R.yaw; }
-function untut() { if (!guide.on) return; guide.stop(); tut.hidden = $('#tutx').hidden = true; document.body.classList.remove('tut', 'hero'); for (const e of $$('.hint')) e.classList.remove('hint'); }
+function untut() { if (!guide.on) return; guide.stop(); G.build = log.build; tut.hidden = $('#tutx').hidden = true; document.body.classList.remove('tut', 'hero'); for (const e of $$('.hint')) e.classList.remove('hint'); }
 // 끝내기: 먼저 제 모습으로 돌아간 뒤, 처음 온 사람이면 고른 캐릭터로 바꾼다
 function endTut(dungeon) { const h = heroOf(log.job); home(); if (mineToo && h !== log.hero) { swapHero(h); openTab(null); } if (dungeon) begin('maze'); }
 tut.onclick = e => {

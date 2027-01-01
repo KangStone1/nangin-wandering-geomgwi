@@ -21,7 +21,7 @@ export class Guide {
   start() { this.on = true; for (const d of this.G.dummies) d.onHit = () => this.hit(); this.go(0); }
   stop() { if (!this.on) return; this.on = false; for (const d of this.G.dummies) d.onHit = null; this.near = 1; this.foe?.show(false); if (this.foe) this.foe.on = false; this.foe = null; }
   go(i) { const G = this.G; this.i = i; this.n = 0; this.wait = 0; this.t = 0; this.miss = 0; this.was = G.P.clone(); this.swing = G.N.swing; this.used = G.used; this.last = ''; this.cue = false;
-    G.queue = G.cmd = null; const s = STEPS[i].id, duel = s === 'parry'; for (const d of G.dummies) d.show(!duel && s !== 'hero'); // 패링은 진짜 적 하나와
+    G.queue = G.cmd = null; G.hist = []; const s = STEPS[i].id, duel = s === 'parry'; for (const d of G.dummies) d.show(!duel && s !== 'hero'); // 패링은 진짜 적 하나와
     if (this.foe) { this.foe.on = false; this.foe.show(false); this.foe = null; }
     if (duel) { const p = G.P, l = Math.hypot(p.x, p.z), a = l > 1 ? Math.atan2(-p.x, -p.z) : G.N.yaw; this.foe = G.foes[0]; this.foe.spawn(p.x + Math.sin(a) * 3, p.z + Math.cos(a) * 3, a + Math.PI, 'foe', 0); this.parried = G.parried; }
     if (s === 'ult') G.ult = true; this.say(STEPS[i]); }
@@ -36,7 +36,7 @@ export class Guide {
     if (/^(combo|cleave)$/.test(N.name)) this.last = N.name; else if (!/^out/.test(N.name) && N.mv.atk) this.last = '';
     if (s.id === 'hero') return;
     if (s.id === 'move') { if (N.mv.speed) this.n += Math.min(.3, G.P.distanceTo(this.was)); this.was.copy(G.P); }
-    else if (s.id === 'cmd') this.n = G.used !== this.used && !/^link/.test(G.used?.id || '') ? 1 : 0;
+    else if (s.id === 'cmd') { G.hist = []; /* 배우는 동안은 B 를 두드려도, 멈춰서 먼저 눌렀어도 누를 때마다 새로 센다 */ this.n = G.used !== this.used && !/^link/.test(G.used?.id || '') ? 1 : 0; }
     else if (s.id === 'roll') this.n = N.name === 'roll' && N.swing !== this.swing ? 1 : this.n;
     else if (s.id === 'guard') this.n = G.held ? this.n + dt : 0;
     else if (s.id === 'ult') { if (G.ultT > 0) this.n = 1; else G.ult = true; }
