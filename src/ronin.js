@@ -120,7 +120,7 @@ export class Ronin {
     if (m.raw) { P.sample(m.raw, t, true); st.draw = 1; } else m.pose(P, t, st, this.tmp); const both = this.dual && (m.atk || m === MOVES.block || m.hidden && this.name.startsWith('out')); if (both) { const Q = this.tmp[1], lag = m === MOVES.block ? 0 : m.lag ?? .07; if (lag) m.pose(Q, Math.max(0, t - lag), { ...st, move: V(0, 0, 0) }); else Q.copy(P); P.mirrorArm(Q, sm(0, .5, st.draw)); }
     if (this.armed && !(m.hot <= t)) { st.draw = 1; st.slide = 0; st.rgrip = 0; } else if (this.armed) this.armed = false;
     if (this.carry !== null) noto(st, this.carry, .45); if (this.dual) { st.two = 0; st.lhand *= 1 - Math.max(st.rgrip, st.draw); }
-    if (this.worn || this.hero || this.hunt) { st.draw = 1; st.slide = st.rgrip = st.lhand = 0; if (this.worn && m === MOVES.idle) this.pant(P); if (this.hunt) P.rotate(B.neck_01, euler(X, -.13)); if (this.hero || this.hunt) st.two = 0; }
+    if (this.worn || this.hero || this.hunt) { st.draw = 1; st.slide = st.rgrip = st.lhand = 0; if (this.worn && m === MOVES.idle) this.pant(P); if (this.hunt) P.rotate(B.neck_01, euler(X, -.2)); if (this.hero || this.hunt) st.two = 0; }
     const t1 = t - (m.lead || 0); if (this.prev && t1 < this.blendT) { const k = sm(0, this.blendT, t1); this.tmp[0].copy(P); P.copy(this.prev).blend(this.tmp[0], k); }
     this.last = this.last || new Pose(); this.last.copy(P);
     P.fk(); const q = euler(Y, this.yaw + st.yaw); this.root.copy(this.base).add(st.move.clone().applyQuaternion(euler(Y, this.yaw))); P.place(q, this.root);

@@ -207,7 +207,7 @@ void main(){
     else if(id==17){ tone=vR.x>9.?0.:fract(vUv.y*3.)<.3?0.:142.+s1; if(abs(fract(vUv.x+.5)-.5)<.04) tone=hi?76.:4.; }
     else if(id==14){ tone=uBig>6.5?(hi?(s1>.5?149.:148.):s1>.5?9.:11.):sh; if(vUv.y>.9&&uBig>6.5) tone=hi?2.:5.; }
     else if(id==10){ float k=vR.x; tone=k<.5?2.+s2+s1:k<1.5?4.+s1:k<2.5?142.+sh:k<3.5?74.+sh:k<4.5?sh:k<5.5?142.+s1:(s1>.5?9.:11.); }
-    else if(vR.x>1.5){ tone=uBig<5.5&&hi?2.+sh:min(1.,s1); if(vUv.y>.07&&vUv.y<.13) tone=trim>100.?9.:trim; }
+    else if(vR.x>1.5){ tone=uBig<5.5&&hi?2.+sh:157.+sh; if(vUv.y>.07&&vUv.y<.13) tone=trim>100.?9.:trim; }
     else { bool cape=vR.x>.5; float k=fract(vUv.x*(cape?7.:10.)); if(cape){ tone=back?(hi?(uBig<5.5?75.:uBig<6.5?9.:148.):main<1.?127.:main):body; float n=ns(vec2(vUv.x*14.,uBig)); if(uBig>6.5&&hi?vUv.y>.58+.42*n:uBig>5.5?vUv.y>.84+.24*n:vUv.y>.95+.08*n) discard; if(!back&&vUv.y>.78&&vUv.y<.82&&uBig<6.5) tone=trim; if(uBig<5.5&&hi&&vUv.y>.9) tone=75.+s1; if(uBig<6.5&&uBig>5.5&&hi&&!back&&ns(vec2(vUv.x*11.,vUv.y*3.))>.68) tone=9.; }
       else { tone=back?(main<1.?127.:main):body; if(vUv.y>.9) tone=trim; if(uBig>6.5&&vUv.y>.74+.3*ns(vec2(vUv.x*17.,3.))) discard; }
       if(k<.1&&!back) tone=tone>138.5?max(main,tone-1.):max(0.,tone-1.); } }
@@ -246,7 +246,7 @@ vec4 cell(ivec2 c){ return texelFetch(t,c,0); }
 const vec3 GR[8]=vec3[8](vec3(.64,.65,.69),vec3(.27,.75,.35),vec3(.25,.55,1.),vec3(.66,.39,1.),vec3(1.,.55,.18),vec3(1.,.78,.08),vec3(1.,.14,.22),vec3(.96,.97,1.));
 const vec3 WAY[9]=vec3[9](vec3(.10,.27,.45),vec3(.27,.60,.84),vec3(.56,.85,.98),vec3(.60,.38,.08),vec3(.94,.70,.15),vec3(1.,.89,.46),vec3(.24,.05,.08),vec3(.50,.08,.11),vec3(.78,.15,.14));
 // 야만전사의 살, 쇠, 피. 셋씩 어두운 것부터
-const vec3 SKIN[19]=vec3[19](vec3(.36,.19,.14),vec3(.64,.38,.27),vec3(.88,.62,.46),vec3(.17,.12,.11),vec3(.35,.24,.18),vec3(.56,.41,.29),vec3(.16,.2,.17),vec3(.28,.36,.29),vec3(.45,.55,.41),vec3(.12,.16,.3),vec3(.24,.33,.58),vec3(.48,.62,.88),vec3(.79,.53,.45),vec3(.97,.79,.68),vec3(.96,.64,.56),vec3(.88,.3,.33),vec3(.66,.15,.21),vec3(.33,.4,.58),vec3(.8,.43,.44));
+const vec3 SKIN[23]=vec3[23](vec3(.36,.19,.14),vec3(.64,.38,.27),vec3(.88,.62,.46),vec3(.17,.12,.11),vec3(.35,.24,.18),vec3(.56,.41,.29),vec3(.16,.2,.17),vec3(.28,.36,.29),vec3(.45,.55,.41),vec3(.12,.16,.3),vec3(.24,.33,.58),vec3(.48,.62,.88),vec3(.86,.63,.55),vec3(.98,.84,.75),vec3(.982,.818,.735),vec3(.935,.7,.635),vec3(.85,.56,.51),vec3(.45,.27,.19),vec3(.13,.095,.1),vec3(.24,.17,.165),vec3(.37,.27,.25),vec3(.95,.8,.715),vec3(1.,.93,.87));
 vec3 ch(float t){ if(t>138.5) return SKIN[int(t-138.5)]; if(t>129.5) return uDye[int(t-129.5)]; if(t>120.5) return WAY[int(t-120.5)]; if(t>99.5) return uAcc[int(t-99.5)]; if(t>73.5) return t<74.5?vec3(.33,.19,.1):t<75.5?vec3(.62,.38,.13):t<76.5?vec3(.87,.62,.2):vec3(1.,.88,.55); if(t>39.5){ float b=t>59.5?60.:t>49.5?50.:40.; vec3 c=GR[int(clamp(t-b,0.,6.)+.5)]; return b>55.?c*.5:b>45.?mix(c,vec3(1.),.32):c; } return t>9.5?pal[12+int(clamp(t-10.,0.,3.)+.5)]:t>8.5?pal[11]:pal[int(clamp(t,0.,5.)+.5)]; }
 bool solid(float id){ return id>2.5&&id!=13.&&id!=15.&&id!=24.&&id!=30.&&id!=31.&&id!=63.; }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 m=cell(c); vec4 nb[4]; nb[0]=cell(c+ivec2(1,0)); nb[1]=cell(c+ivec2(-1,0)); nb[2]=cell(c+ivec2(0,1)); nb[3]=cell(c+ivec2(0,-1));
