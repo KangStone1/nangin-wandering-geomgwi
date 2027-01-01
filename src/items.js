@@ -58,7 +58,8 @@ export const worth = (it, lv = 0) => { const e = extras(it); return Object.value
 export const add = (o, v) => { const s = { ...o }; for (const k in v) s[k] = Math.round((s[k] + v[k]) * 10) / 10; return s; };
 // lv 는 부위 순서로 네 단계
 export const power = (worn, lv = []) => worn.filter(Boolean).reduce((o, it) => add(o, gives(it, lv[it.s] || 0)), BARE);
-export const unit = k => PCTS.includes(k) ? '%' : '', sign = k => k === 'cut' || k === 'spend' ? '-' : '+', show = (k, v) => `${TERM[k]} ${v < 0 ? '' : sign(k)}${v}${unit(k)}`, effect = (it, lv = 0, all = true) => Object.entries(all ? gives(it, lv) : main(it, lv)).filter(([k]) => TERM[k]).map(([k, v]) => show(k, v)).join(' · ');
+// 적을 때는 소수점 첫째 자리까지만, 반올림해서
+export const unit = k => PCTS.includes(k) ? '%' : '', sign = k => k === 'cut' || k === 'spend' ? '-' : '+', whole = v => Math.round(v * 10) / 10 || 0, show = (k, v) => `${TERM[k]} ${v < 0 ? '' : sign(k)}${whole(v)}${unit(k)}`, effect = (it, lv = 0, all = true) => Object.entries(all ? gives(it, lv) : main(it, lv)).filter(([k, v]) => TERM[k] && whole(v)).map(([k, v]) => show(k, v)).join(' · ');
 // 장비의 % 를 모두 더해 실제 수치에 한 번에 곱한다
 export const settle = p => { const r = (v, k) => Math.round(v * (100 + k)) / 100, one = v => Math.round(v * 10) / 10; return { ...p, atk: one(r(r(p.atk, p.ap), p.heft)), as: one(r(r(p.as, p.asp), p.slow)), mv: one(r(p.mv, p.msp)) }; };
 // 받는 피해: 방어력만큼 덜어 내고, 적어도 1
