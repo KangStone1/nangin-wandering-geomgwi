@@ -33,8 +33,8 @@ export class Pose {
     for (let i = 1; i < NB; i++) { const b = BONES[i]; if (i === B.pelvis) this.p[i].copy(this.hip); else this.p[i].copy(b.t).sub(BONES[b.parent].t).multiplyScalar(i === B.upperarm_l || i === B.upperarm_r ? this.S * this.wide : this.S).applyQuaternion(this.D[b.parent]).add(this.p[b.parent]); } return this; }
   place(q, pos) { this.hip.multiplyScalar(this.S).applyQuaternion(q).add(pos); for (let i = 0; i < NB; i++) { this.D[i].premultiply(q); } return this.fk(); }
   // 두 마디 역운동학. hint: 팔꿈치가 향할 방향(월드)
-  ik(side, target, w, handQ, hint) {
-    if (w <= 0) return; const u = B['upperarm_' + side], l = B['lowerarm_' + side], h = B['hand_' + side];
+  ik(side, target, w, handQ, hint, leg) {
+    if (w <= 0) return; const u = B[(leg ? 'thigh_' : 'upperarm_') + side], l = B[(leg ? 'calf_' : 'lowerarm_') + side], h = B[(leg ? 'foot_' : 'hand_') + side];
     const S = this.p[u], E = this.p[l], W = this.p[h], a = S.distanceTo(E), b = E.distanceTo(W);
     const T = W.clone().lerp(target, w), d3 = T.clone().sub(S), d = Math.min(Math.max(d3.length(), Math.abs(a - b) + .02), (a + b) * .995); d3.normalize();
     const pole = E.clone().sub(S); if (hint) pole.normalize().lerp(hint, w * .7); pole.addScaledVector(d3, -pole.dot(d3)).normalize();

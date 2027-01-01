@@ -26,7 +26,7 @@ export class Chest {
 }
 const SHAPE = [null, hatIcon, robeIcon, shoeIcon], made = {};
 // 무기는 종류까지, 나머지는 등급마다 모양이 다르다. 한 번 만든 것은 다시 쓴다
-const shapeOf = it => made[it.s * 1000 + kindOf(it) * 100 + formOf(it) * 10 + it.g] ??= it.s ? SHAPE[it.s](it.g) : arms(kindOf(it), it.g, formOf(it));
+const shapeOf = it => made[it.s * 10000 + kindOf(it) * 100 + formOf(it) * 10 + it.g] ??= it.s ? SHAPE[it.s](it.g) : arms(kindOf(it), it.g, formOf(it));
 export class Loot {
   constructor(R) { this.gr = { value: 0 }; this.m = R.mesh(shapeOf({ s: 1, g: 0, i: '' }), 'loot', { grade: this.gr }); this.show(false); }
   show(v) { this.on = v; this.m.visible = v; }

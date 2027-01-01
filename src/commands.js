@@ -70,11 +70,32 @@ export const CMDS = [
   { id: 'cannon', job: 28, path: 'B', need: 0, seq: 'BBB', ko: '포격', cost: 50 },
   { id: 'gloom', job: 29, path: 'G', need: 0, seq: 'GBB', ko: '그믐밤', cost: 55 },
   { id: 'legion', job: 29, path: 'B', need: 0, seq: 'BBB', ko: '그림자 군단', cost: 70 },
+  // 무인
+  { id: 'jolt', job: 31, path: 'A', need: 0, seq: 'AAB', ko: '연환권', cost: 26 },
+  { id: 'rising', job: 31, path: 'B', need: 0, seq: 'BB', ko: '올림주먹', cost: 22 },
+  { id: 'trip', job: 32, path: 'A', need: 0, seq: 'AB', ko: '쓸어 차기', cost: 20 },
+  { id: 'heel', job: 32, path: 'B', need: 0, seq: 'BB', ko: '내려찍기', cost: 22 },
+  { id: 'push', job: 33, path: 'B', need: 0, seq: 'BB', ko: '장풍', cost: 24 },
+  { id: 'deflect', job: 33, path: 'G', need: 0, seq: 'GA', ko: '흘려 내기', cost: 14 },
+  { id: 'lean', job: 34, path: 'B', need: 0, seq: '>B', ko: '철산고', cost: 24 },
+  { id: 'quaver', job: 34, path: 'G', need: 0, seq: 'GB', ko: '지진권', cost: 32 },
+  { id: 'squall', job: 35, path: 'A', need: 0, seq: 'AAB', ko: '질풍 연각', cost: 30 },
+  { id: 'flykick', job: 35, path: 'B', need: 0, seq: '>B', ko: '날아차기', cost: 22 },
+  { id: 'drunk', job: 36, path: 'A', need: 0, seq: 'AAB', ko: '취권', cost: 28 },
+  { id: 'shout', job: 36, path: 'G', need: 0, seq: 'GB', ko: '사자후', cost: 32 },
+  { id: 'hundred', job: 37, path: 'A', need: 0, seq: 'AAAB', ko: '백열권', cost: 60 },
+  { id: 'onefist', job: 37, path: 'G', need: 0, seq: 'GBB', ko: '일격필살', cost: 55 },
+  { id: 'ascend', job: 38, path: 'G', need: 0, seq: 'GBB', ko: '승천각', cost: 55 },
+  { id: 'comet', job: 38, path: 'B', need: 0, seq: 'BBB', ko: '유성각', cost: 50 },
+  { id: 'heaven', job: 39, path: 'G', need: 0, seq: 'GBB', ko: '천지장', cost: 55 },
+  { id: 'mandala', job: 39, path: 'B', need: 0, seq: 'BBB', ko: '만다라장', cost: 60 },
 ];
 // 궁사가 쓰는 공통 커맨드의 이름. 투척 갈래에서는 쏘기가 던지기로 바뀐다
 const SHOOT = { whirl: '둘레 쏘기', shadow: '세 발 쏘기', dance: '마구 쏘기', dash: '미끄러져 쏘기', twin: '두 발 쏘기', wave: '꿰뚫어 쏘기', iai: '노려 쏘기', riposte: '맞받아 쏘기', slip: '구르며 쏘기', fall: '뛰어올라 쏘기' };
+// 무인은 갈래마다 부르는 이름이 다르다: 주먹, 발차기, 기공
+const SPAR = { whirl: ['등주먹 돌리기', '회오리 차기', '둘레 장풍'], shadow: ['파고들기', '꿰뚫어 차기', '물러나 치기'], dance: ['주먹 난무', '발 난무', '기탄 난무'], dash: ['팔꿈치 치기', '뛰어 차기', '밀어 치기'], twin: ['좌우 치기', '좌우 차기', '두 손 기탄'], wave: ['권풍', '각풍', '관통 기탄'], iai: ['모아 치기', '모아 차기', '모은 기탄'], riposte: ['맞받아 치기', '맞받아 차기', '맞받아 밀기'], slip: ['숙여 올려치기', '숙여 쓸기', '구르며 기탄'], fall: ['내려 꽂기', '내리 밟기', '내려 누르기'] };
 // 이 직업이 부르는 이름
-export const called = (c, job) => { if (job < 20) return c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
+export const called = (c, job) => { if (job < 20) return c.ko; if (job > 29) return SPAR[c.id]?.[job % 10 ? (job % 10 - 1) % 3 : 0] || c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
 const plain = id => CMD[id].seq.replace('>', '');

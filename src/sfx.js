@@ -41,7 +41,7 @@ export const play = n => { if (!C || sfx.mute || C.state !== 'running') return; 
   const w = last[k] ||= { t: -1, i: 0 }; if (t - w.t < .03) return; /* 여럿을 한꺼번에 베어도 한 번만 */ w.t = t; w.i = (w.i + 1 + Math.floor(Math.random() * (q[1].length - 1))) % q[1].length;
   const [a, l] = q[1][w.i], s = C.createBufferSource(), g = C.createGain(); s.buffer = cuts; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = q[0]; s.connect(g).connect(out); s.start(t, a + off, l); };
 // 배경음. 이름: 한 바퀴의 길이(초). 파일 앞뒤로 .25초씩 이어지는 소리가 더 있어 어느 기기에서도 이음매가 없다
-const AIR = { home: 96, ruin: 53.3333, spring: 40.8, summer: 104.3478, autumn: 95.9794, winter: 80, boss: 40, king: 86.4706 }, songs = new Map(), mark = {};
+const AIR = { home: 96, ruin: 53.3333, spring: 64, summer: 56.996, autumn: 60.0201, winter: 80, boss: 40, king: 86.4706 }, songs = new Map(), mark = {};
 let mood = null, now = null;
 const song = n => { let q = songs.get(n); if (!q) { q = { at: C.currentTime }; songs.set(n, q); if (songs.size > 2) songs.delete([...songs.keys()].find(k => k !== n && k !== mood)); /* 푼 곡은 자리를 많이 차지해 둘까지만 */ fetch(`music/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((y, x) => C.decodeAudioData(b, y, x))).then(b => { q.buf = b; }, () => { q.bad = C.currentTime; }); } if (q.bad && C.currentTime - q.bad > 15) songs.delete(n); return q.buf; };
 export function music(name) { if (!C || C.state !== 'running') return; if (sfx.mute || sfx.hush) name = null; const t = C.currentTime; mood = name;

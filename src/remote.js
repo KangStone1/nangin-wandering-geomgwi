@@ -17,7 +17,7 @@ export class Remote extends Rival {
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
     const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; N.step(dt * pace(N)); this.sync();
     // 저쪽 자리도 같은 걸음만큼 나아갔다고 보고, 남은 어긋남만 부드럽게 좁힌다(fix 는 다음 자세부터 드러난다)
-    this.goal.x += this.pos.x - x; this.goal.z += this.pos.z - z; const g = Math.hypot(this.goal.x, this.goal.z); if (g > this.lim) this.goal.multiplyScalar(this.lim / g); this.fix.copy(this.goal).sub(this.pos); if (this.fix.length() < 2.5) this.fix.multiplyScalar(1 - Math.exp(-11 * dt)); N.base.add(this.fix); N.yaw += wrap(this.goalYaw - N.yaw) * (1 - Math.exp(-18 * dt));
+    this.goal.x += this.pos.x - x; this.goal.z += this.pos.z - z; const g = Math.hypot(this.goal.x, this.goal.z); if (g > this.lim) this.goal.multiplyScalar(this.lim / g); this.fix.copy(this.goal).sub(this.pos); if (this.fix.length() < 2.5) this.fix.multiplyScalar(1 - Math.exp(-11 * dt)); N.base.add(this.fix); { const m = N.mv, go = N.hunt && m.fire && Math.abs(m.travel.z) < .6 && !m.hard && N.t < m.end, e = 1 - Math.exp(-10 * dt); this.vx = (this.vx || 0) + (this.fix.x / dt - (this.vx || 0)) * e; this.vz = (this.vz || 0) + (this.fix.z / dt - (this.vz || 0)) * e; const v = Math.hypot(this.vx, this.vz); N.pace(Math.atan2(this.vx, this.vz), go && v > .4 ? v : 0, dt); } N.yaw += wrap(this.goalYaw - N.yaw) * (1 - Math.exp(-18 * dt));
     const p = V(G.P.x, 0, G.P.z), d = p.clone().sub(this.pos), D = d.length(), thru = n => ['roll', 'dash', 'fall'].includes(n.name) || n.mv.pass;
     if (!this.dead && G.hp > 0 && D < .85 && D > .01 && !thru(N) && !thru(G.N)) G.N.base.addScaledVector(d, (.85 - D) / D * .2);
     if (!this.dead) this.cut(G, live, d, D);
