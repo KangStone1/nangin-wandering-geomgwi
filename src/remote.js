@@ -11,11 +11,12 @@ export class Remote extends Rival {
   // 저쪽 소식
   hear(m, G) { const N = this.N;
     if (m[0] === 's') { if (num(m[1]) && num(m[2]) && num(m[3])) { this.goal.set(m[1], 0, m[2]); this.goalYaw = m[3]; } }
-    else if (m[0] === 'a') { if (!Object.hasOwn(MOVES, m[1]) || ![m[2], m[3], m[4]].every(num)) return; if (this.dead && m[1] !== 'death') return; this.mute = false; { const c = CMD[m[1]]; if (c?.hp) this.hp = Math.max(1, this.hp - c.hp); } this.goal.set(m[2], 0, m[3]); this.goalYaw = N.yaw = m[4]; this.twice = !!m[5]; const k = m[1], mv = MOVES[k]; if (mv.atk && !(N.state.draw >= .9)) play('draw'); if (k === 'roll') play('roll'); this.fix.set(0, 0, 0); N.play(k, { blend: mv.loop ? .18 : k === 'roll' ? .07 : .08 }); N.swing0 = N.swing; }
+    else if (m[0] === 'g') this.shield = m[1] === 1;
+    else if (m[0] === 'a') { if (!Object.hasOwn(MOVES, m[1]) || ![m[2], m[3], m[4]].every(num)) return; if (this.dead && m[1] !== 'death') return; this.mute = false; { const c = CMD[m[1]]; if (c?.hp) this.hp = Math.max(1, this.hp - c.hp); } this.goal.set(m[2], 0, m[3]); this.goalYaw = N.yaw = m[4]; this.twice = m[5] === 1; this.soft = m[5] === 2; this.shield = false; const k = m[1], mv = MOVES[k]; if (mv.atk && !(N.state.draw >= .9)) play('draw'); if (k === 'roll') play('roll'); this.fix.set(0, 0, 0); N.play(k, { blend: mv.loop ? .18 : k === 'roll' ? .07 : .08 }); N.swing0 = N.swing; }
   }
   step(dt, G) { const N = this.N, live = G.st === 'boss' && G.hp > 0;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
-    const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; N.step(dt * pace(N)); this.sync();
+    const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; if (this.shield && N.name === 'block' && N.t > .5) N.t = .5; N.step(dt * pace(N)); this.sync();
     // 저쪽 자리도 같은 걸음만큼 나아갔다고 보고, 남은 어긋남만 부드럽게 좁힌다(fix 는 다음 자세부터 드러난다)
     this.goal.x += this.pos.x - x; this.goal.z += this.pos.z - z; const g = Math.hypot(this.goal.x, this.goal.z); if (g > this.lim) this.goal.multiplyScalar(this.lim / g); this.fix.copy(this.goal).sub(this.pos); if (this.fix.length() < 2.5) this.fix.multiplyScalar(1 - Math.exp(-11 * dt)); N.base.add(this.fix); { const m = N.mv, go = N.hunt && m.fire && Math.abs(m.travel.z) < .6 && !m.hard && N.t < m.end, e = 1 - Math.exp(-10 * dt); this.vx = (this.vx || 0) + (this.fix.x / dt - (this.vx || 0)) * e; this.vz = (this.vz || 0) + (this.fix.z / dt - (this.vz || 0)) * e; const v = Math.hypot(this.vx, this.vz); N.pace(Math.atan2(this.vx, this.vz), go && v > .4 ? v : 0, dt); } N.yaw += wrap(this.goalYaw - N.yaw) * (1 - Math.exp(-18 * dt));
     const p = V(G.P.x, 0, G.P.z), d = p.clone().sub(this.pos), D = d.length(), thru = n => ['roll', 'dash', 'fall'].includes(n.name) || n.mv.pass;
@@ -36,7 +37,7 @@ export class Match {
   open() { if (this.host && this.set && this.met && !this.going) { this.going = true; this.bout(1, [0, 0], true); } }
   bout(round, score, fresh) { this.again = [false, false]; this.send(['b', round, score[1], score[0], fresh ? 1 : 0]); this.G.netBout(round, score, fresh); }
   hear(m) { const G = this.G; this.quiet = 0; if (!Array.isArray(m) || this.over) return; const k = m[0];
-    if (k === 's' || k === 'a') { if (G.net === this && G.far.on) G.far.hear(m, G); }
+    if (k === 's' || k === 'a' || k === 'g') { if (G.net === this && G.far.on) G.far.hear(m, G); }
     else if (k === 'i') { this.met = true; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0); this.open(); }
     else if (k === 'h') G.answer(m);
     else if (k === 'b' && !this.host) { this.again = [false, false]; G.netBout(m[1], [m[2], m[3]], !!m[4]); }

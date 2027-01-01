@@ -115,8 +115,8 @@ const LEGS = 'Sword_Attack';
 // 머리 위로 들어 올려 땅까지 내려찍는 길. a 든 때, b 내려치기 시작, c 땅에 닿는 때
 const smash = (a, b, c) => [[a, -.02, .7, -.02, .05, .3, -.95, 1, 0, 0, 's'], [b, -.02, .74, -.04, 0, .2, -.98, 'l'], [b + (c - b) * .55, 0, .62, .3, 0, .85, .5, 'a'], [c, 0, -.1, .46, 0, -.62, .78, 'l']];
 const heavy = (ko, o) => Object.assign(art(ko, o), { atk: true });
-// 공격과 기술의 바탕 빠르기. 1 보다 작으면 모두가 그만큼 느긋하게 휘두르고, 느려진 만큼 한 방이 세다
-export const TEMPO = .85, pace = N => N.name === 'ult' ? 1 : N.mv.atk || N.mv.hidden && N.name.startsWith('out') ? TEMPO : 1;
+// 공격과 기술의 바탕 빠르기. 1 보다 작으면 모두가 그만큼 느긋하게 휘두르고, 느려진 만큼 한 방이 세다(피해는 처음 빠르기 .85 에 맞춰 둔다)
+export const TEMPO = .92, pace = N => N.name === 'ult' ? 1 : N.mv.atk || N.mv.hidden && N.name.startsWith('out') ? TEMPO : 1;
 export const HEAVY = {
   // 세 번: 오른쪽 위에서 비껴 내리고, 몸을 되감아 가로로 쓸고, 머리 위에서 내려찍는다
   combo: heavy('빠른 베기', { hot: .2, free: 1.84, end: 1.98, wide: 1.5, far: .1, pow: 1.1, beats: [.56, 1.08], cuts: [[.28, .47], [.8, .99], [1.45, 1.64]], thud: [1.58], go: t => .45 * sm(.2, .42, t) + .45 * sm(.72, .94, t) + .5 * sm(1.38, 1.58, t),
