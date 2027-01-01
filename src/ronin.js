@@ -97,9 +97,9 @@ export class Ronin {
   // 헐떡임: 선 자세는 그대로 두고 가슴과 어깨만 1.5초에 한 번 크게 들썩인다
   pant(P) { const a = this.time * 4.2, k = Math.sin(a) + .22 * Math.sin(a * 2 + .7); P.rotate(B.spine_02, euler(X, -.055 * k)); P.rotate(B.spine_03, euler(X, -.05 * k)); P.rotate(B.neck_01, euler(X, .075 * k)); P.rotate(B.clavicle_l, euler(Z, .13 * k)); P.rotate(B.clavicle_r, euler(Z, -.13 * k)); P.hip.y += .007 * k; }
   // blend>0 이면 지금 자세·위치·옷의 움직임을 그대로 이어받는다
-  play(name, { blend = 0 } = {}) { this.plays = (this.plays || 0) + 1; const hz = -.05 * this.pose.S, out = blend > 0 && this.state && this.state.draw >= .9; this.mv = name[0] === '@' ? { raw: name.slice(1), dur: 1e9, loop: true } : this.heavy && HEAVY[name] || MOVES[name]; if (this.mv.ease) blend = this.mv.ease; this.was = blend > 0 && (this.both || this.heavy) ? this.wf : null; this.name = name; this.t = 0; this.done = false; this.prev = null; this.blendT = blend; this.armed = out && !this.mv.loop; this.carry = out && this.mv.loop ? 0 : null; this.swing = (this.swing || 0) + 1;
+  play(name, { blend = 0 } = {}) { this.plays = (this.plays || 0) + 1; const hz = -.05 * this.pose.S, out = blend > 0 && this.state && this.state.draw >= .9; this.mv = name[0] === '@' ? { raw: name.slice(1), dur: 1e9, loop: true } : this.heavy && HEAVY[name] || MOVES[name]; if (this.mv.ease) blend = this.mv.ease; this.was = blend > 0 && (this.both || this.heavy) ? this.wf : null; this.name = name; const lead = this.t = blend > 0 && this.mv.lead || 0; this.done = false; this.prev = null; this.blendT = blend; this.armed = out && !this.mv.loop; this.carry = out && this.mv.loop ? 0 : null; this.swing = (this.swing || 0) + 1;
     if (blend && this.last) { this.prev = new Pose().copy(this.last); const h = this.pose.p[B.pelvis], o = V(0, 0, hz).applyQuaternion(euler(Y, this.yaw)); this.base = V(h.x - o.x, 0, h.z - o.z); this.prev.hip.x = 0; this.prev.hip.z = -.05; } else { this.base = V(0, 0, 0); this.root.set(0, 0, 0); }
-    if (!blend && (this.worn || this.hero)) { this.sag(9); this.gk = 1; } this.evalPose(0); if (!blend) this.reset(); this.onPlay?.(name); }
+    if (!blend && (this.worn || this.hero)) { this.sag(9); this.gk = 1; } this.evalPose(lead); if (!blend) this.reset(); this.onPlay?.(name); }
   reset() { this.trail.length = this.trail2.length = 0; this.tip2 = null; this.dust.length = 0; this.sayaV.set(0, 0, 0); this.sayaO.set(0, 0, 0); this.lastHip = this.lastTip = null; this.tipV = 0; this.bob = null; const CL = [...Object.values(this.cloth), ...this.loose]; for (const c of CL) c.reset(this.pose); const T = this.time, t = this.t; for (let i = 0; i < 90; i++) { this.capsules(); for (const c of CL) c.step(1 / 120, this.pose, this.caps, V(0, 0, 0), T); } this.t = t; }
   // 동작 → 자세. 칼과 손의 관계도 여기서 정해진다.
   evalPose(t) {
@@ -108,7 +108,7 @@ export class Ronin {
     if (this.armed && !(m.hot <= t)) { st.draw = 1; st.slide = 0; st.rgrip = 0; } else if (this.armed) this.armed = false;
     if (this.carry !== null) noto(st, this.carry, .45); if (this.dual) { st.two = 0; st.lhand *= 1 - Math.max(st.rgrip, st.draw); }
     if (this.worn || this.hero) { st.draw = 1; st.slide = st.rgrip = st.lhand = 0; if (this.worn && m === MOVES.idle) this.pant(P); if (this.hero) st.two = 0; }
-    if (this.prev && t < this.blendT) { const k = sm(0, this.blendT, t); this.tmp[0].copy(P); P.copy(this.prev).blend(this.tmp[0], k); }
+    const t1 = t - (m.lead || 0); if (this.prev && t1 < this.blendT) { const k = sm(0, this.blendT, t1); this.tmp[0].copy(P); P.copy(this.prev).blend(this.tmp[0], k); }
     this.last = this.last || new Pose(); this.last.copy(P);
     P.fk(); const q = euler(Y, this.yaw + st.yaw); this.root.copy(this.base).add(st.move.clone().applyQuaternion(euler(Y, this.yaw))); P.place(q, this.root);
     // 칼집 위치(허리 왼쪽), 관성으로 살짝 흔들린다
