@@ -1,7 +1,7 @@
 // node tools/export.mjs [출력폴더] [임시폴더] [sprite:run,gif:iai,reel 처럼 고른 것만]  → 동작별 GIF, 8방향 스프라이트 PNG + JSON, 시연 영상 프레임
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'; import { build } from 'esbuild'; import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process';
 const root = path.resolve(import.meta.dirname, '..'), out = path.resolve(process.argv[2] || root + '/out'), tmp = process.argv[3] || '/tmp/ronin-frames'; for (const d of ['gif', 'sprites']) fs.mkdirSync(out + '/' + d, { recursive: true });
-const js = (await build({ entryPoints: [root + '/src/dev.js'], bundle: true, write: false, format: 'iife' })).outputFiles[0].text;
+const js = (await build({ entryPoints: [root + '/src/dev.js'], bundle: true, write: false, format: 'iife', loader: { '.mp3': 'dataurl' } })).outputFiles[0].text;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const run = (cmd, a) => { const r = spawnSync(cmd, a, { encoding: 'utf8' }); if (r.status) throw new Error(r.stderr.slice(-800)); };
 const film = async (p, list, o, fps, dir) => { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); await p.evaluate(([l, o]) => window.filmStart(l, o), [list, o]); let n = 0; for (;;) { const f = await p.evaluate(fps => window.film(15, fps), fps); f.forEach(x => fs.writeFileSync(`${dir}/${String(n++).padStart(4, '0')}.png`, Buffer.from(x, 'base64'))); if (f.length < 15) return n; } };

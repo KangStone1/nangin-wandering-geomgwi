@@ -1,5 +1,5 @@
 import { build } from 'esbuild'; import subset from 'subset-font'; import fs from 'fs'; import path from 'path'; const r = path.resolve(import.meta.dirname, '..');
-const js = (await build({ entryPoints: [r + '/src/app.js'], bundle: true, minify: true, write: false, format: 'iife', charset: 'utf8', legalComments: 'none', define: { __EMU__: process.env.EMU ? 'true' : 'false' }, loader: { '.png': 'dataurl' } })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const js = (await build({ entryPoints: [r + '/src/app.js'], bundle: true, minify: true, write: false, format: 'iife', charset: 'utf8', legalComments: 'none', define: { __EMU__: process.env.EMU ? 'true' : 'false' }, loader: { '.png': 'dataurl', '.mp3': 'dataurl' } })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 let page = fs.readFileSync(r + '/src/page.html', 'utf8').replace('/*CSS*/', () => fs.readFileSync(r + '/src/page.css', 'utf8'));
 // 화면에 쓰는 글자만 골라 글꼴을 넣는다
 const used = [...new Set(page + ['app.js', 'hud.js', 'home.js', 'moves.js', 'game.js', 'boss.js', 'rival.js', 'commands.js', 'net.js', 'remote.js', 'items.js', 'delve.js', 'bet.js', 'link.js', 'lords.js', 'world.js', 'jobs.js'].map(f => fs.readFileSync(r + '/src/' + f, 'utf8')).join(''))].filter(c => c > ' ').join('') + ' ';

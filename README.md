@@ -51,7 +51,7 @@
 구르기는 한 번 하면 2초 뒤에 다시 됩니다(`src/game.js` 의 `ROLL`).
 
 ## 화질과 소리
-설정의 화질은 한 도트를 몇 번 겹쳐 그릴지를 고릅니다(높음 4×4, 보통 2×2, 낮음 1). 자동은 3×3 에서 시작해 프레임이 모자라면 한 단계씩 내립니다. 장식 줄이기는 풀·꽃·돌과 바닥의 잎을 그리지 않습니다. 효과음과 배경음은 파일 없이 `src/sfx.js` 가 그 자리에서 만듭니다.
+설정의 화질은 한 도트를 몇 번 겹쳐 그릴지를 고릅니다(높음 4×4, 보통 2×2, 낮음 1). 자동은 3×3 에서 시작해 프레임이 모자라면 한 단계씩 내립니다. 장식 줄이기는 풀·꽃·돌과 바닥의 잎을 그리지 않습니다. 배경음은 `music/` 의 곡을 그때그때 받아 이어 틀고, 때리고 맞는 소리는 `src/ui/hits.mp3`, 나머지 효과음은 `src/sfx.js` 가 그 자리에서 만듭니다.
 
 ## 야만전사
 러닝셔츠를 입은 거구. 캐릭터 창에서 1000냥으로 해금하고(값은 `src/jobs.js` 의 `HIRE`), 그 뒤로는 낭인과 바꿔 고릅니다. 해금하기 전에도 모습과 전직은 둘러볼 수 있습니다. 레벨, 능력치, 전직, 이어 하는 스테이지는 캐릭터마다 따로이고 가방과 엽전은 함께 씁니다. 체력이 30 많고 이동속도가 18 느립니다.
@@ -65,6 +65,7 @@
 몸, 무기, 방패, 차림은 `src/brute.js` 에 있습니다.
 
 ## 사용한 자료
+- 음악과 타격음: [곡과 만든 사람](music/README.md)
 - 모션과 기본 몸: [Universal Animation Library](https://opengameart.org/content/universal-animation-library), [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2), Quaternius (CC0)
 - 도트 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1). 제목 글씨: [East Sea Dokdo](https://fonts.google.com/specimen/East+Sea+Dokdo) (SIL OFL 1.1)를 도트로 바꿔 사용
 - [three.js](https://threejs.org) (MIT)

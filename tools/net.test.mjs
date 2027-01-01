@@ -2,7 +2,7 @@
 // 두 게임을 한 화면에서 가짜 회선(지연·흔들림)으로 이어 끝까지 싸우게 한다
 import { createRequire as req } from 'module'; const { chromium } = req(import.meta.url)('playwright'); const createRequire = req; import fs from 'fs'; const D=new URL('..',import.meta.url).pathname;
 fs.writeFileSync(D+'src/_n.js',"import {Game} from './game.js'; import {PixelRenderer} from './render.js'; import {Match} from './remote.js'; import {MOVES} from './moves.js'; import {CMDS} from './commands.js'; Object.assign(window,{Game,PixelRenderer,Match,MOVES,CMDS});");
-const { build } = createRequire(D)('esbuild'); const js=(await build({entryPoints:[D+'src/_n.js'],bundle:true,write:false,format:'iife'})).outputFiles[0].text; fs.unlinkSync(D+'src/_n.js');
+const { build } = createRequire(D)('esbuild'); const js=(await build({entryPoints:[D+'src/_n.js'],bundle:true,write:false,format:'iife',loader:{'.mp3':'dataurl'}})).outputFiles[0].text; fs.unlinkSync(D+'src/_n.js');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const run=async(lat,jit)=>{const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,700)));await p.setContent('<canvas id=a></canvas><canvas id=b></canvas>');await p.addScriptTag({content:js});
 console.log(await p.evaluate(({lat,jit})=>{let now=0;const q=[];const mk=()=>({fast:lat<.1,send(m,f){const last=f?0:this.last||0;const t=Math.max(last,now+lat+Math.random()*jit);if(!f)this.last=t;q.push([t,this.o,JSON.stringify(m)]);this.n=(this.n||0)+1;},close(){}});
