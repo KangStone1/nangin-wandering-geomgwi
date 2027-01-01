@@ -29,9 +29,9 @@ G.onFell = (kind, depth, at) => { grow(exp(kind, depth)); hone1(kind, depth); ke
 const honeBar = it => { const x = log.wm[it.i] || 0, lv = levelOf(x), a = lv ? MASTER[lv - 1] : 0, b = MASTER[lv]; return `<div class="hone g${it.g}"><span>숙련 ${lv}단계</span><span>${b ? `${whole(x - a)} / ${b - a}` : '끝까지 익혔다'}</span><div class="xp"><i style="width:${b ? (x - a) / (b - a) * 100 : 100}%"></i></div></div>`; };
 G.onLoot = it => { if (bag().length >= BAG) return false; if (who) net.vault.add(it); else log.bag.push(it); if (!worn()[it.s] && (it.s || armOf(it) === arm())) { log.worn[it.s] = it.i; dress(); } nudge(); keep(); return true; };
 G.onStage = d => { log.on = d; if (d > log.deep) { log.deep = d; log.ch || net.best(d, log.job); } if (d - 1 > log.clear) log.clear = d - 1; keep(); };
-// 깨면 다음 스테이지에서, 쓰러지면 한 스테이지 뒤에서 이어진다
+// 깨면 다음 스테이지에서, 쓰러져도 그 스테이지에서 이어진다
 let toll = 0; // 쓰러지면 잃는 엽전
-G.onClear = d => { log.on = d + 1; keep(); }; G.onLost = (d, won) => { toll = 0; if (!won) { log.on = Math.max(1, d - 1); toll = Math.floor(log.coin * LOSS); log.coin -= toll; } keep(); push(); };
+G.onClear = d => { log.on = d + 1; keep(); }; G.onLost = (d, won) => { toll = 0; if (!won) { log.on = d; toll = Math.floor(log.coin * LOSS); log.coin -= toll; } keep(); push(); };
 // 숙련: 쓴 만큼 길이 열리고, 열린 커맨드 가운데 네 개만 익힌다
 const open = (c, o = log) => c.job ? route(o.job) === route(c.job) && o.job >= c.job : o.xp[c.path] >= c.need; load(read('nangin')); let news = [], dirty = 0;
 G.onLearn = (p, n) => { const was = log.xp[p]; log.xp[p] += n; for (const c of CMDS) if (!c.job && c.path === p && was < c.need && log.xp[p] >= c.need) { news.push(c); if (log.build.length < SLOTS && !log.build.some(i => CMD[i].seq === c.seq)) { log.build.push(c.id); cmdList(); } toast(`새 커맨드 ${called1(c)}`); play('clear'); keep(); } if (++dirty % 12 === 0) keep(); };

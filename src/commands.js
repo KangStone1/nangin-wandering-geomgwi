@@ -94,8 +94,10 @@ export const CMDS = [
 const SHOOT = { whirl: '둘레 쏘기', shadow: '세 발 쏘기', dance: '마구 쏘기', dash: '미끄러져 쏘기', twin: '두 발 쏘기', wave: '꿰뚫어 쏘기', iai: '노려 쏘기', riposte: '맞받아 쏘기', slip: '구르며 쏘기', fall: '뛰어올라 쏘기' };
 // 무인은 갈래마다 부르는 이름이 다르다: 주먹, 발차기, 기공
 const SPAR = { whirl: ['등주먹 돌리기', '회오리 차기', '둘레 장풍'], shadow: ['파고들기', '꿰뚫어 차기', '물러나 치기'], dance: ['주먹 난무', '발 난무', '기탄 난무'], dash: ['팔꿈치 치기', '뛰어 차기', '밀어 치기'], twin: ['좌우 치기', '좌우 차기', '두 손 기탄'], wave: ['권풍', '각풍', '관통 기탄'], iai: ['모아 치기', '모아 차기', '모은 기탄'], riposte: ['맞받아 치기', '맞받아 차기', '맞받아 밀기'], slip: ['숙여 올려치기', '숙여 쓸기', '구르며 기탄'], fall: ['내려 꽂기', '내리 밟기', '내려 누르기'] };
+// 야만전사가 부르는 이름
+const ROAR = { whirl: '휩쓸기', shadow: '들소 돌격', dance: '미친 듯이 찍기', dash: '돌진 올려치기', twin: '되돌려 치기', wave: '바람 가르기', iai: '힘 모아 찍기', riposte: '맞받아 올려치기', slip: '구르며 후리기', fall: '뛰어 찍기' };
 // 이 직업이 부르는 이름
-export const called = (c, job) => { if (job < 20) return c.ko; if (job > 29) return SPAR[c.id]?.[job % 10 ? (job % 10 - 1) % 3 : 0] || c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
+export const called = (c, job) => { if (job < 20) return job > 9 && ROAR[c.id] || c.ko; if (job > 29) return SPAR[c.id]?.[job % 10 ? (job % 10 - 1) % 3 : 0] || c.ko; const n = SHOOT[c.id] || c.ko; return job > 20 && job % 10 % 3 === 0 ? n.replace('쏘기', '던지기') : n; };
 export const CMD = Object.fromEntries(CMDS.map(c => [c.id, c])), START = CMDS.filter(c => !c.need && !c.job).map(c => c.id);
 // 처음부터 정확히 그 순서로 누른 것만 커맨드다. 연타 끝에 우연히 맞은 것은 치지 않는다
 const plain = id => CMD[id].seq.replace('>', '');

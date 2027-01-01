@@ -23,7 +23,8 @@ export const JOBS = [['낭인', '갈 곳도, 기다리는 이도 없다. 이 칼
 // 0~9 낭인, 10~19 야만전사(갈래 4 도끼 5 대검 6 도리깨), 20~29 궁사(7 활 8 석궁 9 투척), 30~39 무인(10 주먹 11 발차기 12 기공)
 export const HEROES = 4, heroOf = j => Math.min(HEROES - 1, Math.floor(j / 10)), route = j => j % 10 ? (j % 10 - 1) % 3 + 1 + 3 * heroOf(j) : 0, rankOf = j => Math.ceil(j % 10 / 3), MADE = 39, armsOf = j => Math.max(3 * heroOf(j), route(j) - 1);
 // 타고난 몸: 야만전사는 튼튼하지만 걸음이 무겁고, 궁사는 날래지만 약하다. 무인은 날래다
-export const BODY = [{}, { hp: 30, mv: -18 }, { hp: -15, mv: 10 }, { mv: 12 }];
+// 한 번 한 번이 느린 야만전사와 궁사는 그만큼 세게 친다(ap, %)
+export const BODY = [{}, { hp: 30, mv: -18, ap: 20 }, { hp: -15, mv: 10, ap: 15 }, { mv: 12 }];
 // 이 전직으로 갈 수 있는가: 레벨이 되고, 1차이거나 바로 아래 차수를 거쳤거나 이미 그 차수에 올라 있다
 export const can = (k, now, lv) => k % 10 > 0 && k <= MADE && k !== now && heroOf(k) === heroOf(now) && lv >= JOBS[k][2] && (rankOf(k) === 1 ? route(k) !== route(now) : k - 3 === now || route(k) !== route(now) && rankOf(now) >= rankOf(k));
 export const fee = (k, now) => now % 10 && route(k) !== route(now) ? TURN : 0;
@@ -33,7 +34,8 @@ export const need = l => NEED[Math.min(MAX, l)], level = x => { let l = 1; while
 // 예전 셈(17×(레벨-1)²)으로 쌓은 경험을 그 레벨 그대로 옮긴다
 export const carry = x => Math.max(x, need(Math.min(MAX, 1 + Math.floor(Math.sqrt(x / 17) + 1e-9))));
 const deep = (d, k) => 1 + k * (Math.min(60, d) - 1);
-export const exp = (kind, d = 1) => Math.round(({ foe: 6, run: 5, big: 22, boss: 120, duel: 30 })[kind] * deep(d, .15));
+// 맵이 작아 한 스테이지의 적이 적은 만큼 하나하나가 많이 준다
+export const exp = (kind, d = 1) => Math.round(({ foe: 8, run: 6, big: 26, boss: 120, duel: 30 })[kind] * deep(d, .15));
 // 엽전은 상자에서만 나온다
 export const coins = (kind, d = 1) => Math.max(1, Math.round(({ box: 5, gold: 7, boss: 15 })[kind] * deep(d, .05)));
 export const PRICE = [2, 4, 10, 30, 100, 300, 800];

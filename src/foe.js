@@ -36,8 +36,8 @@ export class Foe {
   get mid() { return this.pose.p[B.spine_02]; }
   // force: 패링처럼 준비 동작도 끊는 것. 돌려주는 값은 실제로 준 피해
   hurt(dmg, dir, power, G, force) { let wall = false; if (this.guard > 0) { if (force || power > 3) this.guard -= 3; else if (Math.sin(this.yaw) * dir.x + Math.cos(this.yaw) * dir.z < -.25) { this.guard--; wall = true; dmg = Math.max(1, Math.round(dmg * .2)); } if (this.guard <= 0) { this.guard = 0; wall = false; force = true; play('heavy'); G?.word('방패가 깨졌다', this.top); } }
-    if (!force && this.hp - dmg > 0 && (wall || this.armor)) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .05; if (wall) play('rim'); return dmg; } this.strike(dmg, dir, power); return dmg; }
-  strike(dmg, dir, power) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .07; this.vel.addScaledVector(dir, power * (power > 3 ? 1.5 : 1.15)); this.leanV.addScaledVector(dir, 5 + power * 2); this.lean.addScaledVector(dir, .12); this.cool = Math.max(this.cool, .7);
+    if (!force && this.hp - dmg > 0 && (wall || this.armor)) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .05; if (wall) play('rim'); return dmg; } this.strike(dmg, dir, power, G?.shoving ?? 1); return dmg; }
+  strike(dmg, dir, power, kb = 1) { this.hp -= dmg; this.bar = 2.5; this.flash.value = 1; this.flashT = .07; this.vel.addScaledVector(dir, power * (power > 3 ? 1.5 : 1.15) * kb); this.leanV.addScaledVector(dir, 5 + power * 2); this.lean.addScaledVector(dir, .12); this.cool = Math.max(this.cool, .7);
     if (this.hp <= 0 && this.sp.trick === 'revive' && !this.again && this.kind !== 'run') { this.again = true; this.hp = Math.round(this.max * .4); this.fall(dir); } else if (this.hp <= 0) { this.dead = true; this.fall(dir); } else if (this.kind === 'big') { this.vel.multiplyScalar(.35); if (power > 3 && this.s !== 'claw') this.set('stag'); } else if (power > 3) this.fall(dir); else if (this.s !== 'fly') { this.set('stag'); } }
   fall(dir) { this.yaw = Math.atan2(-dir.x, -dir.z); this.set('fly'); }
   eval() { const P = this.pose, t = this.t, k = this.prev ? sm(0, this.s === 'fly' ? .06 : .16, t) : 1;

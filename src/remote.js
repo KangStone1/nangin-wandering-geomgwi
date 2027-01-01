@@ -23,7 +23,7 @@ export class Remote extends Rival {
     if (!this.dead) this.cut(G, live, d, D);
     G.arts(dt, N, this, live && !this.mute ? [G.me()] : [], (key, dir, at, f, q) => G.hitBy(this, key, dir, at, q)); }
   cut(G, live, d, D) { const N = this.N, m = N.mv; if (!N.live || m.loop || m.hidden || m.nocut || (m.art && N.t < .06) || N.t < N.wind || N.t > (m.free ?? 9) + .12) return; if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.mute || !live || this.hitP === N.swing) return;
-    const o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG + (m.far || 0) || !(G.near(o, q) <= .42 || (D < 1.9 + LONG + (m.far || 0) && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
+    const far = (m.far || 0) + (N.hero ? .45 : 0), o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG + far || !(G.near(o, q) <= .42 || (D < 1.9 + LONG + far && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
     G.hitBy(this, N.name === 'combo' && N.t > (m.beats?.[1] ?? 1.1) ? 'combo3' : N.name === 'dance' && N.t > 1.6 ? 'danceF' : N.name === 'petal' && N.t > 1.05 ? 'petalF' : N.name, D > .02 ? d.clone().normalize() : V(0, 0, 1), G.pose.p[B.spine_02].clone()); }
 }
 export { SCALE, r2 };
