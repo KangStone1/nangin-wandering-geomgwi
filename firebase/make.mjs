@@ -25,6 +25,8 @@ n.bet = { $r: { '.read': `auth != null && ${seat('data', me)}`, '.write': `auth 
   go: { '.write': `auth != null && !data.exists() && ${Bb} === auth.uid && ${held(A)}`, '.validate': `newData.val() === now && newData.parent().child('i').child(auth.uid).exists() && newData.parent().parent().parent().child('gear').child(auth.uid).child(newData.parent().child('i').child(auth.uid).child('i').val()).child('b').val() === $r` },
   h: { $u: { '.write': `auth != null && auth.uid === $u && ${seat(R, me)} && ${R}.child('go').exists()`, '.validate': 'newData.val() === now' } },
   r: { $u: { '.write': `auth != null && auth.uid === $u && !data.exists() && ${seat(R, me)} && ${R}.child('go').exists()`, '.validate': `newData.val() === ${A} || newData.val() === ${Bb}` } }, $other: none } };
+// 마지막 접속: 제 것만 지금 시각으로 적고, 친구만 본다
+n.last = { $u: { '.read': `auth != null && (auth.uid === $u || ${fr('$u', me)})`, '.write': 'auth != null && auth.uid === $u', '.validate': 'newData.val() === now' } };
 // 랭킹: d 가장 깊이 내려간 스테이지, j 그때의 전직. 제 것만, 더 깊어질 때만 고친다
 n.rank = { '.read': 'auth != null', '.indexOn': ['d'], $u: { '.write': "auth != null && auth.uid === $u && newData.exists() && (!data.exists() || newData.child('d').val() > data.child('d').val())", '.validate': "newData.hasChildren(['n', 'd', 'j', 'at'])", n: { '.validate': `newData.val() === ${named}` }, d: { '.validate': 'newData.isNumber() && newData.val() >= 1 && newData.val() <= 999 && newData.val() % 1 === 0' }, j: { '.validate': 'newData.isNumber() && newData.val() >= 0 && newData.val() <= 49 && newData.val() % 1 === 0' }, at: { '.validate': 'newData.val() === now' }, $other: none } };
 fs.writeFileSync(f, JSON.stringify(J, null, 2) + '\n');

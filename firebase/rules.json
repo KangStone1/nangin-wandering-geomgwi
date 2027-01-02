@@ -264,6 +264,13 @@
             ".validate": false
           }
         }
+      },
+      "last": {
+        "$u": {
+          ".read": "auth != null && (auth.uid === $u || root.child('nangin').child('fr').child($u).child(auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $u",
+          ".validate": "newData.val() === now"
+        }
       }
     }
   }
