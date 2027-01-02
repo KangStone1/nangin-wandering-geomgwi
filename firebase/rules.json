@@ -246,7 +246,7 @@
           "d"
         ],
         "$u": {
-          ".write": "auth != null && auth.uid === $u && newData.exists() && (!data.exists() || newData.child('d').val() > data.child('d').val())",
+          ".write": "auth != null && auth.uid === $u && newData.exists() && (!data.exists() || newData.child('d').val() > data.child('d').val() || (newData.child('d').val() === data.child('d').val() && newData.child('at').val() === data.child('at').val()))",
           ".validate": "newData.hasChildren(['n', 'd', 'j', 'at'])",
           "n": {
             ".validate": "newData.val() === root.child('nangin/user').child(auth.uid).child('name').val()"
@@ -258,7 +258,10 @@
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 49 && newData.val() % 1 === 0"
           },
           "at": {
-            ".validate": "newData.val() === now"
+            ".validate": "newData.val() === now || newData.val() === data.val()"
+          },
+          "p": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999 && newData.val() % 1 === 0"
           },
           "$other": {
             ".validate": false

@@ -1,13 +1,16 @@
 // 온라인 상대: 저쪽이 보낸 동작을 그대로 따라 하는 몸.
 // 맞았는지는 언제나 맞는 사람의 화면에서 정한다. 내가 보고 막았으면 막은 것이다.
 import { Vector3 } from 'three';
-import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { pace, MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { MADE } from './jobs.js'; import { play } from './sfx.js';
+import { bare, BARE } from './items.js'; import { armsOf, MADE } from './jobs.js'; import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { pace, MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r2 = v => Math.round(v * 100) / 100, num = v => typeof v === 'number' && isFinite(v);
 export class Remote extends Rival {
   spawn(x, z, yaw) { super.spawn(x, z, yaw); this.goal = V(x, 0, z); this.fix = V(0, 0, 0); this.goalYaw = yaw; this.mute = false; this.shots = []; this.flies = []; this.drops = []; this.fst = -1; this.did = {}; this.bst = this.sst = -1; this.swung = -1; this.N.swing0 = this.N.swing; this.twice = false; }
   // 내 칼이 상대 몸에 닿아 보일 때: 느낌만 먼저 주고, 피해는 저쪽 답을 기다린다
   touch(G, dir, at, heavy) { if (this.dead || this.evade() || this.N.name === 'block') return; G.fx.slash(at.clone().setY(Math.max(.7, Math.min(1.3, at.y))), dir, heavy ? 3 : 1.5, false); G.stop = Math.max(G.stop, heavy ? .05 : .025); G.shake(heavy ? 3 : 1.5, .14); play(heavy ? 'heavy' : 'hit'); }
   break() {}
+  // 저쪽 무기의 무게에서 나온 힘. 빠르기는 저쪽 화면과 같은 셈으로 맞춘다
+  get gear() { const N = this.N; return this.match?.fair ? bare(armsOf(N.job || 0), N.form || 0) : BARE; }
+  get tempo() { const N = this.N, g = this.gear; return (N.mv.speed || N.name === 'roll' ? g.mv : N.name !== 'ult' && (N.mv.atk || N.name.startsWith('out')) ? g.as : 200) / 200; }
   // 저쪽 소식
   hear(m, G) { const N = this.N;
     if (m[0] === 's') { if (num(m[1]) && num(m[2]) && num(m[3])) { this.goal.set(m[1], 0, m[2]); this.goalYaw = m[3]; } }
@@ -16,14 +19,14 @@ export class Remote extends Rival {
   }
   step(dt, G) { const N = this.N, live = G.st === 'boss' && G.hp > 0;
     if (this.flashT > 0 && (this.flashT -= dt) <= 0) this.flash.value = 0;
-    const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; if (this.shield && N.name === 'block' && N.t > .5) N.t = .5; N.step(dt * pace(N)); this.sync();
+    const x = this.pos.x + this.fix.x, z = this.pos.z + this.fix.z; if (this.shield && N.name === 'block' && N.t > .5) N.t = .5; N.step(dt * pace(N) * this.tempo); this.sync();
     // 저쪽 자리도 같은 걸음만큼 나아갔다고 보고, 남은 어긋남만 부드럽게 좁힌다(fix 는 다음 자세부터 드러난다)
     this.goal.x += this.pos.x - x; this.goal.z += this.pos.z - z; const g = Math.hypot(this.goal.x, this.goal.z); if (g > this.lim) this.goal.multiplyScalar(this.lim / g); this.fix.copy(this.goal).sub(this.pos); if (this.fix.length() < 2.5) this.fix.multiplyScalar(1 - Math.exp(-11 * dt)); N.base.add(this.fix); { const m = N.mv, go = N.hunt && m.fire && Math.abs(m.travel.z) < .6 && !m.hard && N.t < m.end, e = 1 - Math.exp(-10 * dt); this.vx = (this.vx || 0) + (this.fix.x / dt - (this.vx || 0)) * e; this.vz = (this.vz || 0) + (this.fix.z / dt - (this.vz || 0)) * e; const v = Math.hypot(this.vx, this.vz); N.pace(Math.atan2(this.vx, this.vz), go && v > .4 ? v : 0, dt); } N.yaw += wrap(this.goalYaw - N.yaw) * (1 - Math.exp(-18 * dt));
     const p = V(G.P.x, 0, G.P.z), d = p.clone().sub(this.pos), D = d.length(), thru = n => ['roll', 'dash', 'fall'].includes(n.name) || n.mv.pass;
     if (!this.dead && G.hp > 0 && D < .85 && D > .01 && !thru(N) && !thru(G.N)) G.N.base.addScaledVector(d, (.85 - D) / D * .2);
     if (!this.dead) this.cut(G, live, d, D);
     G.arts(dt, N, this, live && !this.mute ? [G.me()] : [], (key, dir, at, f, q) => G.hitBy(this, key, dir, at, q)); }
-  cut(G, live, d, D) { const N = this.N, m = N.mv; if (!N.live || m.loop || m.hidden || m.nocut || (m.art && N.t < .06) || N.t < N.wind || N.t > (m.free ?? 9) + .12) return; if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.mute || !live || this.hitP === N.swing) return;
+  cut(G, live, d, D) { const N = this.N, m = N.mv; if (!N.live || N.raising || m.loop || m.hidden || m.nocut || (m.art && N.t < .06) || N.t < N.wind || N.t > (m.free ?? 9) + .12) return; if (this.swung !== N.swing) { this.swung = N.swing; play('swing'); } if (this.mute || !live || this.hitP === N.swing) return;
     const far = (m.far || 0) + (N.hero ? .45 : 0), o = N.sword.o, q = o.clone().addScaledVector(N.sword.d, BLADE * 1.3), off = Math.abs(wrap(Math.atan2(d.x, d.z) - N.yaw)); if (D > 2.5 + LONG + far || !(G.near(o, q) <= .42 || (D < 1.9 + LONG + far && off < (m.wide || 1.15)))) return; this.hitP = N.swing;
     G.hitBy(this, N.name === 'combo' && N.t > (m.beats?.[1] ?? 1.1) ? 'combo3' : N.name === 'dance' && N.t > 1.6 ? 'danceF' : N.name === 'petal' && N.t > 1.05 ? 'petalF' : N.name, D > .02 ? d.clone().normalize() : V(0, 0, 1), G.pose.p[B.spine_02].clone()); }
 }
@@ -33,12 +36,12 @@ export class Match {
   constructor(G, link, { host, name }) { Object.assign(this, { G, link, host, name }); this.sT = 0; this.quiet = 0; this.over = null; this.again = [false, false]; link.onmsg = m => this.hear(m); link.onend = () => this.end('상대와 연결이 끊겼다'); }
   send(m) { this.link.send(m); }
   // 둘 다 준비됐다고 알리면 방을 연 쪽이 시작한다
-  begin() { this.set = true; this.G.far.N.look(0); this.G.far.N.wield(0); this.G.far.N.ink.value.set(0, 0, 0, 0); this.send(['i', this.G.job, this.G.N.form, this.G.N.ink.value.toArray().slice(0, 2)]); this.open(); }
+  begin() { this.set = true; this.G.far.N.look(0); this.G.far.N.wield(0); this.G.far.N.ink.value.set(0, 0, 0, 0); this.send(['i', this.G.job, this.G.N.form, this.G.N.ink.value.toArray().slice(0, 2), 1]); this.open(); }
   open() { if (this.host && this.set && this.met && !this.going) { this.going = true; this.bout(1, [0, 0], true); } }
   bout(round, score, fresh) { this.again = [false, false]; this.send(['b', round, score[1], score[0], fresh ? 1 : 0]); this.G.netBout(round, score, fresh); }
   hear(m) { const G = this.G; this.quiet = 0; if (!Array.isArray(m) || this.over) return; const k = m[0];
     if (k === 's' || k === 'a' || k === 'g') { if (G.net === this && G.far.on) G.far.hear(m, G); }
-    else if (k === 'i') { this.met = true; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0); { const c = i => Number.isInteger(m[3]?.[i]) && m[3][i] > 0 && m[3][i] <= 10 ? m[3][i] : 0; G.far.N.ink.value.set(c(0), c(1), 0, 0); } /* 대장간에서 고른 색 */ this.open(); }
+    else if (k === 'i') { this.met = true; this.fair = m[4] === 1; /* 옛 버전과 만나면 둘 다 맨몸의 힘 */ G.far.match = this; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0); { const c = i => Number.isInteger(m[3]?.[i]) && m[3][i] > 0 && m[3][i] <= 10 ? m[3][i] : 0; G.far.N.ink.value.set(c(0), c(1), 0, 0); } /* 대장간에서 고른 색 */ this.open(); }
     else if (k === 'h') G.answer(m);
     else if (k === 'b' && !this.host) { this.again = [false, false]; G.netBout(m[1], [m[2], m[3]], !!m[4]); }
     else if (k === 'k' && !this.host) G.netKo(+m[1] || 0, [m[2], m[3]]);

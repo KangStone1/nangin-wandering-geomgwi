@@ -74,6 +74,10 @@ export const unit = k => PCTS.includes(k) ? '%' : '', sign = k => k === 'cut' ||
 // 장비의 % 를 모두 더해 실제 수치에 한 번에 곱한다
 export { merit };
 export const settle = p => { const r = (v, k) => Math.round(v * (100 + k)) / 100, one = v => Math.round(v * 10) / 10; return { ...p, atk: one(r(r(p.atk, p.ap), p.heft)), as: one(r(r(p.as, p.asp), p.slow)), mv: one(r(p.mv, p.msp)) }; };
+// 온라인 대결의 힘: 맨몸에 무기의 무게로 달라지는 것(공격속도, 공격력, 이동속도)만 얹는다
+const lone = {}; export const bare = (kind, form) => lone[kind * 3 + form] ??= settle(add(BARE, (FORM[kind] || FORM[0])[form] || FORM[0][0]));
+// 전투력: 지금의 스탯을 수 하나로. 맨몸이 300쯤이다
+export const force = p => { const hit = p.atk * p.as / 200 * (1 + Math.min(100, p.crit) / 100 * (150 + p.cd - 100) / 100) * (1 + p.bl * .004 + p.steal * .01), live = (p.hp + p.def * 9) / (1 - Math.min(60, p.cut) / 100); return Math.round(hit * 12 + live + p.boss * 4 + (p.mv - 200) + (p.ki + p.pki * 2 + p.php * 3 + p.kill * 8 + p.spend * 12)); };
 // 받는 피해: 방어력만큼 덜어 내고, 적어도 1
 export const soak = (n, def) => Math.max(1, Math.round(n - def));
 // 걸 수 있는 것: 능력치가 높은 순서로 셋 안에 들고, 전설 이상인 것
