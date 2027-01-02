@@ -2,7 +2,7 @@
 export const GRADE = [['일반', '#a4a7b0'], ['고급', '#46c05a'], ['희귀', '#3f8cff'], ['영웅', '#a864ff'], ['전설', '#ff8c2e'], ['신화', '#ffc814'], ['불경', '#ff2438']].map(([ko, color], i) => ({ i, ko, color }));
 export const LEGEND = 4, BAG = 60;
 export const SLOT = [{ ko: '무기', stat: '공격' }, { ko: '머리', stat: '방어' }, { ko: '몸', stat: '생명' }, { ko: '신발', stat: '기력' }];
-const POW = [10, 18, 30, 46, 68, 95, 130];
+export const POW = [10, 18, 30, 46, 68, 95, 130];
 const NAME = [null, ['낡은 삿갓', '엮은 삿갓', '비구름 삿갓', '그늘 삿갓', '망령의 삿갓', '해무리 삿갓', '눈먼 신의 삿갓'], ['해진 도포', '누빈 도포', '달빛 도포', '밤안개 도포', '귀신의 도포', '새벽의 도포', '피에 젖은 가사'], ['해진 짚신', '엮은 짚신', '물결 나막신', '그림자 버선', '도깨비 나막신', '구름 밟는 신', '재가 된 짚신']];
 // 무기는 갈래(0 도, 1 귀검, 2 쌍검, 3~5 야만전사, 6~8 궁사, 9~11 무인, 12~14 무희)마다 세 종류: 0 고른 것, 1 가볍고 빠른 것, 2 무겁고 긴 것(쌍도만은 카타나와 같은 길이와 빠르기). 번호 끝에 적는다: 없음·-0a·-0c, -1·-1a·-1c, -2·-2a·-2c
 export const TYPE = [['환도', '카타나', '태도'], ['혈검', '요검', '귀도'], ['쌍검', '쌍단검', '쌍도'], ['큰도끼', '손도끼', '양날도끼'], ['대검', '장검', '참마검'], ['도리깨', '편곤', '철구'], ['각궁', '단궁', '장궁'], ['쇠뇌', '손쇠뇌', '연노'], ['비도', '표창', '사슬낫'], ['권갑', '붕대', '철권갑'], ['각반', '발싸개', '쇠각반'], ['염주', '부채', '석장'], ['철선', '비수선', '대철선'], ['우선', '단선', '파초선'], ['화선', '견선', '만개선']];
@@ -16,10 +16,10 @@ export const plus = v => v < 0 ? `-${-v}` : `+${v}`, paceOf = it => plus(Math.ro
 export const shoveOf = w => w <= 5 ? 0 : .25 + .12 * (w - 5);
 export const weightOf = it => it.s ? 0 : WEIGHT[kindOf(it)][formOf(it)];
 const CODE = '0123456789defgh', tail = it => /-([0-9d-h])([ac]?)$/.exec(it.i); // 10 은 d, 11 은 e, 12~14 는 f g h
-export const kindOf = it => it.s ? 0 : Math.max(0, CODE.indexOf(tail(it)?.[1] || '0')), formOf = it => it.s ? 0 : { a: 1, c: 2 }[tail(it)?.[2]] || 0;
+export const kindOf = it => it.s ? 0 : it.own ? it.k : Math.max(0, CODE.indexOf(tail(it)?.[1] || '0')), formOf = it => it.s ? 0 : it.own ? it.f : { a: 1, c: 2 }[tail(it)?.[2]] || 0;
 // 그림 한 장에서 몇째 줄인가
 export const shape = it => it.s || [[0, 7, 8], [4, 9, 10], [5, 11, 12], [13, 14, 15], [16, 17, 18], [19, 20, 21], [23, 24, 25], [26, 27, 28], [29, 30, 31], [33, 34, 35], [36, 37, 38], [39, 40, 41], [43, 44, 45], [46, 47, 48], [49, 50, 51]][kindOf(it)][formOf(it)];
-export const nameOf = it => it.s ? NAME[it.s][it.g] : `${PRE[kindOf(it)][it.g]} ${TYPE[kindOf(it)][formOf(it)]}`;
+export const nameOf = it => it.own ? it.n : it.s ? NAME[it.s][it.g] : `${PRE[kindOf(it)][it.g]} ${TYPE[kindOf(it)][formOf(it)]}`;
 let n = 0; export function make(g, s = Math.floor(Math.random() * 4), k = 0, f = 0) { return { i: Date.now().toString(36) + (n++ % 1296).toString(36) + Math.floor(Math.random() * 46656).toString(36) + (s === 0 && (k || f) ? '-' + CODE[k] + ['', 'a', 'c'][f] : ''), s, g, p: Math.max(1, Math.round(POW[g] * (.88 + Math.random() * .24))) }; }
 export const valid = it => it && typeof it === 'object' && typeof it.i === 'string' && it.i.length < 30 && SLOT[it.s] && GRADE[it.g] && Number.isFinite(it.p) && it.p > 0 && it.p <= Math.ceil(POW[it.g] * 1.13);
 // 깊은 스테이지일수록 높은 등급의 무게가 가파르게 는다 (50스테이지까지)
@@ -56,10 +56,12 @@ export const CRIT = 150; // 치명타 데미지의 기본(%)
 const luck = s => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return ((h ^ h >>> 15) >>> 0) % 100; };
 // 추가 옵션. 영웅은 열에 셋이 하나, 전설 4, 신화 5, 불경 6 개. 한 장비에 같은 것은 두 번 붙지 않는다
 // [최소, 최대] 는 영웅·전설·신화·불경 순. PCTS 는 % 로 적는 것
-const COUNT = [1, 4, 5, 6], FEW = [[1, 2], [2, 3], [3, 4], [4, 5]], SPAN = { ap: [[1, 5], [1, 10], [1, 11], [1, 12]], cut: [[1, 5], [1, 10], [1, 11], [1, 12]], crit: [[1, 4], [2, 6], [2, 7], [2, 8]], cd: [[3, 6], [5, 10], [6, 12], [8, 15]], asp: [[2, 6], [3, 9], [3, 12], [4, 15]], msp: [[1, 3], [2, 5], [2, 6], [3, 8]],
+const COUNT = [1, 4, 5, 6], FEW = [[1, 2], [2, 3], [3, 4], [4, 5]]; export const SPAN = { ap: [[1, 5], [1, 10], [1, 11], [1, 12]], cut: [[1, 5], [1, 10], [1, 11], [1, 12]], crit: [[1, 4], [2, 6], [2, 7], [2, 8]], cd: [[3, 6], [5, 10], [6, 12], [8, 15]], asp: [[2, 6], [3, 9], [3, 12], [4, 15]], msp: [[1, 3], [2, 5], [2, 6], [3, 8]],
   boss: FEW, spend: FEW, kill: FEW, php: [[2, 3], [3, 5], [4, 6], [6, 8]], pki: [[5, 7], [7, 10], [9, 12], [12, 15]] };
-const PCTS = ['ki', 'steal', 'bl', 'ap', 'cut', 'crit', 'cd', 'asp', 'msp'], mix = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ h >>> 16) >>> 0; };
-export function extras(it) { const g = it.g - 3; if (g < 0 || !g && luck(it.i) >= 30) return []; return Object.keys(SPAN).map(k => [mix(k + it.i), k]).sort((a, b) => a[0] - b[0]).slice(0, COUNT[g]).map(([, k]) => { const [a, b] = SPAN[k][g]; return [k, a + mix(it.i + k) % (b - a + 1)]; }); }
+const PCTS = ['ki', 'steal', 'bl', 'ap', 'cut', 'crit', 'cd', 'asp', 'msp']; export const mix = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ h >>> 16) >>> 0; };
+// 대장간에서 고른 옵션의 값: 고급은 영웅의 가장 낮은 값, 희귀는 가운데, 영웅은 가장 높은 값. 전설과 신화는 제 등급의 가운데
+export const honed1 = (k, g) => { const [a, b] = SPAN[k][Math.max(0, g - 3)]; return g < 2 ? a : g === 3 ? b : Math.ceil((a + b) / 2); };
+export function extras(it) { if (it.own) return it.o.map(k => [k, honed1(k, it.g)]); const g = it.g - 3; if (g < 0 || !g && luck(it.i) >= 30) return []; return Object.keys(SPAN).map(k => [mix(k + it.i), k]).sort((a, b) => a[0] - b[0]).slice(0, COUNT[g]).map(([, k]) => { const [a, b] = SPAN[k][g]; return [k, a + mix(it.i + k) % (b - a + 1)]; }); }
 function main(it, lv = 0) { const p = it.p, r = v => Math.max(1, Math.round(v)), h = v => Math.round((v * hone(lv) + (it.u || 0) * UP[it.s][it.g]) * 10) / 10, o = [{ atk: h(r(p * .5)) }, { def: h(r(p * .3)) }, { hp: h(r(p * .8)) }, { ki: h(r(p / 2)), mv: r(p / 5) }][it.s]; if (!it.s) Object.assign(o, FORM[kindOf(it)][formOf(it)]); if (kindOf(it) === 3) o.bl = (formOf(it) === 2 ? [10, 11, 12, 14, 16, 18, 20] : [4, 5, 5, 6, 7, 8, 10])[it.g]; if (kindOf(it) === 8) o.bl = (formOf(it) === 2 ? [10, 11, 12, 14, 16, 18, 20] : [4, 5, 5, 6, 7, 8, 10])[it.g]; if (kindOf(it) === 5) o.def = [2, 3, 5, 7, 10, 14, 19][it.g]; /* 방패 */ if (kindOf(it) === 1) { const v = (formOf(it) ? [2, 2, 3, 3, 5, 6, 8] : [4, 5, 7, 8, 10, 12, 14])[it.g]; if (v) o.steal = v; o.bl = (formOf(it) === 2 ? [12, 14, 16, 18, 20, 22, 25] : [5, 6, 7, 8, 9, 10, 12])[it.g]; } return o; }
 export const gives = (it, lv = 0) => ({ ...main(it, lv), ...Object.fromEntries(extras(it)) });
 // 고를 때의 값어치: 으뜸 능력에 부가 옵션을 조금 얹는다

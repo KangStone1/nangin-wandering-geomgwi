@@ -33,12 +33,12 @@ export class Match {
   constructor(G, link, { host, name }) { Object.assign(this, { G, link, host, name }); this.sT = 0; this.quiet = 0; this.over = null; this.again = [false, false]; link.onmsg = m => this.hear(m); link.onend = () => this.end('상대와 연결이 끊겼다'); }
   send(m) { this.link.send(m); }
   // 둘 다 준비됐다고 알리면 방을 연 쪽이 시작한다
-  begin() { this.set = true; this.G.far.N.look(0); this.G.far.N.wield(0); this.send(['i', this.G.job, this.G.N.form]); this.open(); }
+  begin() { this.set = true; this.G.far.N.look(0); this.G.far.N.wield(0); this.G.far.N.ink.value.set(0, 0, 0, 0); this.send(['i', this.G.job, this.G.N.form, this.G.N.ink.value.toArray().slice(0, 2)]); this.open(); }
   open() { if (this.host && this.set && this.met && !this.going) { this.going = true; this.bout(1, [0, 0], true); } }
   bout(round, score, fresh) { this.again = [false, false]; this.send(['b', round, score[1], score[0], fresh ? 1 : 0]); this.G.netBout(round, score, fresh); }
   hear(m) { const G = this.G; this.quiet = 0; if (!Array.isArray(m) || this.over) return; const k = m[0];
     if (k === 's' || k === 'a' || k === 'g') { if (G.net === this && G.far.on) G.far.hear(m, G); }
-    else if (k === 'i') { this.met = true; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0); this.open(); }
+    else if (k === 'i') { this.met = true; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0); { const c = i => Number.isInteger(m[3]?.[i]) && m[3][i] > 0 && m[3][i] <= 10 ? m[3][i] : 0; G.far.N.ink.value.set(c(0), c(1), 0, 0); } /* 대장간에서 고른 색 */ this.open(); }
     else if (k === 'h') G.answer(m);
     else if (k === 'b' && !this.host) { this.again = [false, false]; G.netBout(m[1], [m[2], m[3]], !!m[4]); }
     else if (k === 'k' && !this.host) G.netKo(+m[1] || 0, [m[2], m[3]]);
