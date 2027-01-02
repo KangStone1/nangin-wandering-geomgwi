@@ -1,6 +1,6 @@
 // 온라인 상대: 저쪽이 보낸 동작을 그대로 따라 하는 몸.
 // 맞았는지는 언제나 맞는 사람의 화면에서 정한다. 내가 보고 막았으면 막은 것이다.
-import { Vector3 } from 'three';
+import { sound } from './steel.js'; import { tidyInk } from './smith.js'; import { Vector3 } from 'three';
 import { bare, BARE } from './items.js'; import { armsOf, MADE } from './jobs.js'; import { Rival, SCALE } from './rival.js'; import { LONG, BLADE } from './ronin.js'; import { pace, MOVES } from './moves.js'; import { CMD } from './commands.js'; import { B } from './rig.js'; import { play } from './sfx.js';
 const V = (x, y, z) => new Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r2 = v => Math.round(v * 100) / 100, num = v => typeof v === 'number' && isFinite(v);
 export class Remote extends Rival {
@@ -9,7 +9,7 @@ export class Remote extends Rival {
   touch(G, dir, at, heavy) { if (this.dead || this.evade() || this.N.name === 'block') return; G.fx.slash(at.clone().setY(Math.max(.7, Math.min(1.3, at.y))), dir, heavy ? 3 : 1.5, false); G.stop = Math.max(G.stop, heavy ? .05 : .025); G.shake(heavy ? 3 : 1.5, .14); play(heavy ? 'heavy' : 'hit'); }
   break() {}
   // 저쪽 무기의 무게에서 나온 힘. 빠르기는 저쪽 화면과 같은 셈으로 맞춘다
-  get gear() { const N = this.N; return this.match?.fair ? bare(armsOf(N.job || 0), N.form || 0) : BARE; }
+  get gear() { const N = this.N; return this.match?.fair ? bare(armsOf(N.job || 0), N.form || 0, N.wt) : BARE; }
   get tempo() { const N = this.N, g = this.gear; return (N.mv.speed || N.name === 'roll' ? g.mv : N.name !== 'ult' && (N.mv.atk || N.name.startsWith('out')) ? g.as : 200) / 200; }
   // 저쪽 소식
   hear(m, G) { const N = this.N;
@@ -36,12 +36,12 @@ export class Match {
   constructor(G, link, { host, name }) { Object.assign(this, { G, link, host, name }); this.sT = 0; this.quiet = 0; this.over = null; this.again = [false, false]; link.onmsg = m => this.hear(m); link.onend = () => this.end('상대와 연결이 끊겼다'); }
   send(m) { this.link.send(m); }
   // 둘 다 준비됐다고 알리면 방을 연 쪽이 시작한다
-  begin() { this.set = true; this.G.far.N.look(0); this.G.far.N.wield(0); this.G.far.N.ink.value.set(0, 0, 0, 0); this.send(['i', this.G.job, this.G.N.form, this.G.N.ink.value.toArray().slice(0, 2), 1]); this.open(); }
+  begin() { this.set = true; this.G.far.N.look(0); this.G.far.N.wield(0); this.G.far.N.ink.value.set(0, 0, 0, 0); { const N = this.G.N, [x, y] = N.ink.value.toArray(), old = v => v % 32 <= 10 ? v % 32 : 0; this.send(['i', this.G.job, N.form, [old(x), old(y)], 1, N.wt ? N.m : 0, [x, y]]); } /* 끝의 둘: 깎은 모양, 부위마다의 색. 옛 버전은 앞의 것만 읽는다 */ this.open(); }
   open() { if (this.host && this.set && this.met && !this.going) { this.going = true; this.bout(1, [0, 0], true); } }
   bout(round, score, fresh) { this.again = [false, false]; this.send(['b', round, score[1], score[0], fresh ? 1 : 0]); this.G.netBout(round, score, fresh); }
   hear(m) { const G = this.G; this.quiet = 0; if (!Array.isArray(m) || this.over) return; const k = m[0];
     if (k === 's' || k === 'a' || k === 'g') { if (G.net === this && G.far.on) G.far.hear(m, G); }
-    else if (k === 'i') { this.met = true; this.fair = m[4] === 1; /* 옛 버전과 만나면 둘 다 맨몸의 힘 */ G.far.match = this; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0); { const c = i => Number.isInteger(m[3]?.[i]) && m[3][i] > 0 && m[3][i] <= 10 ? m[3][i] : 0; G.far.N.ink.value.set(c(0), c(1), 0, 0); } /* 대장간에서 고른 색 */ this.open(); }
+    else if (k === 'i') { this.met = true; this.fair = m[4] === 1; /* 옛 버전과 만나면 둘 다 맨몸의 힘 */ G.far.match = this; G.far.N.look(Number.isInteger(m[1]) && m[1] > 0 && m[1] <= MADE ? m[1] : 0); G.far.N.wield([1, 2].includes(m[2]) ? m[2] : 0, sound(m[5]) ? m[5] : null); { const c = i => Number.isInteger(m[3]?.[i]) && m[3][i] > 0 && m[3][i] <= 10 ? m[3][i] : 0; const p = Array.isArray(m[6]) ? tidyInk(m[6][0], m[6][1]) : [c(0), c(1)]; G.far.N.ink.value.set(p[0], p[1], 0, 0); } /* 대장간에서 고른 색 */ this.open(); }
     else if (k === 'h') G.answer(m);
     else if (k === 'b' && !this.host) { this.again = [false, false]; G.netBout(m[1], [m[2], m[3]], !!m[4]); }
     else if (k === 'k' && !this.host) G.netKo(+m[1] || 0, [m[2], m[3]]);

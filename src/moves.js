@@ -42,6 +42,8 @@ export const MOVES = {
   block: { ko: '패링', nocut: true, hot: 0.28, free: 0.55, dur: 3.0, travel: new Vector3(0, 0, 0), pose(P, t, s) {
     stand(P, t); s.rgrip = sm(0, .15, t); s.lhand = 1 - sm(.1, .3, t); const c = t - .1; if (c > 0) { scratch.sample('Sword_Block', c < .5 ? c : c < 1.1 ? .5 + (c - .5) * .5 : .8 + (c - 1.1)); P.blend(scratch, bump(0, .15, 1.35, 1.7, c)); }
     draw(s, t, .16); s.two = bump(.25, .4, 1.4, 1.6, t); if (t > .9) noto(s, t, 1.6); } },
+  // 대장간에서 깎는 칼을 뽑아 들고 보여 준다
+  show: { hidden: true, held: { g: new Vector3(-.28, -.1, .28), d: new Vector3(-.3, .94, .18), e: new Vector3(-.94, -.3, 0) }, nocut: true, loop: true, dur: 4, travel: new Vector3(0, 0, 0), pose(P, t, s) { stand(P, t); s.rgrip = 1; s.lhand = .5; s.slide = .8; s.draw = 1; s.two = 0; } },
   // 연속 베기를 1타·2타에서 멈췄을 때의 마무리
   outA: rec('Sword_Regular_A_Rec', .05), outB: rec('Sword_Regular_B_Rec', .05),
   roll: { ko: '구르기', dur: .74, free: .48, travel: new Vector3(0, 0, 2.9), pose(P, t, s) { const k = t / .74; P.sample('Roll', .06 + k * 1.2); P.hip.x = 0; P.hip.z = -.05; s.move.set(0, 0, 2.9 * (1 - (1 - k) ** 1.7)); s.dust = k > .15 && k < .7 ? .7 : 0; s.hat = 0; } },
